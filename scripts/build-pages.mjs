@@ -22,9 +22,9 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function copyAsset(relPath) {
-  const src = join(ROOT, relPath);
-  const dst = join(outDir, relPath);
+function copyAsset(srcRel, dstRel = srcRel) {
+  const src = join(ROOT, srcRel);
+  const dst = join(outDir, dstRel);
   mkdirSync(dirname(dst), { recursive: true });
   copyFileSync(src, dst);
 }
@@ -33,8 +33,8 @@ mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "registry.json"), renderRegistry(registry), "utf8");
 writeFileSync(join(outDir, ".nojekyll"), "", "utf8");
 
-copyAsset(".github/assets/logo-wordmark-light.svg");
-copyAsset(".github/assets/logo-wordmark-dark.svg");
+copyAsset(".github/assets/logo-wordmark-light.svg", "assets/logo-wordmark-light.svg");
+copyAsset(".github/assets/logo-wordmark-dark.svg", "assets/logo-wordmark-dark.svg");
 
 for (const t of registry.templates) {
   copyAsset(t.previewImage);
@@ -210,8 +210,8 @@ const html = `<!doctype html>
       <div class="brand">
         <a href="https://overtcms.com">
           <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/logo-wordmark-dark.svg" />
-            <img src="./.github/assets/logo-wordmark-light.svg" alt="OvertCMS" />
+            <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-wordmark-dark.svg" />
+            <img src="./assets/logo-wordmark-light.svg" alt="OvertCMS" />
           </picture>
         </a>
         <nav class="nav">
