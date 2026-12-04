@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
   );
 
   return {
+    base: env.VITE_BASE_PATH || "/",
     plugins: [react()],
     build: {
       // Dedicated asset prefix prevents collisions with hosted Client `/assets/*` when Admin is mounted under `/admin`.

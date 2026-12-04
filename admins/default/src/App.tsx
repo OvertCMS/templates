@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
 import { Toaster } from "sonner";
@@ -111,12 +111,42 @@ export function detectAdminBasename(pathname?: string): string {
   return p === "/admin" || p.startsWith("/admin/") ? "/admin" : "";
 }
 
+const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+
+function DemoBanner() {
+  if (!IS_DEMO_MODE) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-border bg-muted/80 px-3 py-1.5 text-xs text-muted-foreground">
+      <span>
+        <strong className="font-medium text-foreground">Interactive Preview</strong> · Running with in-memory sample
+        data (Acme Docs)
+      </span>
+      <a
+        href="https://github.com/OvertCMS/templates/tree/main/admins/default"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
+      >
+        Use this template →
+      </a>
+    </div>
+  );
+}
+
+function AppRouter({ children }: { children: React.ReactNode }) {
+  if (IS_DEMO_MODE) {
+    return <HashRouter>{children}</HashRouter>;
+  }
+  return <BrowserRouter basename={detectAdminBasename()}>{children}</BrowserRouter>;
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <BrowserRouter basename={detectAdminBasename()}>
+          <DemoBanner />
+          <AppRouter>
             <AuthProvider>
               <SiteProvider>
                 <StepUpMfaProvider>
@@ -228,7 +258,7 @@ export function App() {
                 </StepUpMfaProvider>
               </SiteProvider>
             </AuthProvider>
-          </BrowserRouter>
+          </AppRouter>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

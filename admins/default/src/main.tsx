@@ -6,13 +6,22 @@ import { installInputModality } from "./lib/input-modality";
 
 installInputModality();
 
-const rootEl = document.getElementById("root");
-if (!rootEl) {
-  throw new Error("Root element #root not found");
+async function mount() {
+  if (import.meta.env.VITE_DEMO_MODE === "true") {
+    const { installDemoFetch } = await import("./demo/installDemoFetch");
+    installDemoFetch();
+  }
+
+  const rootEl = document.getElementById("root");
+  if (!rootEl) {
+    throw new Error("Root element #root not found");
+  }
+
+  createRoot(rootEl).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
 }
 
-createRoot(rootEl).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+void mount();

@@ -1,8 +1,22 @@
 # Docs
 
-A documentation site for [OvertCMS Core](https://github.com/OvertCMS/overt-cms-core), built with Astro 5 as 100% static HTML from the Delivery API (`/delivery/v1`). Host it anywhere and rebuild it when content is published.
+A documentation site for [OvertCMS Core](https://github.com/OvertCMS/overt-cms-core), built with Astro as 100% static HTML from the Delivery API (`/delivery/v1`). Host it anywhere and rebuild it when content is published.
+
+**[View Live Demo →](https://docs.overtcms.com)**
 
 **Features:** tabbed sidebar with sections, client-side search (`/search.json`), Shiki code highlighting, Mermaid diagrams, callouts, an OpenAPI 3 reference with one page per operation, a raw Markdown twin of every page (`/<path>.md`), `llms.txt` and `llms-full.txt`, `robots.txt`, `sitemap.xml`, `rss.xml`, CMS-managed redirects, JSON-LD, light and dark themes.
+
+## Screenshots
+
+![Docs home page](./preview.png)
+
+| Quickstart guide | OpenAPI reference |
+| :---: | :---: |
+| ![Quickstart guide](./screenshots/quickstart.png) | ![OpenAPI reference](./screenshots/api-reference.png) |
+
+| Dark mode & components |
+| :---: |
+| ![Dark mode](./screenshots/dark-mode.png) |
 
 ## Start from this template
 

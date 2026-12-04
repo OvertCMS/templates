@@ -79,7 +79,7 @@ body:
     attributes:
       label: Commitments
       options:
-        - label: I will follow the Template Standard (manifest, README, .env.example, Dockerfile, LICENSE, NOTICE, preview; schema, seed, generated types and site.config.ts for clients).
+        - label: I will follow the Template Standard (manifest with live `links.demo` sample URL, README, .env.example, Dockerfile, LICENSE, NOTICE, real PNG/WebP UI screenshots; schema, seed, generated types and site.config.ts for clients).
           required: true
         - label: The template uses neutral placeholder branding and no tracking or secrets.
           required: true

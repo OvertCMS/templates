@@ -2,9 +2,27 @@
 
 The official admin template for [OvertCMS Core](https://github.com/OvertCMS/overt-cms-core). It is a standalone single-page app that talks only to the Admin plane (`/admin-api/v1`), so it works with every client template and with any content model.
 
+**[Try the Interactive Live Demo →](https://overtcms.github.io/templates/demos/admin-default/)**
+
 Built with Vite, React 19, TypeScript, Tailwind CSS, shadcn/ui (New York / Zinc), TanStack Query and React Router.
 
 **What you get:** schema-driven entry editing, rich text with `<cms-block>` components, live collaboration over WebSocket, drafts, versions and previews, media library, Schema Studio, users and roles (RBAC), passkeys and 2FA, API keys for agents, SEO and AEO visibility settings, and an operations page.
+
+## Screenshots
+
+![Default Admin Dashboard](./preview.png)
+
+| Content list | Entry editor |
+| :---: | :---: |
+| ![Content list](./screenshots/content-list.png) | ![Entry editor](./screenshots/entry-editor.png) |
+
+| Schema Studio | SEO & AEO Visibility |
+| :---: | :---: |
+| ![Schema Studio](./screenshots/schema-studio.png) | ![Visibility](./screenshots/visibility.png) |
+
+| Dark mode |
+| :---: |
+| ![Dark mode](./screenshots/dark-mode.png) |
 
 ## Start from this template
 
