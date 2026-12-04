@@ -15,7 +15,7 @@
  *   5. No secrets, private keys, internal hostnames or stale brand lock-in anywhere.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { buildRegistry, discoverTemplates, renderReadme, renderRegistry, ROOT } from "./generate-registry.mjs";
 
@@ -289,7 +289,14 @@ const PRIVATE_PATTERNS = [
   { name: "private network URL", re: /https?:\/\/(?:10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)\b/ },
 ];
 // The official OvertCMS docs domain must not be baked into client template source.
-const CLIENT_SRC_LOCKIN = /docs\.overtcms\.com/i;
+const CLIENT_SRC_FORBIDDEN_HOSTS = new Set(["docs.overtcms.com"]);
+
+function hasForbiddenHost(text) {
+  for (const token of text.toLowerCase().split(/[^a-z0-9.-]+/)) {
+    if (CLIENT_SRC_FORBIDDEN_HOSTS.has(token)) return true;
+  }
+  return false;
+}
 
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -335,11 +342,20 @@ function scanRepository() {
     }
     if (rel === "scripts/validate-templates.mjs") continue;
     const ext = extname(base) || (base.startsWith(".") ? "" : extname(base));
-    if (!TEXT_EXT.has(ext) || statSync(file).size > 2_000_000) continue;
-    const text = readFileSync(file, "utf8");
+    if (!TEXT_EXT.has(ext)) continue;
+    let text;
+    const fd = openSync(file, "r");
+    try {
+      if (fstatSync(fd).size > 2_000_000) continue;
+      text = readFileSync(fd, "utf8");
+    } finally {
+      closeSync(fd);
+    }
     for (const { name, re } of SECRET_PATTERNS) if (re.test(text)) fail(rel, `possible ${name}`);
     for (const { name, re } of PRIVATE_PATTERNS) if (re.test(text)) fail(rel, `contains ${name}`);
-    if (/^clients\/[^/]+\/src\//.test(rel) && CLIENT_SRC_LOCKIN.test(text)) fail(rel, "client template source must not hard-code docs.overtcms.com");
+    if (/^clients\/[^/]+\/src\//.test(rel) && hasForbiddenHost(text)) {
+      fail(rel, "client template source must not hard-code docs.overtcms.com");
+    }
   }
 }
 

@@ -75,34 +75,58 @@ for (const raw of specItems) {
   if (path) livePaths.add(`/${path}`);
 }
 
+const ALLOWED_STATUS_CODES = new Set([301, 302, 303, 307, 308]);
 const SAFE_PATH = /^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/;
 const seen = new Set();
 const rules = [];
 
+function sanitizeTarget(raw) {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/")) {
+    const normalized = trimmed.replace(/\/+$/, "") || "/";
+    return SAFE_PATH.test(normalized) ? normalized : null;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if ((parsed.protocol === "http:" || parsed.protocol === "https:") && !/[\s;"'{}<>\\]/.test(parsed.href)) {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function sanitizeSource(raw) {
+  if (typeof raw !== "string") return null;
+  const normalized = raw.trim().replace(/\/+$/, "") || "/";
+  return SAFE_PATH.test(normalized) ? normalized : null;
+}
+
 for (const r of redirectsRes?.redirects ?? redirectsRes?.items ?? []) {
-  if (!r || typeof r.fromPath !== "string" || typeof r.toPath !== "string") continue;
-  const from = r.fromPath.replace(/\/+$/, "") || "/";
-  const to = r.toPath.replace(/\/+$/, "") || "/";
-  const code = [301, 302, 303, 307, 308].includes(Number(r.statusCode)) ? Number(r.statusCode) : 301;
-  if (from === to || seen.has(from) || livePaths.has(from)) continue;
+  if (!r) continue;
+  const from = sanitizeSource(r.fromPath);
+  const to = sanitizeTarget(r.toPath);
+  const status = Number(r.statusCode);
+  const code = ALLOWED_STATUS_CODES.has(status) ? status : 301;
+  if (!from || !to || from === to || seen.has(from) || livePaths.has(from)) continue;
   seen.add(from);
   rules.push({ from, to, code });
 }
 
-for (const { from, to } of slugRedirects) {
-  if (seen.has(from) || livePaths.has(from)) continue;
+for (const rawRule of slugRedirects) {
+  const from = sanitizeSource(rawRule.from);
+  const to = sanitizeTarget(rawRule.to);
+  if (!from || !to || seen.has(from) || livePaths.has(from)) continue;
   seen.add(from);
   rules.push({ from, to, code: 301 });
 }
 
-const isAbsolute = (to) => /^https?:\/\//i.test(to);
-const nginxSafe = rules.filter(
-  (r) => SAFE_PATH.test(r.from) && (SAFE_PATH.test(r.to) || (isAbsolute(r.to) && !/[\s;"'{}]/.test(r.to))),
-);
-
 const netlify = rules.length ? `${rules.map((r) => `${r.from} ${r.to} ${r.code}`).join("\n")}\n` : "# No active redirects\n";
-const nginx = nginxSafe.length
-  ? `${nginxSafe.map((r) => `location = ${r.from} { return ${r.code} ${r.to}; }`).join("\n")}\n`
+const nginx = rules.length
+  ? `${rules.map((r) => `location = ${r.from} { return ${r.code} ${r.to}; }`).join("\n")}\n`
   : "# No active redirects\n";
 
 await writeFile(resolve("dist", "_redirects"), netlify, "utf8");

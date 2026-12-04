@@ -1039,7 +1039,33 @@ export function DynamicFieldRenderer({
 
       case "url": {
         const strVal = typeof value === "string" ? value : "";
-        const canOpen = /^https?:\/\//i.test(strVal) || strVal.startsWith("/");
+        const safeHref = (() => {
+          const trimmed = strVal.trim();
+          if (!trimmed) return null;
+          const sanitizeHref = (href: string) => href.replace(/[<>"']/g, encodeURIComponent);
+          if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+            try {
+              const parsed = new URL(trimmed, "https://overtcms.invalid");
+              if (parsed.origin !== "https://overtcms.invalid") return null;
+              const rest = `${parsed.pathname}${parsed.search}${parsed.hash}`.replace(/^\/+/, "");
+              return sanitizeHref(`/${rest}`);
+            } catch {
+              return null;
+            }
+          }
+          try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol === "https:") {
+              return sanitizeHref(`https://${parsed.href.slice("https://".length)}`);
+            }
+            if (parsed.protocol === "http:") {
+              return sanitizeHref(`http://${parsed.href.slice("http://".length)}`);
+            }
+          } catch {
+            return null;
+          }
+          return null;
+        })();
         return (
           <div className="flex items-center gap-1.5">
             <Input
@@ -1051,7 +1077,7 @@ export function DynamicFieldRenderer({
               disabled={isDisabled}
               {...a11yName}
             />
-            {canOpen && (
+            {safeHref && (
               <Button
                 type="button"
                 size="icon"
@@ -1061,7 +1087,7 @@ export function DynamicFieldRenderer({
                 title="Open URL in new tab"
               >
                 <a
-                  href={strVal}
+                  href={safeHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Open ${field.label} URL`}

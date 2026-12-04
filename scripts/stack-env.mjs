@@ -9,18 +9,13 @@
  * you can claim the owner account in the admin's first-run screen.
  */
 import { randomBytes } from "node:crypto";
-import { existsSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const target = join(root, "compose", ".env");
 const force = process.argv.includes("--force");
-
-if (existsSync(target) && !force) {
-  console.log(`${relative(process.cwd(), target)} already exists. Use --force to replace it with new secrets.`);
-  process.exit(0);
-}
 
 const setupToken = randomBytes(32).toString("hex");
 const body = [
@@ -30,6 +25,14 @@ const body = [
   "",
 ].join("\n");
 
-writeFileSync(target, body, { mode: 0o600 });
+try {
+  writeFileSync(target, body, { mode: 0o600, flag: force ? "w" : "wx" });
+} catch (err) {
+  if (!force && err && typeof err === "object" && "code" in err && err.code === "EEXIST") {
+    console.log(`${relative(process.cwd(), target)} already exists. Use --force to replace it with new secrets.`);
+    process.exit(0);
+  }
+  throw err;
+}
 console.log(`Wrote ${relative(process.cwd(), target)}.`);
 console.log(`Setup token for the admin's first-run screen: ${setupToken}`);
