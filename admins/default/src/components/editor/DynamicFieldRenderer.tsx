@@ -1042,12 +1042,13 @@ export function DynamicFieldRenderer({
         const safeHref = (() => {
           const trimmed = strVal.trim();
           if (!trimmed) return null;
+          const sanitizeHref = (href: string) => href.replace(/[<>"']/g, encodeURIComponent);
           if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
             try {
               const parsed = new URL(trimmed, "https://overtcms.invalid");
               if (parsed.origin !== "https://overtcms.invalid") return null;
               const rest = `${parsed.pathname}${parsed.search}${parsed.hash}`.replace(/^\/+/, "");
-              return `/${rest}`;
+              return sanitizeHref(`/${rest}`);
             } catch {
               return null;
             }
@@ -1055,10 +1056,10 @@ export function DynamicFieldRenderer({
           try {
             const parsed = new URL(trimmed);
             if (parsed.protocol === "https:") {
-              return `https://${parsed.href.slice("https://".length)}`;
+              return sanitizeHref(`https://${parsed.href.slice("https://".length)}`);
             }
             if (parsed.protocol === "http:") {
-              return `http://${parsed.href.slice("http://".length)}`;
+              return sanitizeHref(`http://${parsed.href.slice("http://".length)}`);
             }
           } catch {
             return null;
