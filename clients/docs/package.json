@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@shikijs/transformers": "^4.6.0",
-    "astro": "^5.18.2",
+    "astro": "^7.4.14",
     "github-slugger": "^2.0.0",
     "hast-util-from-html": "^2.1.0",
     "hast-util-select": "^6.0.5",
