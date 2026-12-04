@@ -11,7 +11,7 @@
 # into image layers, mount your .env as a build secret:
 #   docker build --secret id=env,src=.env -t acme-docs .
 
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
