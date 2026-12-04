@@ -16,7 +16,7 @@ COPY src ./src
 RUN npm run build
 
 # Stage 2: Serve SPA & reverse-proxy OvertCMS Core API planes
-FROM nginx:1.27-alpine AS runner
+FROM nginx:1.31-alpine AS runner
 # Core origin, read at container start (nginx envsubst template). Override with -e OVERTCMS_API_URL=...
 ENV OVERTCMS_API_URL=http://overt-cms-core:8080
 
