@@ -48,7 +48,7 @@ RUN --mount=type=secret,id=env,target=/app/.env,required=false \
  && npm run build \
  && mv dist/_overtcms-redirects.conf /tmp/overtcms-redirects.conf
 
-FROM nginx:1.27-alpine AS static
+FROM nginx:1.31-alpine AS static
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /tmp/overtcms-redirects.conf /etc/nginx/overtcms-redirects.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
