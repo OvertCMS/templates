@@ -1,0 +1,169 @@
+---
+import SchemaTree from "./SchemaTree.astro";
+import PrevNext from "./PrevNext.astro";
+import type { ApiSpec } from "../lib/docs";
+import { inlineMarkdown } from "../lib/inline";
+import { highlightBlock, renderInline } from "../lib/markdown";
+import type { OperationDetail, Param, SchemaNode } from "../lib/openapi";
+
+interface Props {
+  spec: ApiSpec;
+  op: OperationDetail;
+}
+const { spec, op } = Astro.props;
+
+const description = await renderInline(op.description);
+const groups: { title: string; params: Param[] }[] = [
+  { title: "Path parameters", params: op.parameters.filter((p) => p.in === "path") },
+  { title: "Query parameters", params: op.parameters.filter((p) => p.in === "query") },
+  { title: "Headers", params: op.parameters.filter((p) => p.in === "header") },
+  { title: "Cookies", params: op.parameters.filter((p) => p.in === "cookie") },
+].filter((g) => g.params.length);
+
+function paramNodes(params: Param[]): SchemaNode[] {
+  return params.map((p) => ({
+    ...(p.schema ?? { label: "string", constraints: [] }),
+    name: p.name,
+    required: p.required,
+    deprecated: p.deprecated || p.schema?.deprecated,
+    description: p.description ?? p.schema?.description,
+  }));
+}
+
+function bodyNodes(node: SchemaNode | null): SchemaNode[] {
+  if (!node) return [];
+  if (node.properties?.length) return node.properties;
+  return [node];
+}
+
+const success = op.responses.find((r) => /^2/.test(r.status)) ?? op.responses[0];
+const requestBlock = await highlightBlock(op.curl, "bash", "Request");
+const responseBlock =
+  success && success.example !== undefined
+    ? await highlightBlock(JSON.stringify(success.example, null, 2), "json", `Response ${success.status}`)
+    : "";
+
+function statusTone(status: string) {
+  if (/^2/.test(status)) return "var(--success)";
+  if (/^3/.test(status)) return "var(--info)";
+  if (/^4/.test(status)) return "var(--warning)";
+  if (/^5/.test(status)) return "var(--danger)";
+  return "var(--faint)";
+}
+
+const ops = spec.index ? [...spec.index.operations.values()] : [];
+const at = ops.findIndex((o) => o.slug === op.slug);
+const toLink = (o: (typeof ops)[number] | undefined) => (o ? { href: `${spec.href}/${o.slug}`, title: o.summary } : undefined);
+const prev = toLink(at > 0 ? ops[at - 1] : undefined);
+const next = toLink(at >= 0 ? ops[at + 1] : undefined);
+---
+
+<div class="grid gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+  <article class="min-w-0">
+    <header class="border-b border-line pb-8">
+      <p class="text-[13px] text-muted">
+        <a href={spec.href} class="transition-colors duration-150 hover:text-ink">{spec.title}</a>
+        <span class="mx-1.5 text-faint" aria-hidden="true">/</span>
+        <span>{op.tag}</span>
+      </p>
+      <h1 class="font-display mt-3 text-balance text-[30px] leading-[1.12] tracking-[-0.03em] sm:text-[36px]">{op.summary}</h1>
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <span class="method lg" data-method={op.method}>{op.method}</span>
+        <code class="break-all font-mono text-[14px] text-ink">{op.path}</code>
+        {op.deprecated && <span class="tag-square">Deprecated</span>}
+      </div>
+      {description && <div class="prose mt-6 text-[15.5px]" set:html={description} />}
+    </header>
+
+    <section class="mt-8">
+      <h2 class="text-[17px] font-semibold tracking-[-0.01em]">Authentication</h2>
+      {
+        op.auth.schemes.length === 0 ? (
+          <p class="mt-2 text-[14.5px] text-muted">Public. No credentials are needed.</p>
+        ) : (
+          <ul class="mt-3 space-y-2">
+            {op.auth.schemes.map((s) => (
+              <li class="text-[14.5px]">
+                <span class="font-medium text-ink">{s.label}</span>
+                <code class="ml-2 font-mono text-[12.5px] text-muted">{s.name}</code>
+                {op.auth.optional && <span class="ml-2 text-[13px] text-muted">optional</span>}
+                {s.description && <p class="schema-text mt-1 text-[14px] text-muted" set:html={inlineMarkdown(s.description)} />}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    {
+      groups.map((group) => (
+        <section class="mt-10">
+          <h2 class="border-b border-line pb-2 text-[17px] font-semibold tracking-[-0.01em]">{group.title}</h2>
+          <SchemaTree nodes={paramNodes(group.params)} />
+        </section>
+      ))
+    }
+
+    {
+      op.requestBody && (
+        <section class="mt-10">
+          <h2 class="flex flex-wrap items-baseline gap-x-3 border-b border-line pb-2 text-[17px] font-semibold tracking-[-0.01em]">
+            Request body
+            <span class="font-mono text-[12.5px] font-normal text-muted">{op.requestBody.contentType}</span>
+            {op.requestBody.required && <span class="text-[12.5px] font-medium text-[var(--danger)]">required</span>}
+          </h2>
+          {op.requestBody.description && (
+            <p class="schema-text mt-3 text-[14.5px] text-muted" set:html={inlineMarkdown(op.requestBody.description)} />
+          )}
+          <SchemaTree nodes={bodyNodes(op.requestBody.schema)} />
+        </section>
+      )
+    }
+
+    {
+      op.responses.length > 0 && (
+        <section class="mt-10">
+          <h2 class="border-b border-line pb-2 text-[17px] font-semibold tracking-[-0.01em]">Responses</h2>
+          <ul>
+            {op.responses.map((r) => {
+              const nodes = bodyNodes(r.schema);
+              return (
+                <li class="border-b border-line py-3">
+                  <details class="group/resp" open={r === success && nodes.length > 0 && nodes.length <= 12}>
+                    <summary class="flex list-none items-baseline gap-3 [&::-webkit-details-marker]:hidden">
+                      <span class="flex items-center gap-2 font-mono text-[13.5px] font-semibold text-ink">
+                        <span class="h-2 w-2" style={`background:${statusTone(r.status)}`} aria-hidden="true" />
+                        {r.status}
+                      </span>
+                      <span class="schema-text min-w-0 flex-1 text-[14.5px] text-muted" set:html={inlineMarkdown(r.description ?? "")} />
+                      {nodes.length > 0 && (
+                        <span class="font-mono text-[13px] text-faint transition-transform duration-200 group-open/resp:rotate-45" aria-hidden="true">
+                          +
+                        </span>
+                      )}
+                    </summary>
+                    {nodes.length > 0 && (
+                      <div class="mt-2 border border-line bg-surface">
+                        {r.contentType && <p class="border-b border-line px-4 py-2 font-mono text-[12px] text-muted">{r.contentType}</p>}
+                        <div class="px-4">
+                          <SchemaTree nodes={nodes} />
+                        </div>
+                      </div>
+                    )}
+                  </details>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )
+    }
+
+    <PrevNext prev={prev} next={next} />
+  </article>
+
+  <aside class="min-w-0 space-y-4 xl:sticky xl:top-[88px] xl:max-h-[calc(100dvh-120px)] xl:self-start xl:overflow-y-auto">
+    <Fragment set:html={requestBlock} />
+    {responseBlock && <Fragment set:html={responseBlock} />}
+  </aside>
+</div>

@@ -1,0 +1,77 @@
+---
+import { inlineMarkdown } from "../lib/inline";
+import type { SchemaNode } from "../lib/openapi";
+
+interface Props {
+  nodes: SchemaNode[];
+  depth?: number;
+}
+
+const { nodes, depth = 0 } = Astro.props;
+
+function childrenOf(node: SchemaNode): SchemaNode[] {
+  if (node.properties?.length) return node.properties;
+  if (node.items?.properties?.length) return node.items.properties;
+  if (node.additional?.properties?.length) return node.additional.properties;
+  if (node.items?.variants) return node.items.variants.options.map((o, i) => ({ ...o, name: o.name ?? `Option ${i + 1}` }));
+  if (node.variants) return node.variants.options.map((o, i) => ({ ...o, name: o.name ?? `Option ${i + 1}` }));
+  return [];
+}
+
+function childLabel(node: SchemaNode, count: number) {
+  if (node.variants || node.items?.variants) return `Show ${count} options`;
+  return count === 1 ? "Show 1 field" : `Show ${count} fields`;
+}
+---
+
+<ul class:list={["schema", depth > 0 && "px-4"]}>
+  {
+    nodes.map((node) => {
+      const children = depth < 5 ? childrenOf(node) : [];
+      return (
+        <li class="border-t border-line py-3 first:border-t-0">
+          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            {node.name && <code class="font-mono text-[13.5px] font-semibold text-ink">{node.name}</code>}
+            <span class="font-mono text-[12.5px] text-muted">{node.label}</span>
+            {node.nullable && <span class="text-[12.5px] text-muted">nullable</span>}
+            {node.readOnly && <span class="text-[12.5px] text-muted">read only</span>}
+            {node.writeOnly && <span class="text-[12.5px] text-muted">write only</span>}
+            {node.required && <span class="text-[12.5px] font-medium text-[var(--danger)]">required</span>}
+            {node.deprecated && <span class="text-[12.5px] text-muted line-through">deprecated</span>}
+          </div>
+          {node.description && <div class="schema-text mt-1 text-[14.5px] leading-relaxed text-muted" set:html={inlineMarkdown(node.description)} />}
+          {node.enumValues && node.enumValues.length > 0 && (
+            <p class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
+              <span>Allowed:</span>
+              {node.enumValues.slice(0, 40).map((v) => (
+                <code class="rounded-[3px] border border-line bg-subtle px-1.5 py-px font-mono text-[12px] text-ink">{v}</code>
+              ))}
+            </p>
+          )}
+          {(node.defaultValue !== undefined || node.constraints.length > 0 || node.example) && (
+            <p class="mt-1 text-[13px] text-muted">
+              {[
+                node.defaultValue !== undefined ? `Default ${node.defaultValue}` : null,
+                ...node.constraints,
+                node.example ? `Example ${node.example}` : null,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+          )}
+          {node.circular && <p class="mt-1 text-[13px] text-muted">Same shape as its parent {node.label}.</p>}
+          {children.length > 0 && (
+            <details class="group/schema mt-2.5 border border-line bg-surface">
+              <summary class="flex list-none items-center gap-2 px-3 py-1.5 text-[13px] text-muted transition-colors duration-150 hover:text-ink [&::-webkit-details-marker]:hidden">
+                <span class="font-mono text-[13px] transition-transform duration-200 group-open/schema:rotate-45" aria-hidden="true">+</span>
+                <span class="group-open/schema:hidden">{childLabel(node, children.length)}</span>
+                <span class="hidden group-open/schema:inline">Hide</span>
+              </summary>
+              <Astro.self nodes={children} depth={depth + 1} />
+            </details>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>

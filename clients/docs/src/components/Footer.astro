@@ -1,0 +1,24 @@
+---
+import { siteConfig } from "../site.config";
+
+const { footerText, footerLinks, social } = siteConfig;
+const external = (href: string) => (/^https?:\/\//.test(href) ? "noopener" : undefined);
+---
+
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-[1100px] flex-wrap items-center gap-x-6 gap-y-2 px-5 py-6 text-[13px] text-muted sm:px-8 lg:px-12">
+    <span>{footerText}</span>
+    <nav aria-label="Footer" class="ml-auto flex flex-wrap gap-x-5 gap-y-2">
+      {
+        footerLinks.map((link) => (
+          <a href={link.href} class="transition-colors duration-150 hover:text-ink" rel={external(link.href)}>
+            {link.label}
+          </a>
+        ))
+      }
+      {social.github && <a href={social.github} class="transition-colors duration-150 hover:text-ink" rel="noopener">GitHub</a>}
+      {social.x && <a href={social.x} class="transition-colors duration-150 hover:text-ink" rel="noopener">X</a>}
+      <a href="/llms.txt" class="transition-colors duration-150 hover:text-ink">llms.txt</a>
+    </nav>
+  </div>
+</footer>

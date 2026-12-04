@@ -1,0 +1,60 @@
+name: Bug Report
+description: Report a bug in a template, the compose stack or the repository tooling.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! For security vulnerabilities, follow [SECURITY.md](https://github.com/OvertCMS/templates/blob/main/SECURITY.md) instead of opening a public issue. Bugs in the CMS engine itself belong in [OvertCMS/overt-cms-core](https://github.com/OvertCMS/overt-cms-core/issues).
+  - type: input
+    id: template
+    attributes:
+      label: Template
+      description: Folder of the affected template, or "compose stack" / "scripts".
+      placeholder: clients/docs
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Clear and concise summary of what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: Exact commands, configuration (without secrets) and content needed to reproduce.
+      placeholder: |
+        1. npx degit OvertCMS/templates/clients/docs my-docs
+        2. OVERTCMS_URL=... npm run build
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: input
+    id: core
+    attributes:
+      label: OvertCMS Core version
+      description: Output of `overtcms version`.
+      placeholder: "0.1.0 (go1.27.4, linux/amd64)"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, OS, browser, hosting platform.
+      placeholder: Node 24.3, macOS 15, Cloudflare Pages
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs
+      description: Sanitized build or server output (remove secrets and tokens).
+      render: text

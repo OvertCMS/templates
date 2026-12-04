@@ -1,0 +1,78 @@
+{
+  "specVersion": 1,
+  "repository": "https://github.com/OvertCMS/templates",
+  "generatedBy": "scripts/generate-registry.mjs",
+  "templates": [
+    {
+      "kind": "admin",
+      "slug": "default",
+      "name": "Default Admin",
+      "summary": "The official OvertCMS Admin: schema-driven editing, rich text with blocks, live collaboration, media, users, API keys and visibility settings.",
+      "category": "general",
+      "tags": [
+        "react",
+        "vite",
+        "tailwind",
+        "shadcn",
+        "collaboration",
+        "rbac",
+        "official"
+      ],
+      "framework": "react-vite",
+      "coreVersion": ">=0.1.0",
+      "license": "Apache-2.0",
+      "author": {
+        "name": "OvertCMS",
+        "url": "https://overtcms.com",
+        "github": "OvertCMS"
+      },
+      "path": "admins/default",
+      "previewImage": "admins/default/preview.svg",
+      "planes": [
+        "admin"
+      ],
+      "runtime": "nginx",
+      "compatibleClients": [
+        "*"
+      ],
+      "degit": "npx degit OvertCMS/templates/admins/default my-admin"
+    },
+    {
+      "kind": "client",
+      "slug": "docs",
+      "name": "Docs",
+      "summary": "Static Astro 5 documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API.",
+      "category": "documentation",
+      "tags": [
+        "astro",
+        "static",
+        "documentation",
+        "openapi",
+        "search",
+        "mermaid",
+        "llms-txt",
+        "tailwind"
+      ],
+      "framework": "astro",
+      "coreVersion": ">=0.1.0",
+      "license": "Apache-2.0",
+      "author": {
+        "name": "OvertCMS",
+        "url": "https://overtcms.com",
+        "github": "OvertCMS"
+      },
+      "path": "clients/docs",
+      "previewImage": "clients/docs/preview.svg",
+      "planes": [
+        "delivery"
+      ],
+      "runtime": "static",
+      "schema": "clients/docs/schema/schema.json",
+      "seed": "clients/docs/schema/seed.ndjson",
+      "compatibleAdmins": [
+        "*"
+      ],
+      "degit": "npx degit OvertCMS/templates/clients/docs my-docs"
+    }
+  ]
+}

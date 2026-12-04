@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://docs.overtcms.com
+    about: Guides for OvertCMS Core, the Delivery API, schemas and codegen.
+  - name: Security Vulnerability Report
+    url: https://github.com/OvertCMS/templates/security/advisories/new
+    about: Report security vulnerabilities privately (do not open a public issue).
+  - name: OvertCMS Core issues
+    url: https://github.com/OvertCMS/overt-cms-core/issues
+    about: Bugs in the CMS engine, CLI or APIs belong in the Core repository.

@@ -1,0 +1,68 @@
+{
+  "$schema": "../../schemas/template.manifest.schema.json",
+  "specVersion": 1,
+  "kind": "client",
+  "slug": "docs",
+  "name": "Docs",
+  "summary": "Static Astro 5 documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API.",
+  "category": "documentation",
+  "tags": ["astro", "static", "documentation", "openapi", "search", "mermaid", "llms-txt", "tailwind"],
+  "framework": "astro",
+  "coreVersion": ">=0.1.0",
+  "license": "Apache-2.0",
+  "author": { "name": "OvertCMS", "url": "https://overtcms.com", "github": "OvertCMS" },
+  "previewImage": "preview.svg",
+  "planes": ["delivery"],
+  "schema": "schema/schema.json",
+  "seed": "schema/seed.ndjson",
+  "types": "src/lib/cms.d.ts",
+  "siteConfig": "src/site.config.ts",
+  "env": [
+    {
+      "name": "OVERTCMS_URL",
+      "description": "Origin of the OvertCMS Core instance to read published content from, for example http://127.0.0.1:8080.",
+      "required": true,
+      "default": "http://127.0.0.1:8080",
+      "scope": "build"
+    },
+    {
+      "name": "OVERTCMS_DELIVERY_URL",
+      "description": "Full Delivery API base when the Delivery plane runs on its own host or port. Overrides OVERTCMS_URL.",
+      "required": false,
+      "scope": "build"
+    },
+    {
+      "name": "OVERTCMS_DELIVERY_API_KEY",
+      "description": "public_read API key, only needed when Core sets OVERTCMS_DELIVERY_REQUIRE_API_KEY=true.",
+      "required": false,
+      "secret": true,
+      "scope": "build"
+    },
+    {
+      "name": "SITE_URL",
+      "description": "Canonical origin of the deployed docs site, used for canonical links, sitemap and feeds.",
+      "required": false,
+      "default": "https://docs.example.com",
+      "scope": "build"
+    },
+    {
+      "name": "SITE_NAME",
+      "description": "Brand name. All other SITE_* overrides are listed in .env.example and src/site.config.ts.",
+      "required": false,
+      "default": "Acme Docs",
+      "scope": "build"
+    }
+  ],
+  "runtime": {
+    "type": "static",
+    "dockerfile": "Dockerfile",
+    "port": 80,
+    "outputDir": "dist",
+    "install": "npm ci",
+    "build": "npm run build",
+    "dev": "npm run dev",
+    "test": "npm run check",
+    "composeTarget": "live"
+  },
+  "compatibleAdmins": ["*"]
+}

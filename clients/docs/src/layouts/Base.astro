@@ -1,0 +1,107 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Search from "../components/Search.astro";
+import type { DocsModel } from "../lib/docs";
+import { siteConfig, siteJsonLd, themeCss } from "../site.config";
+
+interface Props {
+  model: DocsModel;
+  title: string;
+  description?: string;
+  keywords?: string;
+  activeTab?: string;
+  /** Absolute canonical path, e.g. `/quickstart`. */
+  canonical?: string;
+  noindex?: boolean;
+  /** Optional page-specific JSON-LD object (e.g., TechArticle). */
+  pageJsonLd?: Record<string, unknown>;
+}
+
+const { model, title, description, keywords, activeTab, canonical, noindex, pageJsonLd } = Astro.props;
+const vis = model.visibility;
+const siteName = siteConfig.name;
+const origin = Astro.site?.origin ?? Astro.url.origin;
+
+function formatTitle(pageTitle: string): string {
+  if (pageTitle === siteName) return siteName;
+  const tpl = vis?.seo.titleTemplate?.trim();
+  if (tpl && tpl.includes("%s")) return tpl.replace("%s", pageTitle);
+  return `${pageTitle} | ${siteName}`;
+}
+
+function absolute(src: string): string {
+  return /^https?:\/\//i.test(src) ? src : new URL(src, origin).toString();
+}
+
+const fullTitle = formatTitle(title);
+const metaDescription = description?.trim() || vis?.seo.defaultDescription?.trim() || siteConfig.description || undefined;
+const canonicalUrl = canonical ? new URL(canonical, origin).toString() : undefined;
+const ogSource = vis?.seo.defaultOgImageUrl?.trim() || siteConfig.ogImage;
+const ogImage = ogSource ? absolute(ogSource) : undefined;
+const twitterHandle = vis?.seo.twitterHandle?.trim() || siteConfig.social.xHandle || undefined;
+const disallowIndexing = Boolean(noindex || (vis && !vis.seo.allowIndexing));
+
+const llmsTxtEnabled = vis ? vis.aeo.enabled && vis.aeo.llmsTxtEnabled : true;
+const llmsFullEnabled = vis ? vis.aeo.enabled && vis.aeo.llmsFullEnabled : true;
+const rssEnabled = vis ? vis.seo.rssEnabled : true;
+
+// Organization and WebSite come from site.config.ts; any other JSON-LD the CMS Visibility
+// settings define (FAQ, Product, ...) is kept as is.
+const brandTypes = new Set(["Organization", "WebSite"]);
+const cmsJsonLd = (vis?.jsonLd ?? []).filter((block) => !brandTypes.has(String(block["@type"] ?? "")));
+const jsonLdBlocks: Record<string, unknown>[] = [...siteJsonLd(), ...cmsJsonLd, ...(pageJsonLd ? [pageJsonLd] : [])];
+const lang = vis?.site.defaultLocale || model.site?.defaultLocale || siteConfig.locale;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {metaDescription && <meta name="description" content={metaDescription} />}
+    {keywords && <meta name="keywords" content={keywords} />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {disallowIndexing && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141519" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={siteConfig.favicon} type={siteConfig.favicon.endsWith(".svg") ? "image/svg+xml" : undefined} />
+    <link rel="preload" href="/fonts/Archivo-Variable-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style set:html={themeCss()}></style>
+    {llmsTxtEnabled && <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />}
+    {llmsFullEnabled && <link rel="alternate" type="text/plain" href="/llms-full.txt" title="llms-full.txt" />}
+    {rssEnabled && <link rel="alternate" type="application/rss+xml" href="/rss.xml" title={`${siteName} RSS Feed`} />}
+    <meta property="og:type" content={pageJsonLd ? "article" : "website"} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={fullTitle} />
+    {metaDescription && <meta property="og:description" content={metaDescription} />}
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    {twitterHandle && <meta name="twitter:site" content={twitterHandle} />}
+    <meta name="twitter:title" content={fullTitle} />
+    {metaDescription && <meta name="twitter:description" content={metaDescription} />}
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {jsonLdBlocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+    <script is:inline>
+      (() => {
+        let theme = "light";
+        try {
+          const saved = localStorage.getItem("theme");
+          theme = saved === "dark" || saved === "light" ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        } catch {}
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body class="min-h-dvh">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
+    <Header model={model} activeTab={activeTab} />
+    <slot />
+    <Search />
+    <script>
+      import "../scripts/site";
+    </script>
+  </body>
+</html>

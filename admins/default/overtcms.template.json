@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/template.manifest.schema.json",
+  "specVersion": 1,
+  "kind": "admin",
+  "slug": "default",
+  "name": "Default Admin",
+  "summary": "The official OvertCMS Admin: schema-driven editing, rich text with blocks, live collaboration, media, users, API keys and visibility settings.",
+  "category": "general",
+  "tags": ["react", "vite", "tailwind", "shadcn", "collaboration", "rbac", "official"],
+  "framework": "react-vite",
+  "coreVersion": ">=0.1.0",
+  "license": "Apache-2.0",
+  "author": { "name": "OvertCMS", "url": "https://overtcms.com", "github": "OvertCMS" },
+  "previewImage": "preview.svg",
+  "planes": ["admin"],
+  "schema": null,
+  "seed": null,
+  "env": [
+    {
+      "name": "OVERTCMS_API_URL",
+      "description": "Origin of the OvertCMS Core instance. Read at container start by nginx and by the Vite dev server, so no rebuild is needed to point at another Core.",
+      "required": true,
+      "default": "http://127.0.0.1:8080",
+      "scope": "runtime"
+    }
+  ],
+  "runtime": {
+    "type": "nginx",
+    "dockerfile": "Dockerfile",
+    "port": 80,
+    "outputDir": "dist",
+    "install": "npm ci",
+    "build": "npm run build",
+    "dev": "npm run dev",
+    "test": "npm test"
+  },
+  "compatibleClients": ["*"]
+}

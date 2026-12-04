@@ -1,0 +1,254 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # OvertCMS Core release every template is tested against. Keep in sync with compose/stack.compose.yml.
+  OVERTCMS_CORE_REPO: OvertCMS/overt-cms-core
+  OVERTCMS_CORE_REF: v0.1.0
+  NODE_VERSION: "24"
+
+jobs:
+  validate:
+    name: Validate templates and registry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      admins: ${{ steps.matrix.outputs.admins }}
+      clients: ${{ steps.matrix.outputs.clients }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Validate manifests, required files, seeds and secrets
+        run: node scripts/validate-templates.mjs
+
+      - name: Check registry.json and README catalog are up to date
+        run: node scripts/generate-registry.mjs --check
+
+      - name: Build job matrix from manifests
+        id: matrix
+        run: node scripts/ci-matrix.mjs >> "$GITHUB_OUTPUT"
+
+  admin:
+    name: Admin ${{ matrix.template.slug }}
+    needs: validate
+    if: needs.validate.outputs.admins != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        template: ${{ fromJSON(needs.validate.outputs.admins) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.template.path }}
+    env:
+      INSTALL_CMD: ${{ matrix.template.install }}
+      TEST_CMD: ${{ matrix.template.test }}
+      BUILD_CMD: ${{ matrix.template.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: ${{ matrix.template.npm && 'npm' || '' }}
+          cache-dependency-path: ${{ matrix.template.npm && format('{0}/package-lock.json', matrix.template.path) || '' }}
+
+      - name: Install
+        run: eval "$INSTALL_CMD"
+
+      - name: Unit tests
+        if: env.TEST_CMD != ''
+        run: eval "$TEST_CMD"
+
+      - name: Build
+        run: eval "$BUILD_CMD"
+
+  client:
+    name: Client ${{ matrix.template.slug }} against Core
+    needs: validate
+    if: needs.validate.outputs.clients != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        template: ${{ fromJSON(needs.validate.outputs.clients) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.template.path }}
+    env:
+      INSTALL_CMD: ${{ matrix.template.install }}
+      BUILD_CMD: ${{ matrix.template.build }}
+      OUTPUT_DIR: ${{ matrix.template.outputDir }}
+      TYPES_PATH: ${{ matrix.template.types }}
+      OVERTCMS_DB_DRIVER: sqlite
+      OVERTCMS_LOG_LEVEL: warn
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out OvertCMS Core ${{ env.OVERTCMS_CORE_REF }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.OVERTCMS_CORE_REPO }}
+          ref: ${{ env.OVERTCMS_CORE_REF }}
+          path: .overtcms-core
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .overtcms-core/go.mod
+          cache-dependency-path: .overtcms-core/go.sum
+
+      - name: Build the overtcms CLI
+        working-directory: .overtcms-core
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bin/overtcms" ./cmd/overtcms
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$secret"
+          {
+            echo "OVERTCMS_SECRET_KEY=$secret"
+            echo "OVERTCMS_DB_DSN=$RUNNER_TEMP/overtcms.db"
+            echo "OVERTCMS_MEDIA_LOCAL_DIR=$RUNNER_TEMP/media"
+          } >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/bin/overtcms" version
+
+      - name: Apply schema/schema.json
+        run: overtcms schema apply --file schema/schema.json
+
+      - name: Check the schema converged (re-apply is a no-op)
+        run: overtcms schema diff --file schema/schema.json --exit-code
+
+      - name: Import schema/seed.ndjson
+        run: overtcms import --in schema/seed.ndjson
+
+      - name: Check generated types are current
+        run: overtcms codegen --lang ts --from-file schema/schema.json --out "$TYPES_PATH" --check
+
+      - name: Boot OvertCMS Core
+        env:
+          OVERTCMS_BIND: 127.0.0.1:8080
+          OVERTCMS_PLANES: delivery,agent,admin,worker
+          OVERTCMS_COOKIE_SECURE: "false"
+        run: |
+          nohup overtcms serve > "$RUNNER_TEMP/core.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/readyz > /dev/null; then
+              curl -fsS http://127.0.0.1:8080/delivery/v1/site
+              echo
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/core.log"
+          exit 1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: ${{ matrix.template.npm && 'npm' || '' }}
+          cache-dependency-path: ${{ matrix.template.npm && format('{0}/package-lock.json', matrix.template.path) || '' }}
+
+      - name: Install
+        run: eval "$INSTALL_CMD"
+
+      - name: Build against Core
+        env:
+          OVERTCMS_URL: http://127.0.0.1:8080
+        run: eval "$BUILD_CMD"
+
+      - name: Check build output
+        if: env.OUTPUT_DIR != ''
+        run: |
+          test -d "$OUTPUT_DIR"
+          test -n "$(ls -A "$OUTPUT_DIR")"
+          find "$OUTPUT_DIR" -type f | wc -l
+
+      - name: Core log
+        if: failure()
+        run: cat "$RUNNER_TEMP/core.log" || true
+
+  stack:
+    name: Compose stack smoke test
+    needs: [admin, client]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ADMIN: default
+      CLIENT: docs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Generate compose/.env
+        run: node scripts/stack-env.mjs > /dev/null
+
+      - name: Validate compose file
+        run: docker compose -f compose/stack.compose.yml config --quiet
+
+      - name: Start the stack
+        run: docker compose -f compose/stack.compose.yml up -d --build
+
+      - name: Wait for Core, admin and client
+        run: |
+          check() {
+            for _ in $(seq 1 150); do
+              if curl -fsS "$1" > /tmp/smoke.out 2>/dev/null; then
+                echo "ok   $1"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "fail $1"
+            return 1
+          }
+          check http://127.0.0.1:8080/readyz
+          check http://127.0.0.1:3000/
+          check http://127.0.0.1:3000/admin-api/v1/auth/status
+          grep -q '"setupTokenConfigured":true' /tmp/smoke.out
+          check http://127.0.0.1:3000/delivery/v1/site
+          check http://127.0.0.1:4321/
+          check http://127.0.0.1:4321/search.json
+          check http://127.0.0.1:4321/llms.txt
+
+      - name: Restart keeps content (bootstrap is idempotent)
+        run: |
+          docker compose -f compose/stack.compose.yml up -d --force-recreate bootstrap core
+          docker compose -f compose/stack.compose.yml logs bootstrap | tail -n 5
+          docker compose -f compose/stack.compose.yml logs bootstrap | grep -q "leaving schema and content untouched"
+
+      - name: Compose logs
+        if: always()
+        run: docker compose -f compose/stack.compose.yml logs --no-color --tail 200
+
+      - name: Tear down
+        if: always()
+        run: docker compose -f compose/stack.compose.yml down -v

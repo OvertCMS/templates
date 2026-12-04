@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+.wrangler/
+coverage/
+*.tsbuildinfo
+
+# Local environment files (only .env.example is committed)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Logs and OS files
+*.log
+.DS_Store

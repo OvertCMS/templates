@@ -1,0 +1,17 @@
+.git
+.gitignore
+.github
+.claude
+node_modules
+dist
+coverage
+.env
+.env.*
+src/__tests__
+**/*.test.ts
+**/*.test.tsx
+components.json
+.DS_Store
+*.md
+preview.svg
+overtcms.template.json

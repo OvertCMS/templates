@@ -1,0 +1,110 @@
+---
+import type { ApiSpec } from "../lib/docs";
+import { inlineMarkdown } from "../lib/inline";
+import { renderInline } from "../lib/markdown";
+
+interface Props {
+  spec: ApiSpec;
+}
+const { spec } = Astro.props;
+const index = spec.index;
+const description = await renderInline(index?.description);
+const schemes = (() => {
+  const doc = index?.doc as { components?: { securitySchemes?: Record<string, Record<string, unknown>> } } | undefined;
+  return Object.entries(doc?.components?.securitySchemes ?? {});
+})();
+---
+
+<article>
+  <header class="mb-10 border-b border-line pb-8">
+    <h1 class="font-display text-balance text-[32px] leading-[1.1] tracking-[-0.035em] sm:text-[40px]">{spec.title}</h1>
+    {spec.summary && <p class="mt-4 max-w-[64ch] text-pretty text-[17.5px] leading-[1.6] text-muted">{spec.summary}</p>}
+    <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-[13px] text-muted">
+      {index?.version && <span class="tag-square">Version {index.version}</span>}
+      {spec.basePath && (
+        <span>
+          Base path <code class="ml-1 font-mono text-[12.5px] text-ink">{spec.basePath}</code>
+        </span>
+      )}
+      {index && <span>{index.count} endpoints</span>}
+    </div>
+  </header>
+
+  {
+    !index && (
+      <p class="text-muted">
+        This entry has no readable OpenAPI document yet. Add a valid OpenAPI 3 JSON document to its <code>spec_json</code> field.
+      </p>
+    )
+  }
+
+  {description && <div class="prose" set:html={description} />}
+
+  {
+    index && (
+      <div class="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2">
+        <div class="bg-surface px-5 py-4">
+          <p class="text-[13px] font-semibold text-ink">Servers</p>
+          <ul class="mt-2 space-y-2 text-[14px]">
+            {index.servers.length ? (
+              index.servers.map((s) => (
+                <li>
+                  <code class="font-mono text-[13px] text-ink">{s.url}</code>
+                  {s.description && <p class="mt-0.5 text-[13px] text-muted">{s.description}</p>}
+                </li>
+              ))
+            ) : (
+              <li class="text-muted">The server you run Core on.</li>
+            )}
+          </ul>
+        </div>
+        <div class="bg-surface px-5 py-4">
+          <p class="text-[13px] font-semibold text-ink">Authentication</p>
+          <ul class="mt-2 space-y-2 text-[14px]">
+            {schemes.length ? (
+              schemes.map(([name, scheme]) => (
+                <li>
+                  <code class="font-mono text-[13px] text-ink">{name}</code>
+                  {typeof scheme.description === "string" && (
+                    <p class="schema-text mt-0.5 text-[13px] text-muted" set:html={inlineMarkdown(scheme.description)} />
+                  )}
+                </li>
+              ))
+            ) : (
+              <li class="text-muted">No authentication required.</li>
+            )}
+          </ul>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    index?.tags.map((group) => (
+      <section class="mt-14">
+        <h2 id={`tag-${group.slug}`} class="font-display scroll-mt-[88px] text-[24px] leading-tight tracking-[-0.025em]">
+          {group.name}
+        </h2>
+        {group.description && <p class="schema-text mt-2 max-w-[68ch] text-[15px] text-muted" set:html={inlineMarkdown(group.description)} />}
+        <ul class="mt-5 border border-line bg-surface">
+          {group.operations.map((op) => (
+            <li class="border-t border-line first:border-t-0">
+              <a
+                href={`${spec.href}/${op.slug}`}
+                class="grid gap-1 px-4 py-3 transition-colors duration-150 hover:bg-subtle sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-6"
+              >
+                <span class="flex min-w-0 items-center gap-2.5">
+                  <span class="method" data-method={op.method}>
+                    {op.method === "DELETE" ? "DEL" : op.method}
+                  </span>
+                  <code class="truncate font-mono text-[13px] text-ink">{op.path}</code>
+                </span>
+                <span class:list={["text-[14px] text-muted", op.deprecated && "line-through"]}>{op.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</article>

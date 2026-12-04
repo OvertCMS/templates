@@ -1,0 +1,77 @@
+---
+import type { Tab } from "../lib/docs";
+
+interface Props {
+  tab: Tab | undefined;
+  currentPath: string;
+}
+const { tab, currentPath } = Astro.props;
+const current = `/${currentPath.replace(/^\/+|\/+$/g, "")}`;
+---
+
+{
+  tab && (
+    <nav aria-label={`${tab.label} pages`} class="space-y-7 text-[14px]">
+      {tab.sections.map((section) => (
+        <div>
+          <p class="mb-1.5 px-[14px] text-[13px] font-semibold text-ink">{section.title}</p>
+          <ul class="border-l border-line">
+            {section.pages.map((page) => (
+              <li>
+                <a href={page.href} class="nav-link" aria-current={page.href === current ? "page" : undefined}>
+                  {page.navTitle}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      {tab.specs.map((spec) => {
+        const inSpec = current === spec.href || current.startsWith(`${spec.href}/`);
+        return (
+          <div>
+            <p class="mb-1.5 px-[14px] text-[13px] font-semibold text-ink">{spec.title}</p>
+            <ul class="border-l border-line">
+              <li>
+                <a href={spec.href} class="nav-link" aria-current={current === spec.href ? "page" : undefined}>
+                  Overview
+                </a>
+              </li>
+              {spec.index?.tags.map((group) => {
+                const open = inSpec && group.operations.some((op) => `${spec.href}/${op.slug}` === current);
+                return (
+                  <li>
+                    <details class="group/tag" open={open}>
+                      <summary class="nav-link flex list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+                        <span>{group.name}</span>
+                        <span class="font-mono text-[11px] text-faint transition-transform duration-200 group-open/tag:rotate-90" aria-hidden="true">
+                          ›
+                        </span>
+                      </summary>
+                      <ul class="mb-1 ml-[14px] border-l border-line">
+                        {group.operations.map((op) => {
+                          const href = `${spec.href}/${op.slug}`;
+                          return (
+                            <li>
+                              <a href={href} class="nav-link flex items-start gap-2 py-[5px] text-[13.5px]" aria-current={href === current ? "page" : undefined}>
+                                <span class="method mt-[1px]" data-method={op.method}>
+                                  {op.method === "DELETE" ? "DEL" : op.method}
+                                </span>
+                                <span class:list={["min-w-0", op.deprecated && "line-through decoration-faint"]}>{op.summary}</span>
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+    </nav>
+  )
+}

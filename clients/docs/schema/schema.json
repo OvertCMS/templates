@@ -1,0 +1,228 @@
+{
+  "format": "overtcms-schema",
+  "formatVersion": 1,
+  "components": [],
+  "postTypes": [
+    {
+      "slug": "api_specs",
+      "singularName": "API spec",
+      "pluralName": "API specs",
+      "kind": "collection",
+      "instruction": "OpenAPI 3.x documents rendered as an interactive API reference. Each spec gets an overview page plus one page per operation under its path.",
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "Name of the API shown in the sidebar and page title, for example \"Payments API\".",
+          "constraints": { "maxLength": 120, "trim": true }
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "type": "text",
+          "instruction": "One or two sentences describing what this API is for.",
+          "constraints": { "maxLength": 400 }
+        },
+        {
+          "key": "path",
+          "label": "URL path",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "filterable": true,
+          "instruction": "Site path of the reference without a leading slash, for example \"api-reference/payments\". Operation pages are generated below it.",
+          "constraints": { "maxLength": 200, "trim": true, "pattern": "^[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*$" }
+        },
+        {
+          "key": "base_path",
+          "label": "Base path",
+          "type": "string",
+          "instruction": "Optional prefix shown before every operation path, for example \"/v1\".",
+          "constraints": { "maxLength": 120, "trim": true }
+        },
+        {
+          "key": "plane",
+          "label": "Audience",
+          "type": "string",
+          "instruction": "Optional short label for who calls this API, for example \"public\" or \"internal\".",
+          "constraints": { "maxLength": 40, "trim": true }
+        },
+        {
+          "key": "tab",
+          "label": "Tab key",
+          "type": "string",
+          "filterable": true,
+          "instruction": "Navigation tab this spec belongs to. Defaults to \"api-reference\" when empty.",
+          "constraints": { "maxLength": 60, "trim": true, "pattern": "^[a-z0-9][a-z0-9-]*$" }
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "sortable": true,
+          "filterable": true,
+          "instruction": "Position among specs in the same tab. Lower numbers come first.",
+          "constraints": { "integer": true, "min": 0, "max": 100000 }
+        },
+        {
+          "key": "spec_json",
+          "label": "OpenAPI document",
+          "type": "json",
+          "required": true,
+          "instruction": "The full OpenAPI 3.0 or 3.1 document as JSON."
+        }
+      ]
+    },
+    {
+      "slug": "doc_pages",
+      "singularName": "Doc page",
+      "pluralName": "Doc pages",
+      "kind": "collection",
+      "instruction": "Documentation pages written in Markdown. Each page belongs to one sidebar section and is published at its URL path.",
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "Page heading and browser title. Keep it short and specific.",
+          "constraints": { "maxLength": 120, "trim": true }
+        },
+        {
+          "key": "sidebar_title",
+          "label": "Sidebar title",
+          "type": "string",
+          "instruction": "Optional shorter title used in the sidebar and cards. Falls back to Title.",
+          "constraints": { "maxLength": 60, "trim": true }
+        },
+        {
+          "key": "path",
+          "label": "URL path",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "filterable": true,
+          "instruction": "Site path without a leading slash, for example \"guides/configuration\". Must be unique.",
+          "constraints": { "maxLength": 200, "trim": true, "pattern": "^[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*$" }
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "type": "text",
+          "instruction": "One or two sentences shown under the title, in search results, feeds and meta descriptions.",
+          "constraints": { "maxLength": 300 }
+        },
+        {
+          "key": "section",
+          "label": "Section",
+          "type": "reference",
+          "filterable": true,
+          "instruction": "Sidebar section this page appears in.",
+          "constraints": { "targets": ["doc_sections"] }
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "sortable": true,
+          "filterable": true,
+          "instruction": "Position inside the section. Lower numbers come first.",
+          "constraints": { "integer": true, "min": 0, "max": 100000 }
+        },
+        {
+          "key": "badge",
+          "label": "Badge",
+          "type": "string",
+          "instruction": "Optional short label shown on featured cards, for example \"New\" or \"5 min\".",
+          "constraints": { "maxLength": 24, "trim": true }
+        },
+        {
+          "key": "featured",
+          "label": "Featured",
+          "type": "boolean",
+          "filterable": true,
+          "defaultValue": false,
+          "instruction": "Show this page in the \"Start here\" grid on the home page."
+        },
+        {
+          "key": "seo_keywords",
+          "label": "SEO keywords",
+          "type": "string",
+          "instruction": "Optional comma-separated keywords for the meta keywords tag and search ranking.",
+          "constraints": { "maxLength": 200, "trim": true }
+        },
+        {
+          "key": "body_markdown",
+          "label": "Body (Markdown)",
+          "type": "text",
+          "required": true,
+          "instruction": "Page content in GitHub-flavoured Markdown. Supports fenced code blocks, Mermaid diagrams, GitHub alerts and components such as <Note>, <Card>, <Steps>, <Tabs> and <Accordion>. Do not repeat the page title as a level-1 heading."
+        }
+      ]
+    },
+    {
+      "slug": "doc_sections",
+      "singularName": "Doc section",
+      "pluralName": "Doc sections",
+      "kind": "collection",
+      "instruction": "Sidebar groups for the documentation site. Each section belongs to one top navigation tab.",
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "Section heading shown in the sidebar, for example \"Getting started\".",
+          "constraints": { "maxLength": 80, "trim": true }
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "text",
+          "instruction": "Optional one-line description of what the section covers.",
+          "constraints": { "maxLength": 300 }
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "sortable": true,
+          "filterable": true,
+          "instruction": "Position inside the tab. Lower numbers come first.",
+          "constraints": { "integer": true, "min": 0, "max": 100000 }
+        },
+        {
+          "key": "tab",
+          "label": "Tab key",
+          "type": "string",
+          "filterable": true,
+          "instruction": "Navigation tab this section belongs to, for example \"docs\" or \"guides\". Sections sharing a key form one tab.",
+          "constraints": { "maxLength": 60, "trim": true, "pattern": "^[a-z0-9][a-z0-9-]*$" }
+        },
+        {
+          "key": "tab_label",
+          "label": "Tab label",
+          "type": "string",
+          "instruction": "Optional label shown in the top navigation for this tab. Set it on one section per tab.",
+          "constraints": { "maxLength": 40, "trim": true }
+        },
+        {
+          "key": "tab_order",
+          "label": "Tab order",
+          "type": "number",
+          "sortable": true,
+          "instruction": "Position of this tab in the top navigation. Lower numbers come first.",
+          "constraints": { "integer": true, "min": 0, "max": 100000 }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+---
+import Icon from "./Icon.astro";
+import PrevNext from "./PrevNext.astro";
+import type { DocPage } from "../lib/docs";
+import type { Rendered } from "../lib/markdown";
+
+interface Props {
+  page: DocPage;
+  rendered: Rendered;
+  prev?: DocPage;
+  next?: DocPage;
+}
+
+const { page, rendered, prev, next } = Astro.props;
+const updated = page.updatedAt ? new Date(page.updatedAt) : null;
+const updatedLabel =
+  updated && !Number.isNaN(updated.getTime())
+    ? updated.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    : null;
+---
+
+<article data-mermaid={rendered.hasMermaid ? "" : undefined}>
+  <header class="mb-10 border-b border-line pb-8">
+    <h1 class="font-display text-balance text-[32px] leading-[1.1] tracking-[-0.035em] sm:text-[40px]">{page.title}</h1>
+    {page.summary && <p class="mt-4 max-w-[64ch] text-pretty text-[17.5px] leading-[1.6] text-muted">{page.summary}</p>}
+    <div class="mt-6 flex items-center justify-between gap-3 text-[13px] text-muted">
+      {updatedLabel ? (
+        <span class="min-w-0 truncate">Updated <time datetime={page.updatedAt}>{updatedLabel}</time></span>
+      ) : (
+        <span />
+      )}
+      <div class="ml-auto flex shrink-0 items-center gap-2">
+        <a
+          href={`${page.href}.md`}
+          class="btn btn-secondary h-8 w-8 justify-center p-0 text-[13px] sm:w-auto sm:px-3"
+          aria-label="View as Markdown"
+          title="View as Markdown"
+        >
+          <Icon name="file-text" size={14} />
+          <span class="hidden sm:inline">View as Markdown</span>
+        </a>
+        <button
+          type="button"
+          class="btn btn-secondary h-8 w-8 justify-center p-0 text-[13px] sm:w-auto sm:px-3"
+          data-copy-page={`${page.href}.md`}
+          aria-label="Copy page"
+          title="Copy page"
+        >
+          <span class="inline-flex" data-copy-page-icon>
+            <Icon name="copy" size={14} />
+          </span>
+          <span class="hidden text-[var(--success)]" data-copy-page-check>
+            <Icon name="check" size={14} />
+          </span>
+          <span class="hidden sm:inline" data-copy-page-label>Copy page</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="prose" set:html={rendered.html} />
+
+  <PrevNext prev={prev} next={next} />
+</article>

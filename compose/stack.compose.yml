@@ -1,0 +1,105 @@
+# OvertCMS template stack: Core + one admin template + one client template, on SQLite.
+#
+#   node scripts/stack-env.mjs                     # once: writes compose/.env with fresh secrets
+#   ADMIN=default CLIENT=docs docker compose -f compose/stack.compose.yml up --build
+#
+#   Admin   http://localhost:3000   (ADMIN_PORT)
+#   Client  http://localhost:4321   (CLIENT_PORT)
+#   Core    http://localhost:8080   (CORE_PORT)
+#
+# On first start the bootstrap service applies clients/$CLIENT/schema/schema.json and imports
+# clients/$CLIENT/schema/seed.ndjson. It does nothing once the database has post types, so your
+# edits survive restarts. `docker compose -f compose/stack.compose.yml down -v` starts over.
+#
+# This stack is for local evaluation and template development. For production, run Core on
+# PostgreSQL behind TLS (see https://github.com/OvertCMS/overt-cms-core) and deploy the client
+# with its own Dockerfile or static host.
+
+name: overtcms-stack
+
+x-core-env: &core-env
+  OVERTCMS_DB_DRIVER: sqlite
+  OVERTCMS_DB_DSN: /data/overtcms.db
+  OVERTCMS_MEDIA_DRIVER: local
+  OVERTCMS_MEDIA_LOCAL_DIR: /data/media
+  OVERTCMS_DEFAULT_SITE_NAME: Default Site
+  OVERTCMS_DEFAULT_SITE_SLUG: default
+  OVERTCMS_DEFAULT_SITE_TIMEZONE: UTC
+  # Bootstrap creates the site, so it needs the site's public URL too.
+  OVERTCMS_DEFAULT_SITE_BASE_URL: http://localhost:${CLIENT_PORT:-4321}
+  OVERTCMS_LOG_LEVEL: ${OVERTCMS_LOG_LEVEL:-info}
+
+services:
+  # One-shot init container: same Core binary, schema + seed from the selected client template.
+  bootstrap:
+    build:
+      context: ./bootstrap
+      args:
+        CORE_IMAGE: ${OVERTCMS_CORE_IMAGE:-ghcr.io/overtcms/overt-cms-core:0.1.0}
+    env_file:
+      - path: ./.env
+        required: true
+    environment:
+      <<: *core-env
+    volumes:
+      - core-data:/data
+      - ../clients/${CLIENT:-docs}/schema:/template/schema:ro
+    restart: "no"
+
+  core:
+    image: ${OVERTCMS_CORE_IMAGE:-ghcr.io/overtcms/overt-cms-core:0.1.0}
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    # OVERTCMS_SECRET_KEY and OVERTCMS_SETUP_TOKEN come from compose/.env (scripts/stack-env.mjs).
+    env_file:
+      - path: ./.env
+        required: true
+    environment:
+      <<: *core-env
+      OVERTCMS_PLANES: delivery,agent,admin,worker
+      OVERTCMS_BIND: ":8080"
+      OVERTCMS_LOG_FORMAT: json
+      # Plain HTTP on localhost. Turn this back on behind TLS.
+      OVERTCMS_COOKIE_SECURE: "false"
+      OVERTCMS_ADMIN_BASE_URL: http://localhost:${ADMIN_PORT:-3000}
+      OVERTCMS_WEBAUTHN_RP_ID: localhost
+      OVERTCMS_WEBAUTHN_RP_ORIGIN: http://localhost:${ADMIN_PORT:-3000}
+    volumes:
+      - core-data:/data
+    ports:
+      - "127.0.0.1:${CORE_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  # Any admins/<slug>: an nginx SPA that proxies /admin-api (including the /collab WebSocket),
+  # /agent, /delivery and /mcp to OVERTCMS_API_URL at runtime.
+  admin:
+    build:
+      context: ../admins/${ADMIN:-default}
+    environment:
+      OVERTCMS_API_URL: http://core:8080
+    depends_on:
+      - core
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-3000}:80"
+    restart: unless-stopped
+
+  # Any clients/<slug>: the Dockerfile `live` target builds against Core when the container
+  # starts, then serves on $PORT. Restart it to pick up newly published content.
+  client:
+    build:
+      context: ../clients/${CLIENT:-docs}
+      target: live
+    environment:
+      OVERTCMS_URL: http://core:8080
+      SITE_URL: http://localhost:${CLIENT_PORT:-4321}
+      HOST: 0.0.0.0
+      PORT: "4321"
+    depends_on:
+      - core
+    ports:
+      - "127.0.0.1:${CLIENT_PORT:-4321}:4321"
+    restart: unless-stopped
+
+volumes:
+  core-data:

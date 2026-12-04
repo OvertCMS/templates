@@ -1,0 +1,25 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  path: string;
+  homeHref: string;
+}
+const { path, homeHref } = Astro.props;
+---
+
+<section class="py-10">
+  <p class="font-mono text-[13px] text-muted">404</p>
+  <h1 class="font-display mt-3 text-[32px] leading-[1.1] tracking-[-0.035em] sm:text-[40px]">This page does not exist</h1>
+  <p class="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-muted">
+    Nothing is published at <code class="break-all font-mono text-[15px] text-ink">/{path}</code>. It may have moved or been
+    renamed. Search for it, or start from the first page.
+  </p>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <button type="button" class="btn btn-primary" data-search-open>
+      <Icon name="search" size={15} />
+      Search the docs
+    </button>
+    <a href={homeHref} class="btn btn-secondary">Go to the first page</a>
+  </div>
+</section>

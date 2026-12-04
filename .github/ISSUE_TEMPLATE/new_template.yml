@@ -1,0 +1,87 @@
+name: New Template Proposal
+description: Propose a new admin or client template for the catalog.
+title: "[Template]: "
+labels: ["template-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a template! Please read the [Template Standard](https://github.com/OvertCMS/templates/blob/main/TEMPLATE_SPEC.md) first. A maintainer will confirm the slug and category before you open a pull request.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - client (site or app on the Delivery plane)
+        - admin (authoring UI on the Admin plane)
+    validations:
+      required: true
+  - type: input
+    id: slug
+    attributes:
+      label: Proposed slug
+      description: Lowercase letters, digits and hyphens. Becomes the folder name.
+      placeholder: blog
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - documentation
+        - blog
+        - personal
+        - marketing
+        - changelog
+        - directory
+        - ecommerce
+        - other (client)
+        - general (admin)
+        - editorial (admin)
+        - minimal (admin)
+        - specialized (admin)
+    validations:
+      required: true
+  - type: input
+    id: framework
+    attributes:
+      label: Framework
+      placeholder: astro, next, sveltekit, nuxt, react-vite, static ...
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Who is it for and what does it do?
+      description: The audience, the main pages or screens, and how it differs from existing templates.
+    validations:
+      required: true
+  - type: textarea
+    id: model
+    attributes:
+      label: Content model (clients)
+      description: Post types and key fields you plan to put in schema/schema.json.
+      placeholder: |
+        posts: title, slug, excerpt, body (richtext), cover (media), author (reference -> authors)
+        authors: name, bio, avatar
+  - type: dropdown
+    id: license
+    attributes:
+      label: License
+      options:
+        - Apache-2.0
+        - MIT
+    validations:
+      required: true
+  - type: checkboxes
+    id: commitments
+    attributes:
+      label: Commitments
+      options:
+        - label: I will follow the Template Standard (manifest, README, .env.example, Dockerfile, LICENSE, NOTICE, preview; schema, seed, generated types and site.config.ts for clients).
+          required: true
+        - label: The template uses neutral placeholder branding and no tracking or secrets.
+          required: true
+        - label: I will sign off my commits (DCO).
+          required: true

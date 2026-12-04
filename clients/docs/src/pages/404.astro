@@ -1,0 +1,19 @@
+---
+import Docs from "../layouts/Docs.astro";
+import NotFound from "../components/NotFound.astro";
+import { docs } from "../lib/docs";
+
+const model = await docs();
+const firstHref = model.pages[0]?.href ?? "/";
+---
+
+<Docs
+  model={model}
+  tabKey={model.tabs[0]?.key}
+  currentPath=""
+  title="Page not found"
+  description="The requested documentation page could not be found."
+  noindex={true}
+>
+  <NotFound path="" homeHref={firstHref} />
+</Docs>

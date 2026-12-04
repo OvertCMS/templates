@@ -1,0 +1,92 @@
+---
+import Docs from "../layouts/Docs.astro";
+import DocArticle from "../components/DocArticle.astro";
+import SpecOverview from "../components/SpecOverview.astro";
+import Operation from "../components/Operation.astro";
+import { docs, neighbours, pageBody, sectionOf, type ApiSpec, type DocPage } from "../lib/docs";
+import { renderHtml, renderMarkdown, type Heading } from "../lib/markdown";
+import { operationDetail } from "../lib/openapi";
+import { siteConfig } from "../site.config";
+
+type StaticProps =
+  | { kind: "page"; page: DocPage }
+  | { kind: "spec"; spec: ApiSpec }
+  | { kind: "operation"; spec: ApiSpec; operationSlug: string };
+
+export async function getStaticPaths() {
+  const model = await docs();
+  const paths: { params: { path: string }; props: StaticProps }[] = [];
+
+  for (const page of model.pages) {
+    paths.push({ params: { path: page.path }, props: { kind: "page", page } });
+  }
+  for (const spec of model.specs) {
+    paths.push({ params: { path: spec.path }, props: { kind: "spec", spec } });
+    for (const op of spec.index?.operations.values() ?? []) {
+      paths.push({
+        params: { path: `${spec.path}/${op.slug}` },
+        props: { kind: "operation", spec, operationSlug: op.slug },
+      });
+    }
+  }
+  return paths;
+}
+
+const model = await docs();
+const props = Astro.props as StaticProps;
+const origin = Astro.site?.origin ?? Astro.url.origin;
+
+const page = props.kind === "page" ? props.page : undefined;
+const spec = props.kind === "spec" || props.kind === "operation" ? props.spec : undefined;
+const op = props.kind === "operation" && spec?.index ? operationDetail(spec.index, props.operationSlug) : null;
+
+let headings: Heading[] = [];
+let rendered: Awaited<ReturnType<typeof renderMarkdown>> | undefined;
+if (page) {
+  const body = pageBody(page.entry);
+  rendered = body.format === "html" ? await renderHtml(body.source) : await renderMarkdown(body.source);
+  headings = rendered.headings;
+}
+
+const specHeadings: Heading[] =
+  props.kind === "spec" ? (spec?.index?.tags ?? []).map((t) => ({ depth: 2, id: `tag-${t.slug}`, text: t.name })) : [];
+
+const section = page ? sectionOf(model, page) : undefined;
+const tabKey = page ? (section?.tabKey ?? model.tabs[0]?.key) : spec?.tabKey;
+const { prev, next } = page ? neighbours(model, page) : { prev: undefined, next: undefined };
+
+const title = page?.title ?? op?.summary ?? spec?.title ?? siteConfig.name;
+const description = page?.summary ?? (op ? `${op.method} ${op.path}` : spec?.summary);
+const canonical = page ? page.href : op && spec ? `${spec.href}/${op.slug}` : spec?.href;
+
+const pageJsonLd = page
+  ? {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      headline: page.title,
+      ...(page.summary ? { description: page.summary } : {}),
+      url: new URL(page.href, origin).toString(),
+      ...(page.updatedAt ? { dateModified: page.updatedAt } : {}),
+      ...(page.publishedAt ? { datePublished: page.publishedAt } : {}),
+      inLanguage: model.visibility?.site.defaultLocale || model.site?.defaultLocale || siteConfig.locale,
+      publisher: { "@type": "Organization", name: siteConfig.organization.name, url: siteConfig.organization.url },
+    }
+  : undefined;
+---
+
+<Docs
+  model={model}
+  tabKey={tabKey}
+  currentPath={page?.path ?? (op && spec ? `${spec.path}/${op.slug}` : (spec?.path ?? ""))}
+  title={title}
+  description={description}
+  keywords={page?.keywords}
+  canonical={canonical}
+  pageJsonLd={pageJsonLd}
+  headings={page ? headings : specHeadings}
+  wide={Boolean(op)}
+>
+  {page && rendered && <DocArticle page={page} rendered={rendered} prev={prev} next={next} />}
+  {!page && props.kind === "spec" && spec && <SpecOverview spec={spec} />}
+  {!page && op && spec && <Operation spec={spec} op={op} />}
+</Docs>

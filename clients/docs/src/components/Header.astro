@@ -1,0 +1,89 @@
+---
+import Icon from "./Icon.astro";
+import type { DocsModel } from "../lib/docs";
+import { siteConfig } from "../site.config";
+
+interface Props {
+  model: DocsModel;
+  activeTab?: string;
+}
+const { model, activeTab } = Astro.props;
+const { logo, name, label, headerLinks, social } = siteConfig;
+const darkLogo = logo.dark || logo.light;
+---
+
+<header class="sticky top-0 z-30 border-b border-line bg-surface/92 backdrop-blur-md supports-[backdrop-filter]:bg-surface/85">
+  <div class="rails relative mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 lg:gap-6 lg:px-6">
+    <span class="crosshair -bottom-[6px] -left-[5px] hidden min-[1460px]:block" aria-hidden="true"></span>
+    <span class="crosshair -bottom-[6px] -right-[6px] hidden min-[1460px]:block" aria-hidden="true"></span>
+
+    <button type="button" class="btn btn-ghost -ml-2 px-2 lg:hidden" data-nav-open aria-label="Open navigation" aria-controls="nav-drawer">
+      <Icon name="menu" size={20} />
+    </button>
+
+    <a href="/" class="flex shrink-0 items-center gap-3" aria-label={`${name} home`}>
+      {
+        logo.light ? (
+          <>
+            <img src={logo.light} alt={name} width={logo.width} height={logo.height} class="h-[22px] w-auto dark:hidden" />
+            <img src={darkLogo} alt={name} width={logo.width} height={logo.height} class="hidden h-[22px] w-auto dark:block" />
+          </>
+        ) : (
+          <span class="text-[16px] font-semibold tracking-[-0.02em]">{name}</span>
+        )
+      }
+      {label && <span class="h-5 w-px bg-rule" aria-hidden="true"></span>}
+      {label && <span class="text-[15px] font-medium text-muted">{label}</span>}
+    </a>
+
+    <nav aria-label="Documentation sections" class="ml-2 hidden h-full items-stretch gap-1 lg:flex">
+      {
+        model.tabs.map((tab) => (
+          <a
+            href={tab.href}
+            aria-current={tab.key === activeTab ? "true" : undefined}
+            class:list={[
+              "relative flex items-center px-2.5 text-[14px] font-medium transition-colors duration-150",
+              tab.key === activeTab ? "text-ink after:absolute after:inset-x-2.5 after:-bottom-px after:h-0.5 after:bg-ink" : "text-muted hover:text-ink",
+            ]}
+          >
+            {tab.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1.5">
+      <button
+        type="button"
+        data-search-open
+        class="hidden h-9 w-[240px] items-center gap-2 rounded-lg border border-rule bg-surface px-3 text-[14px] text-muted transition-colors duration-150 hover:border-faint md:flex xl:w-[280px]"
+      >
+        <Icon name="search" size={15} />
+        <span>Search docs</span>
+        <span class="ml-auto flex gap-1"><kbd class="key" data-mod-key>⌘</kbd><kbd class="key">K</kbd></span>
+      </button>
+      <button type="button" data-search-open class="btn btn-ghost px-2 md:hidden" aria-label="Search docs">
+        <Icon name="search" size={18} />
+      </button>
+      {
+        headerLinks.map((link) => (
+          <a href={link.href} class="hidden px-2 text-[14px] font-medium text-muted transition-colors duration-150 hover:text-ink lg:inline" rel={/^https?:/.test(link.href) ? "noopener" : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
+      {
+        social.github && (
+          <a href={social.github} class="btn btn-ghost px-2" aria-label={`${name} on GitHub`} rel="noopener">
+            <Icon name="github" size={18} />
+          </a>
+        )
+      }
+      <button type="button" class="btn btn-ghost px-2" data-theme-toggle aria-label="Switch to dark theme">
+        <Icon name="moon" size={17} class="dark:hidden" />
+        <Icon name="sun" size={17} class="hidden dark:block" />
+      </button>
+    </div>
+  </div>
+</header>

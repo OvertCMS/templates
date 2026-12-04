@@ -1,0 +1,424 @@
+/*
+ * TipTap canonical HTML5 editorial prose.
+ * Calm, document-grade typography for `rich_html` fields. Plain CSS (no @apply)
+ * so it can be imported ahead of the Tailwind layers.
+ */
+
+.tiptap-editor .ProseMirror {
+  outline: none;
+  box-shadow: none;
+  min-height: 200px;
+  font-size: 1rem; /* 16px in compact field mode */
+  line-height: 1.7;
+  color: hsl(var(--foreground));
+  word-break: break-word;
+  caret-color: hsl(var(--brand));
+  font-feature-settings: "ss01", "cv11";
+}
+
+.tiptap-editor .ProseMirror:focus,
+.tiptap-editor .ProseMirror:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Brand-tinted selection inside prose. */
+.tiptap-editor .ProseMirror ::selection {
+  background: hsl(var(--brand) / 0.18);
+}
+
+/* Document mode — the writing surface. */
+.tiptap-editor-document .ProseMirror {
+  min-height: 52vh;
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.75;
+  letter-spacing: -0.003em;
+}
+
+.tiptap-editor-document .ProseMirror > h1:first-child,
+.tiptap-editor-document .ProseMirror > h2:first-child,
+.tiptap-editor-document .ProseMirror > h3:first-child {
+  margin-top: 0;
+}
+
+/* Toolbar: single row that scrolls sideways instead of wrapping. */
+.tiptap-toolbar-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tiptap-toolbar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Fade whichever edge has buttons scrolled out of view, so overflow is discoverable. */
+.tiptap-toolbar-scroll[data-overflow-end] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.tiptap-toolbar-scroll[data-overflow-start] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px);
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+
+.tiptap-toolbar-scroll[data-overflow-start][data-overflow-end] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+/* <cms-block> embeds keep their own rhythm inside prose. */
+.tiptap-editor .ProseMirror > [data-cms-block-card] {
+  margin-top: 1.4em;
+  margin-bottom: 1.4em;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+.tiptap-editor .ProseMirror [data-cms-block-card] code {
+  font-size: 0.8125rem;
+}
+
+.tiptap-editor[data-empty="true"] .ProseMirror > p:first-child {
+  position: relative;
+}
+
+.tiptap-editor[data-empty="true"] .ProseMirror > p:first-child::before {
+  content: "Start writing, or type / for blocks…";
+  pointer-events: none;
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  color: hsl(var(--faint));
+  font-weight: 400;
+}
+
+/* Per-node placeholder (TipTap Placeholder extension, if enabled). */
+.tiptap-editor .ProseMirror p.is-empty.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: hsl(var(--faint));
+}
+
+.tiptap-editor .ProseMirror > * + * {
+  margin-top: 0.85em;
+}
+
+.tiptap-editor .ProseMirror > :first-child {
+  margin-top: 0;
+}
+
+.tiptap-editor .ProseMirror h1,
+.tiptap-editor .ProseMirror h2,
+.tiptap-editor .ProseMirror h3,
+.tiptap-editor .ProseMirror h4,
+.tiptap-editor .ProseMirror h5,
+.tiptap-editor .ProseMirror h6 {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.tiptap-editor .ProseMirror h1 {
+  font-size: 1.875em;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+  font-weight: 650;
+  margin-top: 1.6em;
+  margin-bottom: 0.2em;
+}
+
+.tiptap-editor .ProseMirror h2 {
+  font-size: 1.45em;
+  line-height: 1.28;
+  letter-spacing: -0.022em;
+  margin-top: 1.55em;
+  margin-bottom: 0.15em;
+}
+
+.tiptap-editor .ProseMirror h3 {
+  font-size: 1.2em;
+  line-height: 1.38;
+  letter-spacing: -0.016em;
+  margin-top: 1.4em;
+  margin-bottom: 0.1em;
+}
+
+.tiptap-editor .ProseMirror h4 {
+  font-size: 1.04em;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  margin-top: 1.25em;
+}
+
+.tiptap-editor .ProseMirror h5,
+.tiptap-editor .ProseMirror h6 {
+  font-size: 0.95em;
+  line-height: 1.5;
+  margin-top: 1.2em;
+  color: hsl(var(--muted-foreground));
+}
+
+.tiptap-editor .ProseMirror p {
+  text-wrap: pretty;
+}
+
+.tiptap-editor .ProseMirror strong {
+  font-weight: 600;
+}
+
+.tiptap-editor .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.4em;
+}
+
+.tiptap-editor .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+}
+
+.tiptap-editor .ProseMirror li::marker {
+  color: hsl(var(--faint));
+}
+
+.tiptap-editor .ProseMirror li + li {
+  margin-top: 0.3em;
+}
+
+.tiptap-editor .ProseMirror li > p {
+  margin: 0;
+}
+
+/* Legacy task lists (rendering only — not offered in the toolbar or slash menu). */
+.tiptap-editor .ProseMirror ul[data-checklist="true"],
+.tiptap-editor .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.125rem;
+}
+
+.tiptap-editor .ProseMirror ul[data-checklist="true"] li,
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+.tiptap-editor .ProseMirror ul[data-checklist="true"] li > label,
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li > label {
+  margin-top: 0.3em;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tiptap-editor .ProseMirror ul[data-checklist="true"] li > label input[type="checkbox"],
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  height: 0.95rem;
+  width: 0.95rem;
+  border-radius: 0.25rem;
+  accent-color: hsl(var(--primary));
+  cursor: pointer;
+}
+
+.tiptap-editor .ProseMirror ul[data-checklist="true"] li > div,
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+}
+
+.tiptap-editor .ProseMirror ul[data-checklist="true"] li[data-checked="true"] > div,
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: hsl(var(--muted-foreground));
+  text-decoration: line-through;
+}
+
+.tiptap-editor .ProseMirror blockquote {
+  border-left: 2px solid hsl(var(--border-strong));
+  padding: 0.1em 0 0.1em 1em;
+  margin: 1.4em 0;
+  color: hsl(var(--muted-foreground));
+}
+
+.tiptap-editor .ProseMirror pre {
+  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  margin: 1.4em 0;
+  font-family: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  font-size: 0.82em;
+  line-height: 1.65;
+  overflow-x: auto;
+  color: hsl(var(--foreground));
+}
+
+.tiptap-editor .ProseMirror code {
+  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.3rem;
+  padding: 0.08em 0.32em;
+  font-family: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  font-size: 0.84em;
+}
+
+.tiptap-editor .ProseMirror pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+.tiptap-editor .ProseMirror mark {
+  background: hsl(var(--warning) / 0.22);
+  color: inherit;
+  border-radius: 0.2rem;
+  padding: 0.02em 0.16em;
+}
+
+.tiptap-editor .ProseMirror a {
+  color: hsl(var(--brand));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--brand) / 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.tiptap-editor .ProseMirror a:hover {
+  text-decoration-color: hsl(var(--brand));
+}
+
+.tiptap-editor .ProseMirror sub,
+.tiptap-editor .ProseMirror sup {
+  font-size: 0.72em;
+}
+
+.tiptap-editor .ProseMirror hr {
+  border: 0;
+  border-top: 1px solid hsl(var(--border));
+  margin: 2em 0;
+}
+
+.tiptap-editor .ProseMirror hr.ProseMirror-selectednode {
+  border-top-color: hsl(var(--brand));
+}
+
+.tiptap-editor .ProseMirror table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  table-layout: fixed;
+  margin: 1.4em 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+  overflow: hidden;
+  font-size: 0.92em;
+}
+
+.tiptap-editor .ProseMirror th,
+.tiptap-editor .ProseMirror td {
+  border-right: 1px solid hsl(var(--border));
+  border-bottom: 1px solid hsl(var(--border));
+  padding: 0.5rem 0.7rem;
+  vertical-align: top;
+  min-width: 60px;
+  position: relative;
+}
+
+.tiptap-editor .ProseMirror th:last-child,
+.tiptap-editor .ProseMirror td:last-child {
+  border-right: 0;
+}
+
+.tiptap-editor .ProseMirror tr:last-child td,
+.tiptap-editor .ProseMirror tr:last-child th {
+  border-bottom: 0;
+}
+
+.tiptap-editor .ProseMirror th {
+  background: hsl(var(--muted));
+  font-weight: 600;
+  text-align: left;
+  color: hsl(var(--foreground));
+}
+
+.tiptap-editor .ProseMirror .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: hsl(var(--brand) / 0.1);
+  pointer-events: none;
+}
+
+.tiptap-editor .ProseMirror .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: hsl(var(--brand) / 0.5);
+  pointer-events: none;
+}
+
+.tiptap-editor .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px hsl(var(--border));
+  margin: 1.4em 0;
+}
+
+.tiptap-editor .ProseMirror img.ProseMirror-selectednode {
+  box-shadow: 0 0 0 2px hsl(var(--brand));
+}
+
+.tiptap-editor .ProseMirror .ProseMirror-gapcursor::after {
+  border-top-color: hsl(var(--foreground));
+}
+
+/* Nested lists breathe a little less. */
+.tiptap-editor .ProseMirror li > ul,
+.tiptap-editor .ProseMirror li > ol {
+  margin-top: 0.3em;
+}
+
+/* Real-time collaboration carets & selections */
+.tiptap-editor .ProseMirror .collaboration-carets__caret,
+.tiptap-editor .ProseMirror .collaboration-cursor__caret {
+  position: relative;
+  margin-left: -1px;
+  margin-right: -1px;
+  border-left: 2px solid #2563eb;
+  border-right: 0;
+  word-break: normal;
+  pointer-events: none;
+}
+
+.tiptap-editor .ProseMirror .collaboration-carets__label,
+.tiptap-editor .ProseMirror .collaboration-cursor__label {
+  position: absolute;
+  top: -1.4em;
+  left: -2px;
+  z-index: 20;
+  border-radius: 4px 4px 4px 0;
+  padding: 0.08rem 0.38rem;
+  font-family: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.tiptap-editor .ProseMirror .ProseMirror-yjs-selection {
+  border-radius: 2px;
+}
