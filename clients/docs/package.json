@@ -27,7 +27,7 @@
     "hast-util-to-string": "^3.0.1",
     "hastscript": "^9.0.3",
     "mdast-util-mdx-jsx": "^3.2.2",
-    "mermaid": "^12.4.0",
+    "mermaid": "^12.4.1",
     "micromark-extension-mdx-jsx": "^3.0.2",
     "rehype-parse": "^9.0.1",
     "rehype-raw": "^7.0.0",
