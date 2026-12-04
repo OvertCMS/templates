@@ -4,14 +4,19 @@
   "kind": "client",
   "slug": "docs",
   "name": "Docs",
-  "summary": "Static Astro 5 documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API.",
+  "summary": "Static Astro documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API.",
   "category": "documentation",
   "tags": ["astro", "static", "documentation", "openapi", "search", "mermaid", "llms-txt", "tailwind"],
   "framework": "astro",
   "coreVersion": ">=0.1.0",
   "license": "Apache-2.0",
   "author": { "name": "OvertCMS", "url": "https://overtcms.com", "github": "OvertCMS" },
-  "previewImage": "preview.svg",
+  "previewImage": "preview.png",
+  "screenshots": [
+    { "path": "screenshots/quickstart.png", "caption": "Documentation guide with sidebar navigation, steps, code blocks and Markdown export" },
+    { "path": "screenshots/api-reference.png", "caption": "Interactive OpenAPI 3 reference generated from CMS api_specs entries" },
+    { "path": "screenshots/dark-mode.png", "caption": "Dark mode theme with callouts, components and syntax highlighting" }
+  ],
   "planes": ["delivery"],
   "schema": "schema/schema.json",
   "seed": "schema/seed.ndjson",
@@ -64,5 +69,9 @@
     "test": "npm run check",
     "composeTarget": "live"
   },
-  "compatibleAdmins": ["*"]
+  "compatibleAdmins": ["*"],
+  "links": {
+    "demo": "https://docs.overtcms.com",
+    "docs": "https://docs.overtcms.com"
+  }
 }

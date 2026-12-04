@@ -27,11 +27,41 @@
         "github": "OvertCMS"
       },
       "path": "admins/default",
-      "previewImage": "admins/default/preview.svg",
+      "previewImage": "admins/default/preview.png",
+      "screenshots": [
+        {
+          "path": "admins/default/screenshots/dashboard.png",
+          "caption": "Workspace dashboard with content models, AI readiness and recent activity"
+        },
+        {
+          "path": "admins/default/screenshots/content-list.png",
+          "caption": "Collection list with status tabs, search, filters and sorting"
+        },
+        {
+          "path": "admins/default/screenshots/entry-editor.png",
+          "caption": "Schema-driven entry editor with drafts, versioning, scheduling and preview"
+        },
+        {
+          "path": "admins/default/screenshots/schema-studio.png",
+          "caption": "Schema Studio for managing content models, fields and AI guidelines"
+        },
+        {
+          "path": "admins/default/screenshots/visibility.png",
+          "caption": "SEO and AEO visibility controls for sitemaps, robots.txt, RSS and llms.txt"
+        },
+        {
+          "path": "admins/default/screenshots/dark-mode.png",
+          "caption": "Full dark mode theme across every editorial view"
+        }
+      ],
       "planes": [
         "admin"
       ],
       "runtime": "nginx",
+      "links": {
+        "demo": "https://overtcms.github.io/templates/demos/admin-default/",
+        "docs": "https://docs.overtcms.com"
+      },
       "compatibleClients": [
         "*"
       ],
@@ -41,7 +71,7 @@
       "kind": "client",
       "slug": "docs",
       "name": "Docs",
-      "summary": "Static Astro 5 documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API.",
+      "summary": "Static Astro documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API.",
       "category": "documentation",
       "tags": [
         "astro",
@@ -62,11 +92,29 @@
         "github": "OvertCMS"
       },
       "path": "clients/docs",
-      "previewImage": "clients/docs/preview.svg",
+      "previewImage": "clients/docs/preview.png",
+      "screenshots": [
+        {
+          "path": "clients/docs/screenshots/quickstart.png",
+          "caption": "Documentation guide with sidebar navigation, steps, code blocks and Markdown export"
+        },
+        {
+          "path": "clients/docs/screenshots/api-reference.png",
+          "caption": "Interactive OpenAPI 3 reference generated from CMS api_specs entries"
+        },
+        {
+          "path": "clients/docs/screenshots/dark-mode.png",
+          "caption": "Dark mode theme with callouts, components and syntax highlighting"
+        }
+      ],
       "planes": [
         "delivery"
       ],
       "runtime": "static",
+      "links": {
+        "demo": "https://docs.overtcms.com",
+        "docs": "https://docs.overtcms.com"
+      },
       "schema": "clients/docs/schema/schema.json",
       "seed": "clients/docs/schema/seed.ndjson",
       "compatibleAdmins": [

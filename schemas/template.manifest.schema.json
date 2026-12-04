@@ -20,7 +20,8 @@
     "previewImage",
     "planes",
     "env",
-    "runtime"
+    "runtime",
+    "links"
   ],
   "properties": {
     "$schema": {
@@ -92,8 +93,29 @@
     },
     "previewImage": {
       "type": "string",
-      "pattern": "^preview\\.(?:png|svg)$",
-      "description": "Preview asset at the template root: preview.png (1200x750 screenshot) or preview.svg placeholder."
+      "pattern": "^preview\\.(?:png|webp)$",
+      "description": "Real UI screenshot at the template root: preview.png or preview.webp (recommended 1200x750)."
+    },
+    "screenshots": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "caption"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^screenshots/[a-z0-9][a-z0-9._-]*\\.(?:png|webp)$"
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          }
+        }
+      },
+      "description": "Additional real UI screenshots under screenshots/ shown in the template gallery and README."
     },
     "planes": {
       "type": "array",
@@ -143,9 +165,17 @@
     "links": {
       "type": "object",
       "additionalProperties": false,
+      "required": ["demo"],
       "properties": {
-        "demo": { "type": "string", "pattern": "^https://" },
-        "docs": { "type": "string", "pattern": "^https://" }
+        "demo": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "Live sample/preview URL where users can inspect the template before installing it."
+        },
+        "docs": {
+          "type": "string",
+          "pattern": "^https://"
+        }
       }
     }
   },

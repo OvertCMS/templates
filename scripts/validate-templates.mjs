@@ -15,7 +15,7 @@
  *   5. No secrets, private keys, internal hostnames or stale brand lock-in anywhere.
  */
 import { execFileSync } from "node:child_process";
-import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { buildRegistry, discoverTemplates, renderReadme, renderRegistry, ROOT } from "./generate-registry.mjs";
 
@@ -222,6 +222,49 @@ function checkSchemaAndSeed(template) {
   }
 }
 
+function checkRasterImage(templatePath, relFile, where, label) {
+  const full = join(templatePath, relFile);
+  let fd;
+  try {
+    fd = openSync(full, "r");
+  } catch {
+    fail(where, `${label} ${relFile} does not exist`);
+    return;
+  }
+  try {
+    const { size } = fstatSync(fd);
+    if (size === 0) {
+      fail(where, `${label} ${relFile} is empty`);
+      return;
+    }
+    if (size > 2_000_000) {
+      fail(where, `${label} ${relFile} exceeds 2 MiB (${size} bytes)`);
+      return;
+    }
+    const header = Buffer.alloc(12);
+    const bytesRead = readSync(fd, header, 0, 12, 0);
+    const isPng =
+      bytesRead >= 8 &&
+      header[0] === 0x89 &&
+      header[1] === 0x50 &&
+      header[2] === 0x4e &&
+      header[3] === 0x47 &&
+      header[4] === 0x0d &&
+      header[5] === 0x0a &&
+      header[6] === 0x1a &&
+      header[7] === 0x0a;
+    const isWebp =
+      bytesRead >= 12 &&
+      header.subarray(0, 4).toString("ascii") === "RIFF" &&
+      header.subarray(8, 12).toString("ascii") === "WEBP";
+    if (!isPng && !isWebp) {
+      fail(where, `${label} ${relFile} must be a valid PNG or WebP screenshot`);
+    }
+  } finally {
+    closeSync(fd);
+  }
+}
+
 function checkTemplate(template) {
   const where = template.relPath;
   if (!template.manifest) {
@@ -235,7 +278,12 @@ function checkTemplate(template) {
 
   const required = [...COMMON_FILES, ...(template.kind === "client" ? CLIENT_FILES : [])];
   for (const file of required) if (!existsSync(join(template.path, file))) fail(where, `missing required file ${file}`);
-  if (m.previewImage && !existsSync(join(template.path, m.previewImage))) fail(where, `previewImage ${m.previewImage} does not exist`);
+  if (m.previewImage) checkRasterImage(template.path, m.previewImage, where, "previewImage");
+  for (const shot of m.screenshots ?? []) {
+    if (shot && typeof shot.path === "string") {
+      checkRasterImage(template.path, shot.path, where, "screenshot");
+    }
+  }
 
   const licensePath = join(template.path, "LICENSE");
   if (existsSync(licensePath) && LICENSE_MARKERS[m.license] && !LICENSE_MARKERS[m.license].test(readFileSync(licensePath, "utf8"))) {

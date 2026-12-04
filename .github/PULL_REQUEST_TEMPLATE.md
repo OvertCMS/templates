@@ -16,7 +16,7 @@
 - [ ] `node scripts/generate-registry.mjs` was run and `registry.json` / README catalog are committed
 - [ ] `node scripts/validate-templates.mjs` reports 0 errors
 - [ ] `npm ci`, `npm test` (if present) and `npm run build` pass in every template I changed
-- [ ] Follows the [Template Standard](https://github.com/OvertCMS/templates/blob/main/TEMPLATE_SPEC.md): manifest, README, `.env.example`, Dockerfile, LICENSE, NOTICE, preview image
+- [ ] Follows the [Template Standard](https://github.com/OvertCMS/templates/blob/main/TEMPLATE_SPEC.md): manifest, README, `.env.example`, Dockerfile, LICENSE, NOTICE, real PNG/WebP UI screenshots (`preview.png` + optional `screenshots/`), and live sample URL (`links.demo`)
 - [ ] Clients: `schema apply`, `import` and `codegen --check` pass against OvertCMS Core, and `src/lib/cms.d.ts` is regenerated (not hand-edited)
 - [ ] Clients: branding lives only in `src/site.config.ts` with neutral placeholder defaults
 - [ ] Admins: Core address comes from `OVERTCMS_API_URL` at runtime; `/admin-api` (including the `/collab` WebSocket) is proxied

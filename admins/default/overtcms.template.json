@@ -11,7 +11,15 @@
   "coreVersion": ">=0.1.0",
   "license": "Apache-2.0",
   "author": { "name": "OvertCMS", "url": "https://overtcms.com", "github": "OvertCMS" },
-  "previewImage": "preview.svg",
+  "previewImage": "preview.png",
+  "screenshots": [
+    { "path": "screenshots/dashboard.png", "caption": "Workspace dashboard with content models, AI readiness and recent activity" },
+    { "path": "screenshots/content-list.png", "caption": "Collection list with status tabs, search, filters and sorting" },
+    { "path": "screenshots/entry-editor.png", "caption": "Schema-driven entry editor with drafts, versioning, scheduling and preview" },
+    { "path": "screenshots/schema-studio.png", "caption": "Schema Studio for managing content models, fields and AI guidelines" },
+    { "path": "screenshots/visibility.png", "caption": "SEO and AEO visibility controls for sitemaps, robots.txt, RSS and llms.txt" },
+    { "path": "screenshots/dark-mode.png", "caption": "Full dark mode theme across every editorial view" }
+  ],
   "planes": ["admin"],
   "schema": null,
   "seed": null,
@@ -34,5 +42,9 @@
     "dev": "npm run dev",
     "test": "npm test"
   },
-  "compatibleClients": ["*"]
+  "compatibleClients": ["*"],
+  "links": {
+    "demo": "https://overtcms.github.io/templates/demos/admin-default/",
+    "docs": "https://docs.overtcms.com"
+  }
 }

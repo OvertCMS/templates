@@ -27,7 +27,8 @@ admins/<slug>/
 ├── Dockerfile               Production image
 ├── LICENSE                  Apache-2.0 or MIT
 ├── NOTICE                   Attribution and trademark notice
-├── preview.png | preview.svg
+├── preview.png | preview.webp  Real UI screenshot (1200x750 recommended)
+├── screenshots/             Optional additional UI screenshots (*.png / *.webp)
 ├── package.json + package-lock.json   (when the template uses npm)
 └── src/ ...
 ```
@@ -42,7 +43,8 @@ clients/<slug>/
 ├── Dockerfile               Default target for production, plus a `live` target (section 5.6)
 ├── LICENSE
 ├── NOTICE
-├── preview.png | preview.svg
+├── preview.png | preview.webp  Real UI screenshot (1200x750 recommended)
+├── screenshots/             Optional additional UI screenshots (*.png / *.webp)
 ├── schema/
 │   ├── schema.json          Content model, overtcms-schema v1
 │   └── seed.ndjson          Sample content, overtcms-ndjson v1
@@ -72,7 +74,8 @@ The manifest MUST validate against [`schemas/template.manifest.schema.json`](./s
 | `coreVersion` | yes | Supported OvertCMS Core versions as a semver range, for example `>=0.1.0`. |
 | `license` | yes | `Apache-2.0` or `MIT`. MUST match `LICENSE` and `package.json` **(validated)**. |
 | `author` | yes | `{ name, url?, github? }`. URLs MUST use `https`. |
-| `previewImage` | yes | `preview.png` (1200x750 screenshot) or `preview.svg`. The file MUST exist **(validated)**. |
+| `previewImage` | yes | Real UI screenshot (`preview.png` or `preview.webp`, recommended 1200x750, max 2 MiB). Wireframe SVGs are not accepted **(validated)**. |
+| `screenshots` | no | Up to 12 additional `{ path, caption }` real UI screenshots under `screenshots/` (`*.png` or `*.webp`, max 2 MiB each). Every listed file MUST exist **(validated)**. |
 | `planes` | yes | Core planes used: `delivery`, `agent`, `admin`. Clients include `delivery`, admins include `admin`. |
 | `env` | yes | Every environment variable the template reads: `name`, `description`, `required`, optional `secret`, `default`, `scope` (`build`, `runtime`, `both`). Each MUST appear in `.env.example` **(validated)**. |
 | `runtime` | yes | `type` (`static`, `node`, `nginx`), `dockerfile` (`Dockerfile`), `port`, `install`, `build`, `dev`, optional `test`, `outputDir`, `composeTarget`. CI runs `install`, `test` and `build` exactly as written **(CI)**. |
@@ -81,7 +84,7 @@ The manifest MUST validate against [`schemas/template.manifest.schema.json`](./s
 | `siteConfig` | clients | `src/site.config.ts` (or `.js`, `.mjs`). |
 | `compatibleAdmins` | clients | Admin slugs this client works with. SHOULD be `["*"]`. |
 | `compatibleClients` | admins | Client slugs this admin works with. MUST be `["*"]` for general admins. |
-| `links` | no | `{ demo?, docs? }`, `https` only. |
+| `links` | yes | `{ demo, docs? }`, `https` only. `links.demo` is REQUIRED so users can preview a live sample of the template before installing it **(validated)**. |
 
 `registry.json` and the catalog in `README.md` are generated from the manifests by `node scripts/generate-registry.mjs` and MUST be committed in sync **(validated, CI)**.
 
