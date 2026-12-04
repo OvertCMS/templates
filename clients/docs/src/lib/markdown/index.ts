@@ -173,8 +173,15 @@ const htmlProcessor = unified()
   .use(rehypeStringify);
 
 /** HTML comments are not valid in MDX; they never render anyway. */
-function stripComments(source: string) {
-  return source.replace(/<!--[\s\S]*?-->/g, "");
+function stripComments(source: string): string {
+  let out = source;
+  for (;;) {
+    const start = out.indexOf("<!--");
+    if (start === -1) return out;
+    const end = out.indexOf("-->", start + 4);
+    if (end === -1) return out.slice(0, start);
+    out = out.slice(0, start) + out.slice(end + 3);
+  }
 }
 
 function lineColumnToOffset(src: string, line: number, column: number) {

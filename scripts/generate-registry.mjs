@@ -92,7 +92,7 @@ export function renderRegistry(registry = buildRegistry()) {
 }
 
 function cell(value) {
-  return String(value ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  return String(value ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }
 
 /** Markdown catalog table that lives between the README markers. */
