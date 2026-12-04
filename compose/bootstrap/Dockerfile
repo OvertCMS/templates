@@ -6,7 +6,7 @@
 ARG CORE_IMAGE=ghcr.io/overtcms/overt-cms-core:0.1.0
 FROM ${CORE_IMAGE} AS core
 
-FROM alpine:3.22
+FROM alpine:3.24
 RUN apk add --no-cache jq \
  && mkdir -p /data/media \
  && chown -R 65532:65532 /data \
