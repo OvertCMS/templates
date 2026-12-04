@@ -289,7 +289,14 @@ const PRIVATE_PATTERNS = [
   { name: "private network URL", re: /https?:\/\/(?:10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)\b/ },
 ];
 // The official OvertCMS docs domain must not be baked into client template source.
-const CLIENT_SRC_LOCKIN = "docs.overtcms.com";
+const CLIENT_SRC_FORBIDDEN_HOSTS = new Set(["docs.overtcms.com"]);
+
+function hasForbiddenHost(text) {
+  for (const token of text.toLowerCase().split(/[^a-z0-9.-]+/)) {
+    if (CLIENT_SRC_FORBIDDEN_HOSTS.has(token)) return true;
+  }
+  return false;
+}
 
 function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -346,7 +353,7 @@ function scanRepository() {
     }
     for (const { name, re } of SECRET_PATTERNS) if (re.test(text)) fail(rel, `possible ${name}`);
     for (const { name, re } of PRIVATE_PATTERNS) if (re.test(text)) fail(rel, `contains ${name}`);
-    if (/^clients\/[^/]+\/src\//.test(rel) && text.toLowerCase().includes(CLIENT_SRC_LOCKIN)) {
+    if (/^clients\/[^/]+\/src\//.test(rel) && hasForbiddenHost(text)) {
       fail(rel, "client template source must not hard-code docs.overtcms.com");
     }
   }

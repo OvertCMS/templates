@@ -1046,15 +1046,19 @@ export function DynamicFieldRenderer({
             try {
               const parsed = new URL(trimmed, "https://overtcms.invalid");
               if (parsed.origin !== "https://overtcms.invalid") return null;
-              return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+              const rest = `${parsed.pathname}${parsed.search}${parsed.hash}`.replace(/^\/+/, "");
+              return `/${rest}`;
             } catch {
               return null;
             }
           }
           try {
             const parsed = new URL(trimmed);
-            if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-              return parsed.href;
+            if (parsed.protocol === "https:") {
+              return `https://${parsed.href.slice("https://".length)}`;
+            }
+            if (parsed.protocol === "http:") {
+              return `http://${parsed.href.slice("http://".length)}`;
             }
           } catch {
             return null;
