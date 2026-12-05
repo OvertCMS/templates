@@ -197,21 +197,23 @@ if (sidebar && current) {
 }
 
 /* Mobile navigation drawer */
-const drawer = document.getElementById("nav-drawer") as HTMLDialogElement | null;
 document.addEventListener("click", (event) => {
   const target = event.target as HTMLElement;
-  if (target.closest("[data-nav-open]") && drawer) {
-    // The drawer reuses the desktop sidebar instead of shipping a second copy in the HTML.
+  const drawer = document.getElementById("nav-drawer") as HTMLDialogElement | null;
+  if (!drawer) return;
+  if (target.closest("[data-nav-open]")) {
+    // On doc pages, reuse the desktop sidebar instead of shipping a second copy in the HTML.
     const slot = drawer.querySelector<HTMLElement>("[data-drawer-sidebar]");
     const source = document.querySelector<HTMLElement>("[data-sidebar] > nav");
     if (slot && source && !slot.childElementCount) slot.append(source.cloneNode(true));
-    drawer.showModal();
+    if (slot && !source && !slot.childElementCount) slot.hidden = true;
+    if (!drawer.open) drawer.showModal();
     slot?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "center" });
+    return;
   }
-  if (target.closest("[data-nav-close]")) drawer?.close();
-});
-drawer?.addEventListener("click", (event) => {
-  if (event.target === drawer) drawer.close();
+  if (target.closest("[data-nav-close]") || target === drawer || (drawer.open && target.closest("#nav-drawer a"))) {
+    drawer.close();
+  }
 });
 
 setupSearch();
