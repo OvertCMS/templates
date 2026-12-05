@@ -20,6 +20,9 @@ export default defineConfig({
   site: siteConfig.url,
   output: "static",
   trailingSlash: "never",
+  build: {
+    format: "file",
+  },
   prefetch: { prefetchAll: false, defaultStrategy: "hover" },
   devToolbar: { enabled: false },
   vite: {
