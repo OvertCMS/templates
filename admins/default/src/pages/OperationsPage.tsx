@@ -1280,6 +1280,8 @@ export function OperationsPage() {
   const [whName, setWhName] = useState("");
   const [whUrl, setWhUrl] = useState("");
   const [whEvents, setWhEvents] = useState<string[]>(["entry.published", "entry.unpublished"]);
+  const [whHeaderRows, setWhHeaderRows] = useState<Array<{ key: string; value: string }>>([]);
+  const [whReplaceHeaders, setWhReplaceHeaders] = useState(false);
   const [whEnabled, setWhEnabled] = useState(true);
   const [whRotateSecret, setWhRotateSecret] = useState(false);
   const [whError, setWhError] = useState<unknown>(null);
@@ -1334,6 +1336,17 @@ export function OperationsPage() {
     enabled: canReadAudit,
   });
 
+  const buildWebhookHeadersPayload = (): Record<string, string> => {
+    const out: Record<string, string> = {};
+    for (const row of whHeaderRows) {
+      const k = row.key.trim();
+      const v = row.value.trim();
+      if (!k && !v) continue;
+      out[k] = v;
+    }
+    return out;
+  };
+
   const saveWebhookMutation = useMutation({
     mutationFn: async () => {
       if (editingWebhook) {
@@ -1342,16 +1355,19 @@ export function OperationsPage() {
             name: whName.trim(),
             url: whUrl.trim(),
             events: whEvents,
+            ...(whReplaceHeaders ? { headers: buildWebhookHeadersPayload() } : {}),
             enabled: whEnabled,
             rotateSecret: whRotateSecret || undefined,
           }),
         );
       }
+      const headers = buildWebhookHeadersPayload();
       return withStepUp(() =>
         webhooksApi.create(siteSlug, {
           name: whName.trim(),
           url: whUrl.trim(),
           events: whEvents,
+          ...(Object.keys(headers).length > 0 ? { headers } : {}),
           enabled: whEnabled,
         }),
       );
@@ -1402,6 +1418,8 @@ export function OperationsPage() {
     setWhName("");
     setWhUrl("");
     setWhEvents(["entry.published", "entry.unpublished"]);
+    setWhHeaderRows([]);
+    setWhReplaceHeaders(true);
     setWhEnabled(true);
     setWhRotateSecret(false);
     setWhError(null);
@@ -1413,6 +1431,8 @@ export function OperationsPage() {
     setWhName(wh.name);
     setWhUrl(wh.url);
     setWhEvents(wh.events.length > 0 ? [...wh.events] : []);
+    setWhHeaderRows([]);
+    setWhReplaceHeaders(false);
     setWhEnabled(wh.enabled);
     setWhRotateSecret(false);
     setWhError(null);
@@ -1530,6 +1550,14 @@ export function OperationsPage() {
                         <p className="truncate font-mono text-xs text-muted-foreground" title={wh.url}>
                           {wh.url}
                         </p>
+                        {wh.headerKeys && wh.headerKeys.length > 0 && (
+                          <p
+                            className="mt-0.5 truncate text-xs text-muted-foreground"
+                            title={`Custom headers: ${wh.headerKeys.join(", ")}`}
+                          >
+                            Headers: <span className="font-mono">{wh.headerKeys.join(", ")}</span>
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
@@ -1892,6 +1920,100 @@ export function OperationsPage() {
                       );
                     })}
                   </div>
+                </fieldset>
+
+                <fieldset className="grid gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <legend className="text-sm font-medium text-foreground">Custom headers (optional)</legend>
+                    {editingWebhook && !whReplaceHeaders ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setWhReplaceHeaders(true);
+                          if (whHeaderRows.length === 0) {
+                            setWhHeaderRows([{ key: "", value: "" }]);
+                          }
+                        }}
+                      >
+                        {editingWebhook.headerKeys?.length ? "Replace headers" : "Add headers"}
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={whHeaderRows.length >= 20}
+                        onClick={() => setWhHeaderRows((prev) => [...prev, { key: "", value: "" }])}
+                      >
+                        <Plus />
+                        Add header
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Sent with every delivery (e.g. <Code>Authorization</Code> for GitHub Actions, Vercel, or Netlify).
+                    Values are encrypted at rest and never displayed again after saving.
+                  </p>
+
+                  {editingWebhook && !whReplaceHeaders ? (
+                    editingWebhook.headerKeys && editingWebhook.headerKeys.length > 0 ? (
+                      <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-muted/40 p-2.5 text-xs text-muted-foreground">
+                        <span>Configured:</span>
+                        {editingWebhook.headerKeys.map((k) => (
+                          <Badge key={k} variant="neutral" className="font-mono">
+                            {k}
+                          </Badge>
+                        ))}
+                      </div>
+                    ) : null
+                  ) : (
+                    <div className="space-y-2">
+                      {whHeaderRows.map((row, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <Input
+                            aria-label={`Custom header ${idx + 1} name`}
+                            placeholder="Authorization"
+                            className="w-2/5 font-mono text-xs"
+                            value={row.key}
+                            autoComplete="off"
+                            onChange={(e) =>
+                              setWhHeaderRows((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, key: e.target.value } : r)),
+                              )
+                            }
+                          />
+                          <Input
+                            aria-label={`Custom header ${idx + 1} value`}
+                            placeholder="Bearer ghp_..."
+                            className="flex-1 font-mono text-xs"
+                            value={row.value}
+                            autoComplete="off"
+                            onChange={(e) =>
+                              setWhHeaderRows((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r)),
+                              )
+                            }
+                          />
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost-muted"
+                            aria-label={`Remove header ${idx + 1}`}
+                            onClick={() => setWhHeaderRows((prev) => prev.filter((_, i) => i !== idx))}
+                          >
+                            <Trash2 />
+                          </Button>
+                        </div>
+                      ))}
+                      {editingWebhook && whReplaceHeaders && (
+                        <p className="text-xs text-muted-foreground">
+                          Saving replaces all existing custom headers (leave empty to clear them).
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </fieldset>
 
                 <Field
