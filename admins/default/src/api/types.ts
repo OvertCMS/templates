@@ -574,6 +574,7 @@ export interface Webhook {
   siteId: string;
   name: string;
   url: string;
+  headerKeys?: string[];
   events: string[];
   enabled: boolean;
   createdBy?: string;

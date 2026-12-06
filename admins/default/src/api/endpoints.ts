@@ -941,7 +941,10 @@ export const webhooksApi = {
     apiFetch<{ webhook: Webhook }>(
       `/admin-api/v1/sites/${encodeURIComponent(siteSlug)}/webhooks/${encodeURIComponent(id)}`,
     ),
-  create: (siteSlug: string, input: { name: string; url: string; events: string[]; enabled?: boolean }) =>
+  create: (
+    siteSlug: string,
+    input: { name: string; url: string; events: string[]; headers?: Record<string, string>; enabled?: boolean },
+  ) =>
     apiFetch<{ webhook: Webhook; signingSecret: string }>(
       `/admin-api/v1/sites/${encodeURIComponent(siteSlug)}/webhooks`,
       { method: "POST", body: input },
@@ -949,7 +952,14 @@ export const webhooksApi = {
   update: (
     siteSlug: string,
     id: string,
-    input: { name?: string; url?: string; events?: string[]; enabled?: boolean; rotateSecret?: boolean },
+    input: {
+      name?: string;
+      url?: string;
+      events?: string[];
+      headers?: Record<string, string>;
+      enabled?: boolean;
+      rotateSecret?: boolean;
+    },
   ) =>
     apiFetch<{ webhook: Webhook; signingSecret?: string }>(
       `/admin-api/v1/sites/${encodeURIComponent(siteSlug)}/webhooks/${encodeURIComponent(id)}`,
