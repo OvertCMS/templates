@@ -10,6 +10,7 @@ const proxyRules: Array<{ pattern: string; ws?: boolean }> = [
   { pattern: "^/agent/" },
   { pattern: "^/delivery/" },
   { pattern: "^/mcp(?:[/?]|$)" },
+  { pattern: "^/oauth/" },
   { pattern: "^/\\.well-known/" },
   { pattern: "^/llms\\.txt(?:\\?|$)" },
   { pattern: "^/llms-full\\.txt(?:\\?|$)" },
