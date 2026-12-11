@@ -96,6 +96,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Table,
   TableBody,
@@ -1024,10 +1025,14 @@ function WebhookDeliveriesSheet({
   webhook,
   siteSlug,
   onClose,
+  onSendTest,
+  sendingTest,
 }: {
   webhook: Webhook | null;
   siteSlug: string;
   onClose: () => void;
+  onSendTest: (wh: Webhook) => void;
+  sendingTest: boolean;
 }) {
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -1096,6 +1101,18 @@ function WebhookDeliveriesSheet({
               </SelectContent>
             </Select>
             <ToolbarSpacer />
+            {webhook ? (
+              <Button
+                type="button"
+                variant="outline"
+                loading={sendingTest}
+                disabled={sendingTest}
+                onClick={() => onSendTest(webhook)}
+              >
+                <Play />
+                Send test
+              </Button>
+            ) : null}
             <Button
               type="button"
               variant="outline"
@@ -1282,6 +1299,7 @@ export function OperationsPage() {
   const [whEvents, setWhEvents] = useState<string[]>(["entry.published", "entry.unpublished"]);
   const [whHeaderRows, setWhHeaderRows] = useState<Array<{ key: string; value: string }>>([]);
   const [whReplaceHeaders, setWhReplaceHeaders] = useState(false);
+  const [whPayloadTemplate, setWhPayloadTemplate] = useState("");
   const [whEnabled, setWhEnabled] = useState(true);
   const [whRotateSecret, setWhRotateSecret] = useState(false);
   const [whError, setWhError] = useState<unknown>(null);
@@ -1356,18 +1374,21 @@ export function OperationsPage() {
             url: whUrl.trim(),
             events: whEvents,
             ...(whReplaceHeaders ? { headers: buildWebhookHeadersPayload() } : {}),
+            payloadTemplate: whPayloadTemplate.trim(),
             enabled: whEnabled,
             rotateSecret: whRotateSecret || undefined,
           }),
         );
       }
       const headers = buildWebhookHeadersPayload();
+      const payloadTemplate = whPayloadTemplate.trim();
       return withStepUp(() =>
         webhooksApi.create(siteSlug, {
           name: whName.trim(),
           url: whUrl.trim(),
           events: whEvents,
           ...(Object.keys(headers).length > 0 ? { headers } : {}),
+          ...(payloadTemplate ? { payloadTemplate } : {}),
           enabled: whEnabled,
         }),
       );
@@ -1413,6 +1434,91 @@ export function OperationsPage() {
     },
   });
 
+  const testWebhookMutation = useMutation({
+    mutationFn: (wh: Webhook) => webhooksApi.test(siteSlug, wh.id),
+    onSuccess: (res, wh) => {
+      void queryClient.invalidateQueries({ queryKey: ["webhook-deliveries", siteSlug, wh.id] });
+      const d = res.delivery;
+      if (d.status === "delivered") {
+        toast.success(`Test delivered (HTTP ${d.httpStatus || 200})`, {
+          description: `${wh.name} accepted the test payload.`,
+        });
+      } else {
+        toast.error(`Test failed${d.httpStatus ? ` (HTTP ${d.httpStatus})` : ""}`, {
+          description: d.lastError || "Check endpoint URL, headers, and custom JSON body.",
+        });
+      }
+    },
+    onError: (err) => {
+      toast.error(errorMessage(err, "Failed to send test webhook"));
+    },
+  });
+
+  const applyWebhookPreset = (
+    preset: "default" | "github_repo_dispatch" | "github_workflow" | "gitlab_trigger" | "slack" | "discord",
+  ) => {
+    if (preset === "default") {
+      setWhPayloadTemplate("");
+      return;
+    }
+    if (preset === "github_repo_dispatch") {
+      if (!whName.trim()) setWhName("GitHub Actions Deploy");
+      if (!whUrl.trim()) setWhUrl("https://api.github.com/repos/OWNER/REPO/dispatches");
+      setWhReplaceHeaders(true);
+      setWhHeaderRows([
+        { key: "Authorization", value: "Bearer ghp_..." },
+        { key: "Accept", value: "application/vnd.github+json" },
+        { key: "X-GitHub-Api-Version", value: "2022-11-28" },
+      ]);
+      setWhPayloadTemplate(
+        JSON.stringify(
+          {
+            event_type: "cms_publish",
+            client_payload: {
+              event: "{{event}}",
+              siteId: "{{siteId}}",
+              resourceId: "{{resourceId}}",
+            },
+          },
+          null,
+          2,
+        ),
+      );
+      return;
+    }
+    if (preset === "github_workflow") {
+      if (!whName.trim()) setWhName("GitHub Workflow Dispatch");
+      if (!whUrl.trim()) setWhUrl("https://api.github.com/repos/OWNER/REPO/actions/workflows/deploy.yml/dispatches");
+      setWhReplaceHeaders(true);
+      setWhHeaderRows([
+        { key: "Authorization", value: "Bearer ghp_..." },
+        { key: "Accept", value: "application/vnd.github+json" },
+        { key: "X-GitHub-Api-Version", value: "2022-11-28" },
+      ]);
+      setWhPayloadTemplate(JSON.stringify({ ref: "main" }, null, 2));
+      return;
+    }
+    if (preset === "gitlab_trigger") {
+      if (!whName.trim()) setWhName("GitLab Pipeline Trigger");
+      if (!whUrl.trim()) setWhUrl("https://gitlab.com/api/v4/projects/PROJECT_ID/trigger/pipeline");
+      setWhPayloadTemplate(JSON.stringify({ token: "glptt-...", ref: "main" }, null, 2));
+      return;
+    }
+    if (preset === "slack") {
+      if (!whName.trim()) setWhName("Slack Notifications");
+      setWhPayloadTemplate(
+        JSON.stringify({ text: "OvertCMS {{event}} ({{resourceType}} {{resourceId}})" }, null, 2),
+      );
+      return;
+    }
+    if (preset === "discord") {
+      if (!whName.trim()) setWhName("Discord Notifications");
+      setWhPayloadTemplate(
+        JSON.stringify({ content: "OvertCMS {{event}} ({{resourceType}} {{resourceId}})" }, null, 2),
+      );
+    }
+  };
+
   const openCreateWebhook = () => {
     setEditingWebhook(null);
     setWhName("");
@@ -1420,6 +1526,7 @@ export function OperationsPage() {
     setWhEvents(["entry.published", "entry.unpublished"]);
     setWhHeaderRows([]);
     setWhReplaceHeaders(true);
+    setWhPayloadTemplate("");
     setWhEnabled(true);
     setWhRotateSecret(false);
     setWhError(null);
@@ -1433,6 +1540,7 @@ export function OperationsPage() {
     setWhEvents(wh.events.length > 0 ? [...wh.events] : []);
     setWhHeaderRows([]);
     setWhReplaceHeaders(false);
+    setWhPayloadTemplate(wh.payloadTemplate ?? "");
     setWhEnabled(wh.enabled);
     setWhRotateSecret(false);
     setWhError(null);
@@ -1558,6 +1666,11 @@ export function OperationsPage() {
                             Headers: <span className="font-mono">{wh.headerKeys.join(", ")}</span>
                           </p>
                         )}
+                        {wh.payloadTemplate ? (
+                          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                            Body: <span className="font-mono">Custom JSON template</span>
+                          </p>
+                        ) : null}
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
@@ -1606,6 +1719,13 @@ export function OperationsPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                disabled={testWebhookMutation.isPending}
+                                onSelect={() => testWebhookMutation.mutate(wh)}
+                              >
+                                <Play />
+                                Send test
+                              </DropdownMenuItem>
                               <DropdownMenuItem onSelect={() => openEditWebhook(wh)}>
                                 <Pencil />
                                 Edit webhook
@@ -1885,6 +2005,30 @@ export function OperationsPage() {
               <FieldGroup>
                 <FormErrorBanner error={whError} title="Webhook validation failed" />
 
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground">Quick presets</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("github_repo_dispatch")}>
+                      GitHub repository_dispatch
+                    </Button>
+                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("github_workflow")}>
+                      GitHub workflow_dispatch
+                    </Button>
+                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("gitlab_trigger")}>
+                      GitLab trigger
+                    </Button>
+                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("slack")}>
+                      Slack
+                    </Button>
+                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("discord")}>
+                      Discord
+                    </Button>
+                    <Button type="button" size="xs" variant="ghost-muted" onClick={() => applyWebhookPreset("default")}>
+                      Default envelope
+                    </Button>
+                  </div>
+                </div>
+
                 <Field label="Name" htmlFor="webhook-name">
                   <Input
                     id="webhook-name"
@@ -2017,6 +2161,28 @@ export function OperationsPage() {
                 </fieldset>
 
                 <Field
+                  label="Custom JSON body (optional)"
+                  htmlFor="webhook-payload-template"
+                  description={
+                    <>
+                      Leave blank to send the default OvertCMS envelope. For GitHub Actions, Slack, or Discord, supply a JSON object or array. Placeholders:{" "}
+                      <Code>{"{{event}}"}</Code>, <Code>{"{{siteId}}"}</Code>, <Code>{"{{resourceType}}"}</Code>,{" "}
+                      <Code>{"{{resourceId}}"}</Code>, <Code>{"{{timestamp}}"}</Code>, <Code>{"{{data}}"}</Code>.
+                    </>
+                  }
+                >
+                  <Textarea
+                    id="webhook-payload-template"
+                    rows={5}
+                    className="font-mono text-xs"
+                    placeholder={'{\n  "event_type": "cms_publish"\n}'}
+                    value={whPayloadTemplate}
+                    onChange={(e) => setWhPayloadTemplate(e.target.value)}
+                    spellCheck={false}
+                  />
+                </Field>
+
+                <Field
                   orientation="horizontal"
                   label="Enabled"
                   htmlFor="webhook-enabled"
@@ -2097,6 +2263,8 @@ export function OperationsPage() {
         webhook={deliveriesWebhook}
         siteSlug={siteSlug}
         onClose={() => setDeliveriesWebhook(null)}
+        onSendTest={(wh) => testWebhookMutation.mutate(wh)}
+        sendingTest={testWebhookMutation.isPending}
       />
     </Tabs>
   );

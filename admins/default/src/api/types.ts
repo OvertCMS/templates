@@ -575,6 +575,7 @@ export interface Webhook {
   name: string;
   url: string;
   headerKeys?: string[];
+  payloadTemplate?: string;
   events: string[];
   enabled: boolean;
   createdBy?: string;

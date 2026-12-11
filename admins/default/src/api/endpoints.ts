@@ -943,7 +943,14 @@ export const webhooksApi = {
     ),
   create: (
     siteSlug: string,
-    input: { name: string; url: string; events: string[]; headers?: Record<string, string>; enabled?: boolean },
+    input: {
+      name: string;
+      url: string;
+      events: string[];
+      headers?: Record<string, string>;
+      payloadTemplate?: string;
+      enabled?: boolean;
+    },
   ) =>
     apiFetch<{ webhook: Webhook; signingSecret: string }>(
       `/admin-api/v1/sites/${encodeURIComponent(siteSlug)}/webhooks`,
@@ -957,6 +964,7 @@ export const webhooksApi = {
       url?: string;
       events?: string[];
       headers?: Record<string, string>;
+      payloadTemplate?: string;
       enabled?: boolean;
       rotateSecret?: boolean;
     },
@@ -964,6 +972,11 @@ export const webhooksApi = {
     apiFetch<{ webhook: Webhook; signingSecret?: string }>(
       `/admin-api/v1/sites/${encodeURIComponent(siteSlug)}/webhooks/${encodeURIComponent(id)}`,
       { method: "PATCH", body: input },
+    ),
+  test: (siteSlug: string, id: string) =>
+    apiFetch<{ delivery: WebhookDelivery }>(
+      `/admin-api/v1/sites/${encodeURIComponent(siteSlug)}/webhooks/${encodeURIComponent(id)}/test`,
+      { method: "POST" },
     ),
   delete: (siteSlug: string, id: string) =>
     apiFetch<{ deleted: boolean; id: string }>(

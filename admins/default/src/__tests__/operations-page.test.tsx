@@ -224,4 +224,124 @@ describe("OperationsPage", () => {
       expect.stringContaining("/admin-api/v1/audit-logs/export"),
     );
   });
+
+  it("supports GitHub repository_dispatch preset with custom JSON body and sends a test delivery", async () => {
+    const createdPayloads: Array<Record<string, unknown>> = [];
+    let testCalled = false;
+
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      const method = init?.method ?? "GET";
+
+      if (url === "/admin-api/v1/auth/me") {
+        return jsonResponse({ user: MOCK_USER, hasMfaEnabled: true });
+      }
+      if (url === "/admin-api/v1/sites") {
+        return jsonResponse({ sites: [MOCK_SITE] });
+      }
+      if (url === "/admin-api/v1/sites/default/schema") {
+        return jsonResponse({
+          site: MOCK_SITE,
+          components: [],
+          postTypes: [],
+          instructionCoverage: {
+            totalItems: 0,
+            documentedItems: 0,
+            undocumentedItems: 0,
+            coveragePercent: 100,
+            missingPaths: [],
+          },
+          schemaVersion: 1,
+          schemaFingerprint: "sha256:s1",
+        });
+      }
+      if (url === "/admin-api/v1/sites/default/webhooks" && method === "GET") {
+        return jsonResponse({
+          webhooks: [
+            {
+              id: "wh-gh",
+              siteId: "site-1",
+              name: "GitHub Deploy",
+              url: "https://api.github.com/repos/acme/site/dispatches",
+              headerKeys: ["Accept", "Authorization", "X-Github-Api-Version"],
+              payloadTemplate: '{"event_type":"cms_publish"}',
+              events: ["entry.published"],
+              enabled: true,
+              createdAt: "2026-01-01T00:00:00Z",
+              updatedAt: "2026-01-01T00:00:00Z",
+            },
+          ],
+        });
+      }
+      if (url === "/admin-api/v1/sites/default/webhooks" && method === "POST") {
+        const parsed = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+        createdPayloads.push(parsed);
+        return jsonResponse(
+          {
+            webhook: {
+              id: "wh-new",
+              siteId: "site-1",
+              name: parsed.name,
+              url: parsed.url,
+              payloadTemplate: parsed.payloadTemplate,
+              events: parsed.events,
+              enabled: true,
+              createdAt: "2026-01-01T00:00:00Z",
+              updatedAt: "2026-01-01T00:00:00Z",
+            },
+            signingSecret: "whsec_new_secret",
+          },
+          201,
+        );
+      }
+      if (url === "/admin-api/v1/sites/default/webhooks/wh-gh/test" && method === "POST") {
+        testCalled = true;
+        return jsonResponse({
+          delivery: {
+            id: "del-test-1",
+            webhookId: "wh-gh",
+            outboxEventId: "ev-test-1",
+            eventType: "webhook.test",
+            requestUrl: "https://api.github.com/repos/acme/site/dispatches",
+            payload: { event_type: "cms_publish" },
+            status: "delivered",
+            httpStatus: 204,
+            attempts: 1,
+            maxAttempts: 1,
+            nextAttemptAt: "2026-01-02T00:00:00Z",
+            createdAt: "2026-01-02T00:00:00Z",
+          },
+        });
+      }
+      if (url === "/admin-api/v1/sites/default/redirects") {
+        return jsonResponse({ redirects: [] });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    const user = userEvent.setup();
+    renderOps();
+
+    expect(await screen.findByText("GitHub Deploy")).toBeInTheDocument();
+    expect(screen.getByText("Custom JSON template")).toBeInTheDocument();
+
+    // Send a synchronous test delivery from the row actions menu
+    await user.click(screen.getByRole("button", { name: /More actions for GitHub Deploy/i }));
+    await user.click(await screen.findByRole("menuitem", { name: /Send test/i }));
+    await waitFor(() => {
+      expect(testCalled).toBe(true);
+    });
+
+    // Open Add Webhook dialog, apply GitHub repository_dispatch preset, and submit
+    await user.click(screen.getByRole("button", { name: /Add Webhook/i }));
+    await user.click(await screen.findByRole("button", { name: "GitHub repository_dispatch" }));
+    const bodyInput = screen.getByLabelText(/Custom JSON body/i) as HTMLTextAreaElement;
+    expect(bodyInput.value).toContain('"event_type": "cms_publish"');
+
+    await user.click(screen.getByRole("button", { name: /Create Webhook/i }));
+    await waitFor(() => {
+      expect(createdPayloads.length).toBe(1);
+    });
+    expect(String(createdPayloads[0]?.payloadTemplate)).toContain('"event_type": "cms_publish"');
+  });
 });

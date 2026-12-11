@@ -229,6 +229,7 @@ const FRIENDLY: Record<string, string | ((e: ApiError) => string)> = {
   webhook_ssrf_blocked: "That webhook address isn't allowed. Use a public HTTPS URL.",
   webhook_disabled: "This webhook is turned off. Turn it on to send deliveries.",
   webhook_conflict: "A webhook with that address already exists.",
+  invalid_payload_template: "Custom JSON body must be a valid JSON object or array.",
   import_too_large: "That import file is too large.",
   import_limit_exceeded: "That import has more items than allowed in one go. Split it into smaller files.",
   import_line_too_long: badImport,
@@ -322,7 +323,12 @@ export function deliveryProblem(lastError: string | undefined | null): string {
   }
   if (status) {
     const code = Number(status[1]);
-    if (code === 401 || code === 403) return "Your endpoint refused the delivery. Check it verifies the signing secret correctly.";
+    if (code === 401 || code === 403) {
+      return "Your endpoint refused the delivery. Check its custom Authorization header or signing secret.";
+    }
+    if (code === 422 || code === 400) {
+      return "Your endpoint rejected the request body. Check your custom JSON body and required fields, then replay.";
+    }
     if (code >= 500) return "Your endpoint returned a server error. Check its logs, then replay the delivery.";
     return "Your endpoint didn't accept the delivery. Check it answers with a 2xx status, then replay it.";
   }
