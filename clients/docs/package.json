@@ -18,7 +18,7 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
-    "@shikijs/transformers": "^4.6.0",
+    "@shikijs/transformers": "^4.6.1",
     "astro": "^7.4.14",
     "github-slugger": "^2.0.0",
     "hast-util-from-html": "^2.1.0",
@@ -36,7 +36,7 @@
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
-    "shiki": "^4.6.0",
+    "shiki": "^4.6.1",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
     "yaml": "^2.9.1"
