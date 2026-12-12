@@ -96,7 +96,17 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  WebhookPayloadEditor,
+  validatePayloadTemplate,
+} from "@/components/webhooks/WebhookPayloadEditor";
+import {
+  WEBHOOK_PRESETS,
+  WebhookPresetPicker,
+  isPresetDefaultName,
+  isPresetUrlTemplate,
+  type WebhookPreset,
+} from "@/components/webhooks/webhookPresets";
 import {
   Table,
   TableBody,
@@ -1300,6 +1310,8 @@ export function OperationsPage() {
   const [whHeaderRows, setWhHeaderRows] = useState<Array<{ key: string; value: string }>>([]);
   const [whReplaceHeaders, setWhReplaceHeaders] = useState(false);
   const [whPayloadTemplate, setWhPayloadTemplate] = useState("");
+  const [whPayloadMode, setWhPayloadMode] = useState<"default" | "custom">("default");
+  const [whSelectedPresetId, setWhSelectedPresetId] = useState<string | null>(null);
   const [whEnabled, setWhEnabled] = useState(true);
   const [whRotateSecret, setWhRotateSecret] = useState(false);
   const [whError, setWhError] = useState<unknown>(null);
@@ -1367,6 +1379,7 @@ export function OperationsPage() {
 
   const saveWebhookMutation = useMutation({
     mutationFn: async () => {
+      const effectiveTemplate = whPayloadMode === "custom" ? whPayloadTemplate.trim() : "";
       if (editingWebhook) {
         return withStepUp(() =>
           webhooksApi.update(siteSlug, editingWebhook.id, {
@@ -1374,21 +1387,20 @@ export function OperationsPage() {
             url: whUrl.trim(),
             events: whEvents,
             ...(whReplaceHeaders ? { headers: buildWebhookHeadersPayload() } : {}),
-            payloadTemplate: whPayloadTemplate.trim(),
+            payloadTemplate: effectiveTemplate,
             enabled: whEnabled,
             rotateSecret: whRotateSecret || undefined,
           }),
         );
       }
       const headers = buildWebhookHeadersPayload();
-      const payloadTemplate = whPayloadTemplate.trim();
       return withStepUp(() =>
         webhooksApi.create(siteSlug, {
           name: whName.trim(),
           url: whUrl.trim(),
           events: whEvents,
           ...(Object.keys(headers).length > 0 ? { headers } : {}),
-          ...(payloadTemplate ? { payloadTemplate } : {}),
+          ...(effectiveTemplate ? { payloadTemplate: effectiveTemplate } : {}),
           enabled: whEnabled,
         }),
       );
@@ -1454,70 +1466,44 @@ export function OperationsPage() {
     },
   });
 
-  const applyWebhookPreset = (
-    preset: "default" | "github_repo_dispatch" | "github_workflow" | "gitlab_trigger" | "slack" | "discord",
-  ) => {
-    if (preset === "default") {
+  const applyWebhookPreset = (preset: WebhookPreset) => {
+    setWhSelectedPresetId(preset.id);
+
+    if (!editingWebhook) {
+      if (isPresetDefaultName(whName)) {
+        setWhName(preset.defaultName);
+      }
+      if (isPresetUrlTemplate(whUrl)) {
+        setWhUrl(preset.urlTemplate ?? "");
+      }
+      setWhEvents([...preset.events]);
+    }
+
+    if (preset.headers && preset.headers.length > 0) {
+      setWhReplaceHeaders(true);
+      setWhHeaderRows(preset.headers.map((h) => ({ ...h })));
+    } else if (!editingWebhook) {
+      setWhHeaderRows([]);
+    }
+
+    if (preset.payloadTemplate) {
+      setWhPayloadTemplate(preset.payloadTemplate);
+      setWhPayloadMode("custom");
+    } else {
       setWhPayloadTemplate("");
-      return;
-    }
-    if (preset === "github_repo_dispatch") {
-      if (!whName.trim()) setWhName("GitHub Actions Deploy");
-      if (!whUrl.trim()) setWhUrl("https://api.github.com/repos/OWNER/REPO/dispatches");
-      setWhReplaceHeaders(true);
-      setWhHeaderRows([
-        { key: "Authorization", value: "Bearer ghp_..." },
-        { key: "Accept", value: "application/vnd.github+json" },
-        { key: "X-GitHub-Api-Version", value: "2022-11-28" },
-      ]);
-      setWhPayloadTemplate(
-        JSON.stringify(
-          {
-            event_type: "cms_publish",
-            client_payload: {
-              event: "{{event}}",
-              siteId: "{{siteId}}",
-              resourceId: "{{resourceId}}",
-            },
-          },
-          null,
-          2,
-        ),
-      );
-      return;
-    }
-    if (preset === "github_workflow") {
-      if (!whName.trim()) setWhName("GitHub Workflow Dispatch");
-      if (!whUrl.trim()) setWhUrl("https://api.github.com/repos/OWNER/REPO/actions/workflows/deploy.yml/dispatches");
-      setWhReplaceHeaders(true);
-      setWhHeaderRows([
-        { key: "Authorization", value: "Bearer ghp_..." },
-        { key: "Accept", value: "application/vnd.github+json" },
-        { key: "X-GitHub-Api-Version", value: "2022-11-28" },
-      ]);
-      setWhPayloadTemplate(JSON.stringify({ ref: "main" }, null, 2));
-      return;
-    }
-    if (preset === "gitlab_trigger") {
-      if (!whName.trim()) setWhName("GitLab Pipeline Trigger");
-      if (!whUrl.trim()) setWhUrl("https://gitlab.com/api/v4/projects/PROJECT_ID/trigger/pipeline");
-      setWhPayloadTemplate(JSON.stringify({ token: "glptt-...", ref: "main" }, null, 2));
-      return;
-    }
-    if (preset === "slack") {
-      if (!whName.trim()) setWhName("Slack Notifications");
-      setWhPayloadTemplate(
-        JSON.stringify({ text: "OvertCMS {{event}} ({{resourceType}} {{resourceId}})" }, null, 2),
-      );
-      return;
-    }
-    if (preset === "discord") {
-      if (!whName.trim()) setWhName("Discord Notifications");
-      setWhPayloadTemplate(
-        JSON.stringify({ content: "OvertCMS {{event}} ({{resourceType}} {{resourceId}})" }, null, 2),
-      );
+      setWhPayloadMode("default");
     }
   };
+
+  const selectedWebhookPreset = useMemo(
+    () => WEBHOOK_PRESETS.find((p) => p.id === whSelectedPresetId) ?? null,
+    [whSelectedPresetId],
+  );
+
+  const payloadValidation = useMemo(
+    () => (whPayloadMode === "custom" ? validatePayloadTemplate(whPayloadTemplate) : { valid: true }),
+    [whPayloadMode, whPayloadTemplate],
+  );
 
   const openCreateWebhook = () => {
     setEditingWebhook(null);
@@ -1527,6 +1513,8 @@ export function OperationsPage() {
     setWhHeaderRows([]);
     setWhReplaceHeaders(true);
     setWhPayloadTemplate("");
+    setWhPayloadMode("default");
+    setWhSelectedPresetId(null);
     setWhEnabled(true);
     setWhRotateSecret(false);
     setWhError(null);
@@ -1540,7 +1528,10 @@ export function OperationsPage() {
     setWhEvents(wh.events.length > 0 ? [...wh.events] : []);
     setWhHeaderRows([]);
     setWhReplaceHeaders(false);
-    setWhPayloadTemplate(wh.payloadTemplate ?? "");
+    const tpl = wh.payloadTemplate ?? "";
+    setWhPayloadTemplate(tpl);
+    setWhPayloadMode(tpl.trim() ? "custom" : "default");
+    setWhSelectedPresetId(null);
     setWhEnabled(wh.enabled);
     setWhRotateSecret(false);
     setWhError(null);
@@ -1985,7 +1976,7 @@ export function OperationsPage() {
 
       {/* Create / Edit Webhook Dialog */}
       <Dialog open={webhookDialogOpen} onOpenChange={setWebhookDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editingWebhook ? "Edit Webhook" : "Add Webhook"}</DialogTitle>
             <DialogDescription>
@@ -1999,57 +1990,41 @@ export function OperationsPage() {
               id="webhook-form"
               onSubmit={(e) => {
                 e.preventDefault();
+                if (!payloadValidation.valid) return;
                 saveWebhookMutation.mutate();
               }}
             >
               <FieldGroup>
                 <FormErrorBanner error={whError} title="Webhook validation failed" />
 
-                <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-muted-foreground">Quick presets</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("github_repo_dispatch")}>
-                      GitHub repository_dispatch
-                    </Button>
-                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("github_workflow")}>
-                      GitHub workflow_dispatch
-                    </Button>
-                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("gitlab_trigger")}>
-                      GitLab trigger
-                    </Button>
-                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("slack")}>
-                      Slack
-                    </Button>
-                    <Button type="button" size="xs" variant="outline" onClick={() => applyWebhookPreset("discord")}>
-                      Discord
-                    </Button>
-                    <Button type="button" size="xs" variant="ghost-muted" onClick={() => applyWebhookPreset("default")}>
-                      Default envelope
-                    </Button>
-                  </div>
+                <WebhookPresetPicker
+                  selectedPresetId={whSelectedPresetId}
+                  onSelect={applyWebhookPreset}
+                />
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Name" htmlFor="webhook-name">
+                    <Input
+                      id="webhook-name"
+                      placeholder={selectedWebhookPreset?.defaultName || "Production Deploy Hook"}
+                      value={whName}
+                      onChange={(e) => setWhName(e.target.value)}
+                      required
+                    />
+                  </Field>
+
+                  <Field label="Endpoint URL" htmlFor="webhook-url">
+                    <Input
+                      id="webhook-url"
+                      type="url"
+                      placeholder={selectedWebhookPreset?.urlPlaceholder || "https://hooks.example.com/cms"}
+                      className="font-mono text-xs"
+                      value={whUrl}
+                      onChange={(e) => setWhUrl(e.target.value)}
+                      required
+                    />
+                  </Field>
                 </div>
-
-                <Field label="Name" htmlFor="webhook-name">
-                  <Input
-                    id="webhook-name"
-                    placeholder="Production Deploy Hook"
-                    value={whName}
-                    onChange={(e) => setWhName(e.target.value)}
-                    required
-                  />
-                </Field>
-
-                <Field label="Endpoint URL" htmlFor="webhook-url">
-                  <Input
-                    id="webhook-url"
-                    type="url"
-                    placeholder="https://hooks.example.com/cms"
-                    className="font-mono text-xs"
-                    value={whUrl}
-                    onChange={(e) => setWhUrl(e.target.value)}
-                    required
-                  />
-                </Field>
 
                 <fieldset className="grid gap-1.5">
                   <legend className="mb-1.5 text-sm font-medium text-foreground">Subscribed events</legend>
@@ -2160,27 +2135,12 @@ export function OperationsPage() {
                   )}
                 </fieldset>
 
-                <Field
-                  label="Custom JSON body (optional)"
-                  htmlFor="webhook-payload-template"
-                  description={
-                    <>
-                      Leave blank to send the default OvertCMS envelope. For GitHub Actions, Slack, or Discord, supply a JSON object or array. Placeholders:{" "}
-                      <Code>{"{{event}}"}</Code>, <Code>{"{{siteId}}"}</Code>, <Code>{"{{resourceType}}"}</Code>,{" "}
-                      <Code>{"{{resourceId}}"}</Code>, <Code>{"{{timestamp}}"}</Code>, <Code>{"{{data}}"}</Code>.
-                    </>
-                  }
-                >
-                  <Textarea
-                    id="webhook-payload-template"
-                    rows={5}
-                    className="font-mono text-xs"
-                    placeholder={'{\n  "event_type": "cms_publish"\n}'}
-                    value={whPayloadTemplate}
-                    onChange={(e) => setWhPayloadTemplate(e.target.value)}
-                    spellCheck={false}
-                  />
-                </Field>
+                <WebhookPayloadEditor
+                  value={whPayloadTemplate}
+                  onChange={setWhPayloadTemplate}
+                  mode={whPayloadMode}
+                  onModeChange={setWhPayloadMode}
+                />
 
                 <Field
                   orientation="horizontal"
@@ -2217,7 +2177,7 @@ export function OperationsPage() {
               type="submit"
               form="webhook-form"
               loading={saveWebhookMutation.isPending}
-              disabled={saveWebhookMutation.isPending || whEvents.length === 0}
+              disabled={saveWebhookMutation.isPending || whEvents.length === 0 || !payloadValidation.valid}
             >
               {saveWebhookMutation.isPending
                 ? "Saving…"

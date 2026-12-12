@@ -756,7 +756,72 @@ export function installDemoFetch(): void {
       return jsonResponse({ apiKeys });
     }
     if (path.endsWith("/webhooks")) {
+      if (method === "POST") {
+        const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+        const headerObj =
+          body.headers && typeof body.headers === "object" ? (body.headers as Record<string, string>) : undefined;
+        const created: Webhook = {
+          id: `01944b2a-7c00-7000-8000-00000000w${String(webhooks.length + 1).padStart(3, "0")}`,
+          siteId: SITE_ID,
+          name: String(body.name || "Untitled Webhook"),
+          url: String(body.url || "https://hooks.example.com/cms"),
+          headerKeys: headerObj ? Object.keys(headerObj) : [],
+          payloadTemplate: typeof body.payloadTemplate === "string" ? body.payloadTemplate : undefined,
+          events: Array.isArray(body.events) ? body.events.map(String) : ["entry.published"],
+          enabled: body.enabled !== false,
+          createdBy: USER_ID,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        webhooks.unshift(created);
+        return jsonResponse({ webhook: created, signingSecret: "whsec_demo_preview_secret_000000000000" }, 201);
+      }
       return jsonResponse({ webhooks });
+    }
+    const webhookTestMatch = path.match(/\/webhooks\/([^/]+)\/test$/);
+    if (webhookTestMatch && method === "POST") {
+      const target = webhooks.find((w) => w.id === webhookTestMatch[1]) ?? webhooks[0];
+      return jsonResponse({
+        delivery: {
+          id: `del-demo-${Date.now()}`,
+          webhookId: target?.id ?? webhookTestMatch[1],
+          outboxEventId: `ev-demo-${Date.now()}`,
+          eventType: "webhook.test",
+          requestUrl: target?.url ?? "https://hooks.example.com/cms",
+          payload: { event: "webhook.test" },
+          status: "delivered",
+          httpStatus: 200,
+          attempts: 1,
+          maxAttempts: 1,
+          nextAttemptAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+        },
+      });
+    }
+    const webhookIdMatch = path.match(/\/webhooks\/([^/]+)$/);
+    if (webhookIdMatch) {
+      const idx = webhooks.findIndex((w) => w.id === webhookIdMatch[1]);
+      if (method === "DELETE" && idx >= 0) {
+        webhooks.splice(idx, 1);
+        return jsonResponse({ deleted: true });
+      }
+      const existing = idx >= 0 ? webhooks[idx] : undefined;
+      if (method === "PATCH" && existing) {
+        const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+        const headerObj =
+          body.headers && typeof body.headers === "object" ? (body.headers as Record<string, string>) : undefined;
+        webhooks[idx] = {
+          ...existing,
+          ...(typeof body.name === "string" ? { name: body.name } : {}),
+          ...(typeof body.url === "string" ? { url: body.url } : {}),
+          ...(Array.isArray(body.events) ? { events: body.events.map(String) } : {}),
+          ...(typeof body.payloadTemplate === "string" ? { payloadTemplate: body.payloadTemplate || undefined } : {}),
+          ...(typeof body.enabled === "boolean" ? { enabled: body.enabled } : {}),
+          ...(headerObj ? { headerKeys: Object.keys(headerObj) } : {}),
+          updatedAt: new Date().toISOString(),
+        };
+        return jsonResponse({ webhook: webhooks[idx] });
+      }
     }
     if (path.endsWith("/deliveries")) {
       return jsonResponse({ deliveries: [], hasMore: false });

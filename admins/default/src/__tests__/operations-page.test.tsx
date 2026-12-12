@@ -332,11 +332,23 @@ describe("OperationsPage", () => {
       expect(testCalled).toBe(true);
     });
 
-    // Open Add Webhook dialog, apply GitHub repository_dispatch preset, and submit
+    // Open Add Webhook dialog, verify presets, switch to GitHub repository_dispatch, preview & submit
     await user.click(screen.getByRole("button", { name: /Add Webhook/i }));
-    await user.click(await screen.findByRole("button", { name: "GitHub repository_dispatch" }));
+    // Category filtering shows Chat presets cleanly
+    await user.click(await screen.findByRole("tab", { name: "Chat" }));
+    expect(screen.getByRole("button", { name: "Slack" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Discord" })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "All" }));
+
+    await user.click(screen.getByRole("button", { name: "GitHub repository_dispatch" }));
     const bodyInput = screen.getByLabelText(/Custom JSON body/i) as HTMLTextAreaElement;
     expect(bodyInput.value).toContain('"event_type": "cms_publish"');
+    expect(screen.getByText("Valid JSON")).toBeInTheDocument();
+
+    // Verify Live Preview renders sample AST-interpolated payload
+    await user.click(screen.getByRole("button", { name: /Live Preview/i }));
+    expect(screen.getByText(/hello-overtcms/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /JSON Template/i }));
 
     await user.click(screen.getByRole("button", { name: /Create Webhook/i }));
     await waitFor(() => {
