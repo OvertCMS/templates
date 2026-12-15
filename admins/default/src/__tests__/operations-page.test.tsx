@@ -356,4 +356,91 @@ describe("OperationsPage", () => {
     });
     expect(String(createdPayloads[0]?.payloadTemplate)).toContain('"event_type": "cms_publish"');
   });
+
+  it("warns when a deploy webhook subscribes to draft events and removes them in one click", async () => {
+    const updatedPayloads: Array<Record<string, unknown>> = [];
+
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      const method = init?.method ?? "GET";
+
+      if (url === "/admin-api/v1/auth/me") {
+        return jsonResponse({ user: MOCK_USER, hasMfaEnabled: true });
+      }
+      if (url === "/admin-api/v1/sites") {
+        return jsonResponse({ sites: [MOCK_SITE] });
+      }
+      if (url === "/admin-api/v1/sites/default/schema") {
+        return jsonResponse({
+          site: MOCK_SITE,
+          components: [],
+          postTypes: [],
+          instructionCoverage: {
+            totalItems: 0,
+            documentedItems: 0,
+            undocumentedItems: 0,
+            coveragePercent: 100,
+            missingPaths: [],
+          },
+          schemaVersion: 1,
+          schemaFingerprint: "sha256:s1",
+        });
+      }
+      if (url === "/admin-api/v1/sites/default/webhooks" && method === "GET") {
+        return jsonResponse({
+          webhooks: [
+            {
+              id: "wh-cf",
+              siteId: "site-1",
+              name: "Cloudflare Page Rebuild",
+              url: "https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/example",
+              events: ["entry.published", "entry.unpublished", "entry.updated"],
+              enabled: true,
+              createdAt: "2026-01-01T00:00:00Z",
+              updatedAt: "2026-01-01T00:00:00Z",
+            },
+          ],
+        });
+      }
+      if (url === "/admin-api/v1/sites/default/webhooks/wh-cf" && method === "PATCH") {
+        const parsed = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+        updatedPayloads.push(parsed);
+        return jsonResponse({
+          webhook: {
+            id: "wh-cf",
+            siteId: "site-1",
+            name: parsed.name,
+            url: parsed.url,
+            events: parsed.events,
+            enabled: true,
+            createdAt: "2026-01-01T00:00:00Z",
+            updatedAt: "2026-01-01T00:00:00Z",
+          },
+        });
+      }
+      if (url === "/admin-api/v1/sites/default/redirects") {
+        return jsonResponse({ redirects: [] });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    const user = userEvent.setup();
+    renderOps();
+
+    expect(await screen.findByText("Cloudflare Page Rebuild")).toBeInTheDocument();
+    expect(screen.getByText("Fires on draft saves")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /More actions for Cloudflare Page Rebuild/i }));
+    await user.click(await screen.findByRole("menuitem", { name: /Edit/i }));
+
+    expect(await screen.findByText(/Draft events enabled on a deploy hook/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Remove draft events/i }));
+    expect(screen.queryByText(/Draft events enabled on a deploy hook/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Save Webhook/i }));
+    await waitFor(() => {
+      expect(updatedPayloads.length).toBe(1);
+    });
+    expect(updatedPayloads[0]?.events).toEqual(["entry.published", "entry.unpublished"]);
+  });
 });

@@ -103,8 +103,11 @@ import {
 import {
   WEBHOOK_PRESETS,
   WebhookPresetPicker,
+  hasDraftWebhookEvents,
+  isDeployWebhookTarget,
   isPresetDefaultName,
   isPresetUrlTemplate,
+  stripDraftWebhookEvents,
   type WebhookPreset,
 } from "@/components/webhooks/webhookPresets";
 import {
@@ -130,10 +133,10 @@ import {
 } from "@/lib/utils";
 import { deliveryProblem, errorMessage, isCancelled } from "@/lib/errors";
 
-const WEBHOOK_EVENTS = [
-  { value: "*", label: "All Events (*)" },
-  { value: "entry.created", label: "entry.created" },
-  { value: "entry.updated", label: "entry.updated" },
+const WEBHOOK_EVENTS: ReadonlyArray<{ value: string; label: string; note?: string }> = [
+  { value: "*", label: "All Events (*)", note: "includes drafts" },
+  { value: "entry.created", label: "entry.created", note: "new drafts" },
+  { value: "entry.updated", label: "entry.updated", note: "draft saves" },
   { value: "entry.published", label: "entry.published" },
   { value: "entry.unpublished", label: "entry.unpublished" },
   { value: "entry.scheduled", label: "entry.scheduled" },
@@ -147,7 +150,7 @@ const WEBHOOK_EVENTS = [
   { value: "site.visibility.updated", label: "site.visibility.updated" },
   { value: "redirect.updated", label: "redirect.updated" },
   { value: "redirect.deleted", label: "redirect.deleted" },
-] as const;
+];
 
 const DELIVERY_STATUS_META: Record<
   WebhookDeliveryStatus,
@@ -1664,13 +1667,25 @@ export function OperationsPage() {
                         ) : null}
                       </TableCell>
                       <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {wh.events.slice(0, 3).map((ev) => (
-                            <Badge key={ev} variant="neutral" className="font-mono">
-                              {ev}
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap gap-1">
+                            {wh.events.slice(0, 3).map((ev) => (
+                              <Badge key={ev} variant="neutral" className="font-mono">
+                                {ev}
+                              </Badge>
+                            ))}
+                            {wh.events.length > 3 && <Badge variant="outline">+{wh.events.length - 3}</Badge>}
+                          </div>
+                          {isDeployWebhookTarget(wh.url) && hasDraftWebhookEvents(wh.events) && (
+                            <Badge
+                              variant="warning"
+                              size="sm"
+                              title="This deploy hook is subscribed to draft-save events (entry.updated / entry.created / *), which triggers rebuilds on every draft save."
+                            >
+                              <AlertTriangle />
+                              Fires on draft saves
                             </Badge>
-                          ))}
-                          {wh.events.length > 3 && <Badge variant="outline">+{wh.events.length - 3}</Badge>}
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -2026,8 +2041,8 @@ export function OperationsPage() {
                   </Field>
                 </div>
 
-                <fieldset className="grid gap-1.5">
-                  <legend className="mb-1.5 text-sm font-medium text-foreground">Subscribed events</legend>
+                <fieldset className="grid gap-2">
+                  <legend className="text-sm font-medium text-foreground">Subscribed events</legend>
                   <div className="grid grid-cols-1 gap-x-4 gap-y-2.5 rounded-lg border border-border bg-muted/40 p-3.5 sm:grid-cols-2">
                     {WEBHOOK_EVENTS.map((ev) => {
                       const checked = whEvents.includes(ev.value);
@@ -2035,10 +2050,37 @@ export function OperationsPage() {
                         <label key={ev.value} className="flex cursor-pointer items-center gap-2.5 text-sm">
                           <Checkbox checked={checked} onCheckedChange={() => toggleEventSelection(ev.value)} />
                           <span className="font-mono text-xs">{ev.label}</span>
+                          {ev.note ? (
+                            <span className="text-2xs text-muted-foreground">({ev.note})</span>
+                          ) : null}
                         </label>
                       );
                     })}
                   </div>
+                  {isDeployWebhookTarget(whUrl, whSelectedPresetId) && hasDraftWebhookEvents(whEvents) && (
+                    <div
+                      role="status"
+                      className="flex flex-wrap items-start justify-between gap-2.5 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2.5 text-xs text-foreground"
+                    >
+                      <div className="flex min-w-0 flex-1 items-start gap-2">
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
+                        <p className="leading-relaxed text-muted-foreground">
+                          <span className="font-medium text-foreground">Draft events enabled on a deploy hook.</span>{" "}
+                          <Code>entry.updated</Code> and <Code>entry.created</Code> fire on every draft save and cause
+                          duplicate builds on edit + publish. Static-site deploy hooks usually only need publish and
+                          unpublish events.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setWhEvents((prev) => stripDraftWebhookEvents(prev))}
+                      >
+                        Remove draft events
+                      </Button>
+                    </div>
+                  )}
                 </fieldset>
 
                 <fieldset className="grid gap-2">

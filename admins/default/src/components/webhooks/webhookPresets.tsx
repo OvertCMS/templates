@@ -28,7 +28,7 @@ export interface WebhookPreset {
   hint: string;
 }
 
-const DEPLOY_EVENTS = [
+export const DEPLOY_EVENTS = [
   "entry.published",
   "entry.unpublished",
   "entry.archived",
@@ -36,6 +36,18 @@ const DEPLOY_EVENTS = [
   "redirect.updated",
   "redirect.deleted",
   "site.visibility.updated",
+];
+
+export const DRAFT_WEBHOOK_EVENTS = ["entry.created", "entry.updated"] as const;
+
+const DEPLOY_HOOK_HOST_PATTERNS = [
+  "api.cloudflare.com",
+  "api.vercel.com",
+  "hooks.vercel.com",
+  "api.netlify.com",
+  "api.render.com",
+  "api.github.com",
+  "gitlab.com",
 ];
 
 const EDITORIAL_EVENTS = ["entry.published", "entry.unpublished"];
@@ -509,6 +521,37 @@ export function isPresetDefaultName(name: string): boolean {
   const trimmed = name.trim();
   if (!trimmed) return true;
   return WEBHOOK_PRESETS.some((p) => p.defaultName && p.defaultName === trimmed);
+}
+
+/**
+ * Returns true when a webhook points to a static-site / CI deploy hook
+ * (either via an explicit Deploy & CI preset or by matching a known deploy host).
+ */
+export function isDeployWebhookTarget(url: string, presetId?: string | null): boolean {
+  if (presetId) {
+    const preset = WEBHOOK_PRESETS.find((p) => p.id === presetId);
+    if (preset) return preset.category === "deploy";
+  }
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const host = new URL(trimmed).hostname.toLowerCase();
+    return DEPLOY_HOOK_HOST_PATTERNS.some((pattern) => host === pattern || host.endsWith(`.${pattern}`));
+  } catch {
+    return false;
+  }
+}
+
+export function hasDraftWebhookEvents(events: readonly string[]): boolean {
+  return events.includes("*") || DRAFT_WEBHOOK_EVENTS.some((ev) => events.includes(ev));
+}
+
+export function stripDraftWebhookEvents(events: readonly string[]): string[] {
+  if (events.includes("*")) {
+    return [...DEPLOY_EVENTS];
+  }
+  const filtered = events.filter((ev) => !(DRAFT_WEBHOOK_EVENTS as readonly string[]).includes(ev));
+  return filtered.length > 0 ? filtered : [...DEPLOY_EVENTS];
 }
 
 export function WebhookPresetPicker({
