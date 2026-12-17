@@ -8,6 +8,7 @@ interface SiteContextValue {
   sites: Site[];
   site: Site | null;
   siteSlug: string;
+  maxSites: number;
   setSiteSlug: (slug: string) => void;
   schema: SchemaContract | null;
   isLoadingSites: boolean;
@@ -37,6 +38,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 
   const sites = sitesQuery.data?.sites ?? [];
   const defaultSiteSlug = sitesQuery.data?.defaultSiteSlug;
+  const maxSites = sitesQuery.data?.maxSites ?? 0;
 
   const activeSite = useMemo(() => {
     if (sites.length === 0) return null;
@@ -87,6 +89,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
         sites,
         site: activeSite,
         siteSlug: effectiveSlug,
+        maxSites,
         setSiteSlug,
         schema: schemaQuery.data ?? null,
         isLoadingSites: sitesQuery.isLoading,

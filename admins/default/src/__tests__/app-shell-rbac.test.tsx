@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RequireCapability } from "@/App";
@@ -198,5 +199,73 @@ describe("AppShell role-gated navigation & route capability guards", () => {
     expect(screen.getByRole("link", { name: "Team" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Webhooks & Logs" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Site Settings" })).toBeInTheDocument();
+  });
+
+  it("lets an owner create a new site from the site switcher and respects maxSites", async () => {
+    const user = userEvent.setup();
+    const sitesList = [MOCK_SITE];
+    let createdBody: Record<string, unknown> | null = null;
+    fetchMock.mockImplementation(async (input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      const method = (init?.method ?? "GET").toUpperCase();
+      if (url === "/admin-api/v1/auth/me") {
+        return jsonResponse({
+          user: {
+            id: "u-1",
+            organizationId: "org-1",
+            email: "owner@example.com",
+            displayName: "Test owner",
+            timezone: "UTC",
+            locale: "en",
+            role: "owner",
+            allowedPostTypes: [],
+            status: "active",
+            createdAt: "2026-01-01T00:00:00Z",
+            updatedAt: "2026-01-01T00:00:00Z",
+          },
+          hasMfaEnabled: true,
+        });
+      }
+      if (url === "/admin-api/v1/sites" && method === "GET") {
+        return jsonResponse({ sites: sitesList, defaultSiteSlug: "default", maxSites: 5 });
+      }
+      if (url === "/admin-api/v1/sites" && method === "POST") {
+        createdBody = JSON.parse(String(init?.body ?? "{}"));
+        const created = {
+          ...MOCK_SITE,
+          id: "site-2",
+          slug: String(createdBody?.slug || "marketing"),
+          name: String(createdBody?.name || "Marketing"),
+        };
+        sitesList.push(created);
+        return jsonResponse({ site: created }, 201);
+      }
+      if (url.endsWith("/schema")) {
+        return jsonResponse({
+          site: MOCK_SITE,
+          components: [],
+          postTypes: [],
+          instructionCoverage: { totalItems: 0, documentedItems: 0, undocumentedItems: 0, coveragePercent: 100, missingPaths: [] },
+          schemaVersion: 1,
+          schemaFingerprint: "sha256:s1",
+        });
+      }
+      if (url === "/healthz") {
+        return jsonResponse({ status: "ok", database: "ok", driver: "sqlite", planes: ["admin"], version: "1.0.0" });
+      }
+      return jsonResponse({}, 404);
+    });
+
+    renderShell("/");
+    const switcher = await screen.findByRole("button", { name: /Current site: Acme Editorial/i });
+    await user.click(switcher);
+    expect(await screen.findByText("1 / 5")).toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: /New site/i }));
+
+    await user.type(await screen.findByLabelText("Site name"), "Marketing Blog");
+    expect(screen.getByLabelText("Slug")).toHaveValue("marketing-blog");
+    await user.click(screen.getByRole("button", { name: "Create site" }));
+
+    expect(createdBody).toMatchObject({ name: "Marketing Blog", slug: "marketing-blog" });
   });
 });

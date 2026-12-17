@@ -32,6 +32,7 @@ import { toast } from "sonner";
 import { authApi, sitesApi } from "@/api/endpoints";
 import type { Site } from "@/api/types";
 import { CommandPalette } from "@/components/CommandPalette";
+import { CreateSiteDialog } from "@/components/layout/CreateSiteDialog";
 import { ShellProvider, useShellState } from "@/components/layout/shell-context";
 import { SiteMark } from "@/components/layout/SiteMark";
 import { useStepUpMfa } from "@/components/StepUpMfaDialog";
@@ -122,7 +123,7 @@ function NavLinkItem({
 
 function AppShellInner() {
   const { user, can, logout, logoutAll, refetchMe } = useAuth();
-  const { sites, site, siteSlug, setSiteSlug, schema, refetchSites } = useSite();
+  const { sites, site, siteSlug, maxSites, setSiteSlug, schema, refetchSites } = useSite();
   const { theme, preference, setPreference, toggleTheme } = useTheme();
   const { withStepUp } = useStepUpMfa();
   const queryClient = useQueryClient();
@@ -131,6 +132,7 @@ function AppShellInner() {
   const navigate = useNavigate();
   const location = useLocation();
   const [commandOpen, setCommandOpen] = useState(false);
+  const [createSiteOpen, setCreateSiteOpen] = useState(false);
   const [pausePopoverOpen, setPausePopoverOpen] = useState(false);
   const [passwordBannerDismissed, setPasswordBannerDismissed] = useState(false);
   const shell = useShellState();
@@ -177,6 +179,8 @@ function AppShellInner() {
   const canManageUsers = can(CAPABILITIES.USER_MANAGE);
   const canViewOps = can(CAPABILITIES.SITE_MANAGE) || can(CAPABILITIES.AUDIT_READ);
   const canViewSettings = can(CAPABILITIES.SITE_MANAGE) || can(CAPABILITIES.ORG_MANAGE);
+  const canManageSites = can(CAPABILITIES.SITE_MANAGE);
+  const siteLimitReached = maxSites > 0 && sites.length >= maxSites;
   const canManageVisibility = can(CAPABILITIES.SITE_MANAGE);
   const hasManageSection =
     canManageSchema || canManageKeys || canManageUsers || canViewOps || canViewSettings;
@@ -306,7 +310,9 @@ function AppShellInner() {
                 >
                   <DropdownMenuLabel className="flex items-center justify-between">
                     <span>Sites</span>
-                    <span className="tabular-nums text-faint">{sites.length}</span>
+                    <span className="tabular-nums text-faint">
+                      {maxSites > 0 ? `${sites.length} / ${maxSites}` : sites.length}
+                    </span>
                   </DropdownMenuLabel>
                   {sites.map((s) => {
                     const active = s.slug === siteSlug;
@@ -325,13 +331,27 @@ function AppShellInner() {
                       </DropdownMenuItem>
                     );
                   })}
-                  {canViewSettings && (
+                  {(canManageSites || canViewSettings) && (
                     <>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem onSelect={() => navigate("/settings")}>
-                        <Settings />
-                        Site settings
-                      </DropdownMenuItem>
+                      {canManageSites && (
+                        <DropdownMenuItem
+                          disabled={siteLimitReached}
+                          onSelect={() => {
+                            setOpenMobile(false);
+                            setCreateSiteOpen(true);
+                          }}
+                        >
+                          <Plus />
+                          <span>{siteLimitReached ? `Site limit reached (${maxSites})` : "New site"}</span>
+                        </DropdownMenuItem>
+                      )}
+                      {canViewSettings && (
+                        <DropdownMenuItem onSelect={() => navigate("/settings")}>
+                          <Settings />
+                          Site settings
+                        </DropdownMenuItem>
+                      )}
                     </>
                   )}
                 </DropdownMenuContent>
@@ -721,6 +741,15 @@ function AppShellInner() {
       </SidebarInset>
 
       <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+      <CreateSiteDialog
+        open={createSiteOpen}
+        onOpenChange={setCreateSiteOpen}
+        onCreated={(createdSite) => {
+          void refetchSites().then(() => {
+            handleSelectSite(createdSite);
+          });
+        }}
+      />
     </ShellProvider>
   );
 }

@@ -543,7 +543,25 @@ export function installDemoFetch(): void {
     }
 
     if (path === "/admin-api/v1/sites") {
-      return jsonResponse({ sites: [demoSite], defaultSiteSlug: demoSite.slug });
+      if (method === "POST") {
+        const body = await parseBody(init);
+        const name = typeof body.name === "string" && body.name.trim() ? body.name.trim() : "New Site";
+        const slug =
+          typeof body.slug === "string" && body.slug.trim()
+            ? body.slug.trim().toLowerCase()
+            : name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "site";
+        const created = {
+          ...demoSite,
+          id: `site_${slug}`,
+          slug,
+          name,
+          baseUrl: typeof body.baseUrl === "string" ? body.baseUrl : "",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        return jsonResponse({ site: created }, 201);
+      }
+      return jsonResponse({ sites: [demoSite], defaultSiteSlug: demoSite.slug, maxSites: 0 });
     }
     if (path === `/admin-api/v1/sites/${demoSite.slug}` || path === "/admin-api/v1/sites/default") {
       if (method === "PATCH") {

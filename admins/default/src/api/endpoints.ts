@@ -262,7 +262,19 @@ export const orgApi = {
 };
 
 export const sitesApi = {
-  list: () => apiFetch<{ sites: Site[]; defaultSiteSlug?: string }>("/admin-api/v1/sites"),
+  list: () => apiFetch<{ sites: Site[]; defaultSiteSlug?: string; maxSites?: number }>("/admin-api/v1/sites"),
+  create: (input: {
+    name: string;
+    slug?: string;
+    baseUrl?: string;
+    timezone?: string;
+    defaultLocale?: string;
+    locales?: string[];
+  }) =>
+    apiFetch<{ site: Site }>("/admin-api/v1/sites", {
+      method: "POST",
+      body: input,
+    }),
   get: (siteSlug: string) =>
     apiFetch<{ site: Site }>(`/admin-api/v1/sites/${encodeURIComponent(siteSlug)}`),
   update: (
