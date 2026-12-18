@@ -16,7 +16,7 @@ concurrency:
 env:
   # OvertCMS Core release every template is tested against. Keep in sync with compose/stack.compose.yml.
   OVERTCMS_CORE_REPO: OvertCMS/overt-cms-core
-  OVERTCMS_CORE_REF: v0.1.0
+  OVERTCMS_CORE_REF: v0.3.4
   NODE_VERSION: "24"
 
 jobs:

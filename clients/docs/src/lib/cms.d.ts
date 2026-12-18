@@ -178,3 +178,9 @@ export interface OvertPostTypes {
   doc_pages: DocPagesData;
   doc_sections: DocSectionsData;
 }
+
+export interface OvertSchema {
+  collections: OvertCollections;
+  singletons: OvertSingletons;
+  components: OvertComponents;
+}

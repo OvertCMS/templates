@@ -3,7 +3,7 @@
 # One-shot init image for compose/stack.compose.yml. It reuses the Core binary from the
 # official image (static, CGO-free) on Alpine so the bootstrap script has a shell and jq.
 
-ARG CORE_IMAGE=ghcr.io/overtcms/overt-cms-core:0.1.0
+ARG CORE_IMAGE=ghcr.io/overtcms/overt-cms-core:0.3.4
 FROM ${CORE_IMAGE} AS core
 
 FROM alpine:3.25
