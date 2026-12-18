@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Builds the static GitHub Pages template gallery (https://overtcms.github.io/templates/)
- * directly from registry.json and each template's real preview + screenshots.
+ * directly from registry.json: every card links to the template's live demo, and shows its
+ * optional preview image and screenshots when it has them.
  *
  *   node scripts/build-pages.mjs [outDir]
  */
@@ -37,7 +38,7 @@ copyAsset(".github/assets/logo-wordmark-light.svg", "assets/logo-wordmark-light.
 copyAsset(".github/assets/logo-wordmark-dark.svg", "assets/logo-wordmark-dark.svg");
 
 for (const t of registry.templates) {
-  copyAsset(t.previewImage);
+  if (t.previewImage) copyAsset(t.previewImage);
   for (const shot of t.screenshots ?? []) {
     copyAsset(shot.path);
   }
@@ -46,7 +47,7 @@ for (const t of registry.templates) {
 const cardsHtml = registry.templates
   .map((t, idx) => {
     const allShots = [
-      { path: t.previewImage, caption: `${t.name} overview` },
+      ...(t.previewImage ? [{ path: t.previewImage, caption: `${t.name} overview` }] : []),
       ...(t.screenshots ?? []).filter((s) => s.path !== t.previewImage),
     ];
     const thumbsHtml =
@@ -59,6 +60,11 @@ const cardsHtml = registry.templates
             .join("")}</div>`
         : "";
     const demoUrl = t.links?.demo ? escapeHtml(t.links.demo) : "";
+    // Without pictures the stage is a link to the live demo.
+    const stageHtml = allShots.length
+      ? `<img id="hero-${idx}" src="./${escapeHtml(allShots[0].path)}" alt="${escapeHtml(t.name)} screenshot" width="1200" height="750" />
+          <div id="caption-${idx}" class="caption">${escapeHtml(allShots[0].caption)}</div>`
+      : `<a class="placeholder" href="${demoUrl}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(t.name)}</strong><span>Open the live demo →</span></a>`;
     const repoUrl = `https://github.com/OvertCMS/templates/tree/main/${escapeHtml(t.path)}`;
     const tagsHtml = (t.tags ?? [])
       .slice(0, 6)
@@ -67,8 +73,7 @@ const cardsHtml = registry.templates
     return `
       <article class="card" data-kind="${escapeHtml(t.kind)}" data-category="${escapeHtml(t.category)}">
         <div class="stage">
-          <img id="hero-${idx}" src="./${escapeHtml(t.previewImage)}" alt="${escapeHtml(t.name)} screenshot" width="1200" height="750" />
-          <div id="caption-${idx}" class="caption">${escapeHtml(allShots[0].caption)}</div>
+          ${stageHtml}
         </div>
         ${thumbsHtml}
         <div class="body">
@@ -99,7 +104,7 @@ const html = `<!doctype html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>OvertCMS Templates — Official &amp; Community Gallery</title>
-  <meta name="description" content="Open-source admin and client templates for OvertCMS Core. Preview real screenshots, try live demos, and start with one command." />
+  <meta name="description" content="Open-source admin and client templates for OvertCMS Core. Try each live demo and start with one command." />
   <style>
     :root {
       --bg: #ffffff;
@@ -157,6 +162,12 @@ const html = `<!doctype html>
     .card.hidden { display: none; }
     .stage { position: relative; background: var(--surface); border-bottom: 1px solid var(--border); }
     .stage img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+    .placeholder {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      aspect-ratio: 16 / 10; color: var(--text); text-decoration: none; font-size: 20px;
+    }
+    .placeholder span { font-size: 13px; color: var(--muted); }
+    .placeholder:hover span { color: var(--text); }
     .caption {
       padding: 8px 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border);
       background: var(--surface);
@@ -222,7 +233,7 @@ const html = `<!doctype html>
         </nav>
       </div>
       <h1>OvertCMS Templates</h1>
-      <p class="lead">Open-source admin and client templates for OvertCMS Core. Every template includes real UI previews, a live demo, and follows the OvertCMS Template Standard so any admin works with any client.</p>
+      <p class="lead">Open-source admin and client templates for OvertCMS Core. Every template has a live demo and follows the OvertCMS Template Standard, so any admin works with any client.</p>
     </header>
 
     <div class="filters" role="tablist" aria-label="Filter templates by kind">

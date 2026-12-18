@@ -1,0 +1,51 @@
+---
+/**
+ * A blog post: the reference's tight title, a date line written as Site settings › Date on posts
+ * says, an optional cover, the body, related posts, older/newer links and an "On this page" list.
+ * Rendered at /blog/<slug> and /<locale>/blog/<slug>.
+ */
+import Base from "../layouts/Base.astro";
+import { renderMarkdown } from "../lib/markdown";
+import { type Model, type Post, siteOrigin } from "../lib/site";
+import { renderPostPage } from "../render/entry";
+
+interface Props {
+  model: Model;
+  post: Post;
+}
+
+const { model: m, post } = Astro.props;
+const rendered = await renderMarkdown(post.markdown, `${post.id}:${post.updatedAt}`);
+const body = renderPostPage(m, post, rendered);
+const wordCount = rendered.words;
+const origin = siteOrigin(Astro.site);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.title,
+  ...(post.summary ? { description: post.summary } : {}),
+  datePublished: post.date,
+  dateModified: post.updatedAt || post.date,
+  url: `${origin}${post.href}`,
+  mainEntityOfPage: `${origin}${post.href}`,
+  author: { "@type": "Person", name: m.profile.name, url: `${origin}/` },
+  ...(post.categories.length ? { keywords: post.categories.map((c) => c.title).join(", ") } : {}),
+  ...(post.cover ? { image: new URL(post.cover.src, origin).toString() } : {}),
+  wordCount,
+};
+---
+
+<Base
+  model={m}
+  title={post.seo.title || post.title}
+  description={post.seo.description || post.summary}
+  path={post.href}
+  jsonLd={jsonLd}
+  ogType="article"
+  image={post.seo.image || post.cover?.src}
+  noindex={post.seo.noindex}
+>
+  <Fragment set:html={body.main} />
+  {body.aside && <Fragment slot="aside" set:html={body.aside} />}
+</Base>

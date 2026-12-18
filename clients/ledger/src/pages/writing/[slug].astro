@@ -1,0 +1,16 @@
+---
+import type { GetStaticPaths } from "astro";
+import PostView from "../../views/PostView.astro";
+import { model as loadModel, type Post } from "../../lib/site";
+
+/** A post of the default language (src/views/PostView.astro). Translations: src/pages/[locale]/writing/[slug].astro. */
+export const getStaticPaths = (async () => {
+  const { posts } = await loadModel();
+  return posts.map((post) => ({ params: { slug: post.slug } }));
+}) satisfies GetStaticPaths;
+
+const model = await loadModel();
+const post = model.posts.find((p) => p.slug === Astro.params.slug) as Post;
+---
+
+<PostView model={model} post={post} />

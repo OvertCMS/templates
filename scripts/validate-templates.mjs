@@ -8,7 +8,8 @@
  * Checks:
  *   1. overtcms.template.json validates against schemas/template.manifest.schema.json
  *      (built-in JSON Schema Draft 2020-12 validator for the keywords that schema uses).
- *   2. Folder, slug and kind agree; required files exist; licenses match.
+ *   2. Folder, slug and kind agree; required files exist; licenses match; optional files the
+ *      manifest names (preview image, screenshots, types, site config, Dockerfile) exist.
  *   3. Client templates: schema/schema.json and schema/seed.ndjson are well-formed and
  *      consistent with each other; .env.example documents every manifest env var.
  *   4. registry.json and the README.md catalog are in sync with the manifests.
@@ -143,8 +144,8 @@ if (manifestSchema.$schema !== "https://json-schema.org/draft/2020-12/schema") {
 }
 assertSupported(manifestSchema);
 
-const COMMON_FILES = ["overtcms.template.json", "README.md", ".env.example", "Dockerfile", "LICENSE", "NOTICE"];
-const CLIENT_FILES = ["schema/schema.json", "schema/seed.ndjson", "src/lib/cms.d.ts", "src/site.config.ts"];
+const COMMON_FILES = ["overtcms.template.json", "README.md", ".env.example", "LICENSE", "NOTICE"];
+const CLIENT_FILES = ["schema/schema.json", "schema/seed.ndjson"];
 const LICENSE_MARKERS = { "Apache-2.0": /Apache License\s+Version 2\.0/, MIT: /Permission is hereby granted, free of charge/ };
 
 function readJson(file, where) {
@@ -278,6 +279,10 @@ function checkTemplate(template) {
 
   const required = [...COMMON_FILES, ...(template.kind === "client" ? CLIENT_FILES : [])];
   for (const file of required) if (!existsSync(join(template.path, file))) fail(where, `missing required file ${file}`);
+  // Optional files: only checked when the manifest names them.
+  for (const key of ["types", "siteConfig"]) {
+    if (typeof m[key] === "string" && !existsSync(join(template.path, m[key]))) fail(where, `${key} ${m[key]} does not exist`);
+  }
   if (m.previewImage) checkRasterImage(template.path, m.previewImage, where, "previewImage");
   for (const shot of m.screenshots ?? []) {
     if (shot && typeof shot.path === "string") {
@@ -301,13 +306,16 @@ function checkTemplate(template) {
     if (!new RegExp(`^#?\\s*${v.name}=`, "m").test(envExample)) fail(`${where}/.env.example`, `does not document ${v.name}`);
   }
 
+  // Docker is optional. A template that ships a Dockerfile keeps it usable by compose/stack.compose.yml.
   const dockerfilePath = join(template.path, "Dockerfile");
   if (existsSync(dockerfilePath)) {
     const stages = [...readFileSync(dockerfilePath, "utf8").matchAll(/^FROM\s+\S+\s+AS\s+([A-Za-z0-9_.-]+)\s*$/gim)].map((x) => x[1].toLowerCase());
     // compose/stack.compose.yml builds clients with `target: live` (Core is not reachable at image build time).
-    if (template.kind === "client" && !stages.includes("live")) fail(`${where}/Dockerfile`, 'client templates need a "live" stage that builds against OVERTCMS_URL at container start and serves on $PORT');
+    if (template.kind === "client" && !stages.includes("live")) fail(`${where}/Dockerfile`, 'a client Dockerfile needs a "live" stage that builds against OVERTCMS_URL at container start and serves on $PORT');
     const target = m.runtime?.composeTarget;
     if (target && !stages.includes(target.toLowerCase())) fail(`${where}/Dockerfile`, `runtime.composeTarget "${target}" is not a stage in the Dockerfile`);
+  } else if (m.runtime?.dockerfile || m.runtime?.composeTarget) {
+    fail(where, "runtime.dockerfile or runtime.composeTarget is set but the template has no Dockerfile");
   }
 
   if (template.kind === "client") checkSchemaAndSeed(template);

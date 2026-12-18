@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import PageNav from "../components/PageNav.astro";
+import { notFoundMainHtml } from "../lib/render";
+import { model as loadModel } from "../lib/site";
+
+const model = await loadModel();
+---
+
+<Base model={model} title={model.notFound.title} path="/404" noindex>
+  <PageNav name={model.profile.name} back={model.labels.back} />
+  <Fragment set:html={notFoundMainHtml(model.notFound)} />
+</Base>

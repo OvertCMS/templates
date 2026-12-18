@@ -1,0 +1,148 @@
+---
+import "../styles/global.css";
+import Colophon from "../components/Colophon.astro";
+import { languageCss, languageHtml, skipHtml } from "../lib/render";
+import { alternatesOf, languageLinks, type Model, type Seo, siteOrigin } from "../lib/site";
+import { siteJsonLd, titleOf } from "../lib/visibility";
+import { siteConfig, themeCss } from "../site.config";
+
+interface Props {
+  model: Model;
+  /** Page title without the site name; omit on the home page. */
+  title?: string;
+  /** The page's own search and sharing fields; empty ones fall back to OvertCMS Visibility settings. */
+  seo?: Partial<Seo>;
+  /** Canonical path, language prefix included, for example `/writing/motion-budgets` or `/fr/writing/budgets`. */
+  path: string;
+  noindex?: boolean;
+  /** Page-specific JSON-LD (for example a BlogPosting). */
+  jsonLd?: Record<string, unknown>;
+  ogType?: "website" | "article";
+  /** The home page plays the entrance fade, once per visit. */
+  home?: boolean;
+  /** Entrance index of the footer line on the home page (it fades in after the last section). */
+  footerIndex?: number;
+}
+
+const { model, title, seo, path, noindex, jsonLd, ogType = "website", home = false, footerIndex } = Astro.props;
+
+// Hanken Grotesk for the text, Inter for small interface labels and La Belle Aurore for handwritten
+// margin notes, from Google Fonts (a font file downloads only when a page uses it). The stacks in
+// global.css fall back to the system fonts. To self-host, swap this link for @font-face rules.
+const FONTS =
+  "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&family=Inter:wght@100..900&family=La+Belle+Aurore&display=swap";
+const { settings, labels } = model;
+const vis = model.visibility;
+const name = model.profile.name;
+const origin = siteOrigin(Astro.site);
+
+// Inner pages follow Visibility's title template ("%s · Name"); the home page is the name and headline.
+function formatTitle(pageTitle?: string): string {
+  if (!pageTitle) return seo?.title || (model.profile.headline ? `${name}, ${model.profile.headline}` : name);
+  return titleOf(vis, pageTitle, name);
+}
+
+const absolute = (src: string) => (/^https?:\/\//i.test(src) ? src : new URL(src, origin).toString());
+const fullTitle = formatTitle(title && (seo?.title || title));
+const metaDescription = seo?.description?.trim() || model.profile.description;
+const canonical = new URL(path, origin).toString();
+const ogSource = seo?.image || model.shareImage;
+const ogImage = ogSource ? absolute(ogSource) : undefined;
+const twitter = vis.twitterHandle || siteConfig.xHandle || undefined;
+const blockIndexing = Boolean(noindex || seo?.noindex || !vis.allowIndexing);
+const rssEnabled = vis.rss.enabled;
+const llmsEnabled = vis.aeo.llmsTxt;
+const { i18n } = model;
+const lang = i18n.locale;
+// Every language this page exists in, and the default language's version for everyone else.
+const alternates = alternatesOf(i18n, path);
+const xDefault = alternates.find((a) => a.locale === i18n.defaultLocale);
+const languages = languageLinks(i18n, path);
+
+// The identity set in OvertCMS Visibility (a Person here) and the WebSite, at this site's address,
+// completed with the profile; then any other JSON-LD from Visibility, then the page's own.
+const identity = siteJsonLd(vis, {
+  origin,
+  name,
+  description: model.profile.description,
+  person: {
+    ...(model.profile.headline ? { jobTitle: model.profile.headline } : {}),
+    ...(model.profile.description ? { description: model.profile.description } : {}),
+    ...(model.profile.email ? { email: `mailto:${model.profile.email}` } : {}),
+    ...(model.profile.avatar ? { image: absolute(model.profile.avatar.src) } : {}),
+  },
+  sameAs: model.sameAs,
+});
+const blocks = [...identity, ...(jsonLd ? [jsonLd] : [])];
+const theme = settings.theme;
+---
+
+<!doctype html>
+<html lang={lang} data-theme={theme === "dark" ? "dark" : "light"} data-theme-default={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    {blockIndexing && <meta name="robots" content="noindex, nofollow" />}
+    {theme !== "dark" && <meta name="theme-color" content="#fdfdfc" media={theme === "system" ? "(prefers-color-scheme: light)" : undefined} />}
+    {theme !== "light" && <meta name="theme-color" content="#121211" media={theme === "system" ? "(prefers-color-scheme: dark)" : undefined} />}
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href={siteConfig.favicon} type={siteConfig.favicon.endsWith(".svg") ? "image/svg+xml" : undefined} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={FONTS} />
+    <style set:html={themeCss()}></style>
+    {i18n.multilingual && <style set:html={languageCss}></style>}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.locale} href={new URL(a.href, origin).toString()} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={new URL(xDefault.href, origin).toString()} />}
+    {rssEnabled && <link rel="alternate" type="application/rss+xml" href={`${i18n.prefix}/rss.xml`} title={vis.rss.title || `${name}: writing`} />}
+    {llmsEnabled && <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    {twitter && <meta name="twitter:site" content={twitter} />}
+    {blocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+    <script is:inline define:vars={{ theme, home }}>
+      // Before first paint: the theme (a saved choice from the footer button, else the configured
+      // default, where "system" follows the device) and whether this visit has already seen an
+      // inner page, which skips the home entrance fade.
+      (() => {
+        const root = document.documentElement;
+        try {
+          let saved = null;
+          try {
+            saved = localStorage.getItem("theme");
+          } catch {}
+          const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          root.dataset.theme = saved === "dark" || saved === "light" ? saved : theme === "system" ? system : theme;
+        } catch {}
+        try {
+          if (home) {
+            if (sessionStorage.getItem("ledger:seen")) root.classList.add("calm-seen");
+          } else {
+            root.classList.add("calm-seen");
+            sessionStorage.setItem("ledger:seen", "1");
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <Fragment set:html={skipHtml(labels)} />
+    <div class="frame">
+      {languages.length > 1 && <Fragment set:html={languageHtml(languages, home)} />}
+      <slot />
+      <Colophon model={model} index={home ? footerIndex : undefined} />
+    </div>
+    <slot name="after" />
+    <script>
+      import "../scripts/theme";
+    </script>
+  </body>
+</html>

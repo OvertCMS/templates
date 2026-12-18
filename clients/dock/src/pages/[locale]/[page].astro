@@ -1,0 +1,16 @@
+---
+/** Every translated page other than a home page, at /<locale>/<slug> (src/views/PageView.astro). */
+import PageView from "../../views/PageView.astro";
+import { localeModels, models, type Page } from "../../lib/site";
+
+export async function getStaticPaths() {
+  return (await localeModels()).flatMap((m) =>
+    m.pages.filter((p) => !p.isHome).map((p) => ({ params: { locale: m.i18n.locale, page: p.slug }, props: { id: p.id } })),
+  );
+}
+
+const m = (await models()).byLocale.get(Astro.params.locale!)!;
+const page = m.pages.find((p) => p.id === Astro.props.id) as Page;
+---
+
+<PageView model={m} page={page} />

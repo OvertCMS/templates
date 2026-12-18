@@ -6,7 +6,9 @@
  *   clients=[{"slug":"docs","path":"clients/docs",...}]
  *
  * Usage in a workflow step: node scripts/ci-matrix.mjs >> "$GITHUB_OUTPUT"
- * Commands come from each manifest's `runtime` block. The workflow passes them to the shell
+ * Commands come from each manifest's optional `runtime` block, with the defaults of the Template
+ * Standard (`npm ci`, `npm run build`, output in dist). Generated types are checked when the
+ * manifest names them or src/lib/cms.d.ts exists. The workflow passes these values to the shell
  * through environment variables, never through ${{ }} expressions.
  */
 import { existsSync } from "node:fs";
@@ -18,15 +20,16 @@ for (const t of discoverTemplates()) {
   if (!t.manifest) continue;
   const m = t.manifest;
   const path = t.relPath.split("\\").join("/");
+  const npm = existsSync(join(t.path, "package-lock.json"));
   rows[t.kind].push({
     slug: m.slug,
     path,
-    npm: existsSync(join(t.path, "package-lock.json")),
-    install: m.runtime?.install ?? "",
-    build: m.runtime?.build ?? "",
+    npm,
+    install: m.runtime?.install ?? (npm ? "npm ci" : "npm install"),
+    build: m.runtime?.build ?? "npm run build",
     test: m.runtime?.test ?? "",
-    outputDir: m.runtime?.outputDir ?? "",
-    types: m.types ?? "",
+    outputDir: m.runtime?.outputDir ?? "dist",
+    types: m.types ?? (t.kind === "client" && existsSync(join(t.path, "src/lib/cms.d.ts")) ? "src/lib/cms.d.ts" : ""),
   });
 }
 

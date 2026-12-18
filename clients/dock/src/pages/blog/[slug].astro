@@ -1,0 +1,15 @@
+---
+/** A blog post of the default language (src/views/PostView.astro). Translations: src/pages/[locale]/blog/[slug].astro. */
+import PostView from "../../views/PostView.astro";
+import { model, type Post } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const { posts } = await model();
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { id: post.id } }));
+}
+
+const m = await model();
+const post = m.posts.find((p) => p.id === Astro.props.id) as Post;
+---
+
+<PostView model={m} post={post} />

@@ -1,0 +1,143 @@
+---
+import "../styles/global.css";
+import { alternatesOf, type Model, siteOrigin } from "../lib/site";
+import { siteJsonLd, titleOf } from "../lib/visibility";
+import { renderDock, renderFooter, renderSkipLink } from "../render/chrome";
+import { languageCss } from "../render/language";
+import { siteConfig, themeCss } from "../site.config";
+
+interface Props {
+  model: Model;
+  /** Page title without the site name; omit on the home page. */
+  title?: string;
+  /** A complete title used as is (the home page's search title). */
+  exactTitle?: string;
+  description?: string;
+  /** Canonical path, language prefix included, for example `/blog/pricing-my-first-app` or `/fr/blog/bonjour`. */
+  path: string;
+  noindex?: boolean;
+  /** Page-specific JSON-LD (for example a BlogPosting). */
+  jsonLd?: Record<string, unknown>;
+  ogType?: "website" | "article";
+  /** Page-specific social image (absolute or site-relative). */
+  image?: string;
+  /** Extra class on <body>, for pages with their own frame (the 404). */
+  bodyClass?: string;
+}
+
+const { model, title, exactTitle, description, path, noindex, jsonLd, ogType = "website", image, bodyClass } = Astro.props;
+
+// Inter, from Google Fonts; the stack in global.css falls back to the system fonts. To self-host,
+// swap this link for @font-face rules.
+const FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap";
+const vis = model.visibility;
+const { profile, settings } = model;
+const name = profile.name;
+const origin = siteOrigin(Astro.site);
+
+// Inner pages follow Visibility's title template ("%s · Name"); the home page is the name and headline.
+function formatTitle(pageTitle?: string): string {
+  if (exactTitle) return exactTitle;
+  if (!pageTitle) return profile.headline ? `${name}: ${profile.headline}` : name;
+  return titleOf(vis, pageTitle, name);
+}
+
+const absolute = (src: string) => (/^https?:\/\//i.test(src) ? src : new URL(src, origin).toString());
+const fullTitle = formatTitle(title);
+const metaDescription = description?.trim() || settings.description;
+const canonical = new URL(path, origin).toString();
+const ogSource = image || settings.shareImage;
+const ogImage = ogSource ? absolute(ogSource) : undefined;
+const twitter = vis.twitterHandle || siteConfig.xHandle || undefined;
+const blockIndexing = Boolean(noindex || !vis.allowIndexing);
+const rssEnabled = vis.rss.enabled;
+const llmsEnabled = vis.aeo.llmsTxt;
+const { i18n } = model;
+const lang = i18n.locale;
+// Every language this page exists in, and the default language's version for everyone else.
+const alternates = alternatesOf(i18n, path);
+const xDefault = alternates.find((a) => a.locale === i18n.defaultLocale);
+
+// Experiences in categories marked Work or Education in OvertCMS tell search engines where you work and studied.
+const visible = model.experiences.filter((e) => e.category && !e.category.hidden);
+const work = visible.find((e) => e.category?.meaning === "work");
+const schools = visible.filter((e) => e.category?.meaning === "education");
+// The identity set in OvertCMS Visibility (a Person here) and the WebSite, at this site's address,
+// completed with the profile; then any other JSON-LD from Visibility, then the page's own.
+const identity = siteJsonLd(vis, {
+  origin,
+  name,
+  description: settings.description,
+  person: {
+    ...(settings.description ? { description: settings.description } : {}),
+    ...(profile.email ? { email: `mailto:${profile.email}` } : {}),
+    ...(profile.avatar ? { image: absolute(profile.avatar.src) } : {}),
+    ...(profile.location ? { homeLocation: { "@type": "Place", name: profile.location } } : {}),
+    ...(profile.skills.length ? { knowsAbout: profile.skills } : {}),
+    ...(work ? { worksFor: { "@type": "Organization", name: work.organization } } : {}),
+    ...(schools.length ? { alumniOf: schools.map((e) => ({ "@type": "EducationalOrganization", name: e.organization })) } : {}),
+  },
+  sameAs: model.sameAs,
+});
+const blocks = [...identity, ...(jsonLd ? [jsonLd] : [])];
+const defaultTheme = settings.theme;
+// Without the theme switch visitors cannot change the theme, so an old saved choice is ignored.
+const remember = settings.showThemeToggle;
+---
+
+<!doctype html>
+<html lang={lang} data-theme={defaultTheme === "dark" ? "dark" : "light"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    {blockIndexing && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={siteConfig.favicon} type={siteConfig.favicon.endsWith(".svg") ? "image/svg+xml" : undefined} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={FONTS} />
+    <style set:html={themeCss()}></style>
+    {i18n.multilingual && <style set:html={languageCss}></style>}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.locale} href={new URL(a.href, origin).toString()} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={new URL(xDefault.href, origin).toString()} />}
+    {rssEnabled && <link rel="alternate" type="application/rss+xml" href={`${i18n.prefix}/rss.xml`} title={vis.rss.title || `${name}: blog`} />}
+    {llmsEnabled && <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    {twitter && <meta name="twitter:site" content={twitter} />}
+    {blocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+    <script is:inline define:vars={{ defaultTheme, remember }}>
+      document.documentElement.classList.add("js");
+      try {
+        const saved = remember ? localStorage.getItem("theme") : null;
+        const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        const theme = saved === "dark" || saved === "light" ? saved : defaultTheme === "system" ? system : defaultTheme;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body class={bodyClass}>
+    <Fragment set:html={renderSkipLink(model)} />
+    <main id="content">
+      <slot />
+    </main>
+    <Fragment set:html={renderFooter(model)} />
+    <slot name="aside" />
+    <Fragment set:html={renderDock(model, path)} />
+    <script>
+      import "../scripts/theme";
+      import "../scripts/dock";
+      import "../scripts/inview";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+---
+/**
+ * Every translated case study, at /<locale>/projects/<slug> (src/views/ProjectView.astro). A project
+ * without a translation keeps its default-language case study, which its card links to.
+ */
+import ProjectView from "../../../views/ProjectView.astro";
+import { localeModels, models, type Project } from "../../../lib/site";
+
+export async function getStaticPaths() {
+  return (await localeModels()).flatMap((m) =>
+    m.projects.filter((p) => p.hasPage && p.local).map((project) => ({ params: { locale: m.i18n.locale, slug: project.slug }, props: { id: project.id } })),
+  );
+}
+
+const m = (await models()).byLocale.get(Astro.params.locale!)!;
+const project = m.projects.find((p) => p.id === Astro.props.id) as Project;
+---
+
+<ProjectView model={m} project={project} />

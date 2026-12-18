@@ -1,0 +1,51 @@
+OvertCMS Ledger client template
+Copyright 2026 OvertCMS
+
+This product includes software developed by OvertCMS (https://overtcms.com).
+
+The design is an original implementation modelled closely on the personal site
+of Benji Taylor (https://benji.org): its layout, sizes, colours, motion and
+interactions were measured and rebuilt in original code. No code, text, images,
+illustrations, logos or fonts were copied from it. The duck that walks the
+home page rule (its drawing, poses and timing code) and the demo animations in
+the sample post are original work made for this template; the duck follows the
+reference's choreography (peek, climb, walk, sit, walk back with the date).
+The sample images in public/samples/ (avatar.jpg and share.jpg) are original
+artwork drawn for this template from its own duck and row shapes, rendered
+locally; they contain no third-party material.
+
+Type: the reference is set in Regola, a commercial typeface that cannot be
+bundled. Hanken Grotesk (SIL Open Font License) is its closest open match:
+at weight 440 with no tracking it sets the same line widths as Regola at
+460 / -0.09px, within about 1%. The contents pill uses Inter, as the
+reference does. Handwritten margin notes use La Belle Aurore, the closest
+open match to the reference's custom script face.
+
+Accessibility changes from the reference: muted text is rgba(0,0,0,.54)
+instead of .42/.40 (3.0:1, below WCAG AA), code-block labels .54 instead of
+.50, code comments #737370 instead of #9b9b98, and footnote markers use the
+muted grey instead of hsla(0,0%,7%,.5). Each is the lightest value that
+reaches 4.5:1 on its background. Figure captions and demo hints use the same
+.54 grey instead of .40, the split card label #6f6f6f instead of #757575,
+note markers #2b6de8 / #d92d20 instead of #3c82f7 / #ff3b30 (white numbers at
+4.7:1 and 4.8:1 instead of 3.7:1 and 3.6:1), and the demo replay and pause
+icons sit at .5 opacity instead of .35. The dark theme is this template's own
+translation and meets the same 4.5:1 floor. Line numbers in code blocks keep
+the reference's rgba(0,0,0,.28) as decoration.
+
+The "OvertCMS" name, logo, and associated brand marks are trademarks of
+OvertCMS. Pursuant to Section 6 of the Apache License, Version 2.0, the
+license does not grant permission to use OvertCMS trademarks except as
+permitted in TRADEMARK.md (https://github.com/OvertCMS/templates/blob/main/TRADEMARK.md)
+or required to reproduce this NOTICE file. The sample person, companies and
+products in schema/seed.ndjson are fictional placeholders.
+
+Fonts, loaded from Google Fonts (https://fonts.google.com) when a page is
+viewed; they are not part of this repository or the build:
+  - Hanken Grotesk, Copyright The Hanken Grotesk Project Authors
+    (https://github.com/marcologous/hanken-grotesk), licensed under the SIL
+    Open Font License, Version 1.1.
+  - Inter, Copyright The Inter Project Authors (https://github.com/rsms/inter),
+    licensed under the SIL Open Font License, Version 1.1.
+  - La Belle Aurore, Copyright Kimberly Geswein, licensed under the SIL Open
+    Font License, Version 1.1.

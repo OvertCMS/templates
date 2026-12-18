@@ -1,0 +1,21 @@
+---
+import { pageNavHtml } from "../lib/render";
+
+interface Props {
+  name: string;
+  /** Read after the name by screen readers, from the Interface words ("home"). */
+  back: string;
+  /** The home page it leads back to: `/`, or another language's (`/fr`). */
+  home?: string;
+}
+
+// The name in the margin, which folds into a back chevron as the page scrolls. The markup lives in
+// lib/render.ts, shared with the template's editor; src/scripts/fold.ts animates it.
+const { name, back, home } = Astro.props;
+---
+
+<Fragment set:html={pageNavHtml(name, back, home)} />
+
+<script>
+  import "../scripts/fold";
+</script>

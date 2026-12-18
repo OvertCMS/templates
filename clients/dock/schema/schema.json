@@ -1,0 +1,2916 @@
+{
+  "format": "overtcms-schema",
+  "formatVersion": 1,
+  "components": [
+    {
+      "slug": "link",
+      "label": "Link",
+      "instruction": "One link: a label plus either a web address or a post, project or page on this site.",
+      "fields": [
+        {
+          "key": "label",
+          "label": "Label",
+          "type": "string",
+          "required": true,
+          "instruction": "Text of the link, for example \"Source\", \"Write-up\" or \"Newsletter\". Keep button labels under 24 characters.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "url",
+          "label": "Web address",
+          "type": "url",
+          "instruction": "Full address starting with https://, a mailto: address, or a path on this site such as /now. Leave empty when you pick a post, project or page below.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http",
+              "mailto"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "entry",
+          "label": "Or link to a post, project or page",
+          "type": "reference",
+          "instruction": "Pick a post, a project with a case study, or a page on this site instead of typing its address. The link keeps working if its address changes. When set, it is used instead of Web address.",
+          "constraints": {
+            "targets": [
+              "posts",
+              "projects",
+              "pages"
+            ]
+          }
+        },
+        {
+          "key": "note",
+          "label": "Note",
+          "type": "string",
+          "instruction": "Optional short line about the link. A Links block shows it under the label; buttons show it as a tooltip. For example \"Weekly, since 2021\".",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        }
+      ]
+    },
+    {
+      "slug": "media",
+      "label": "Picture",
+      "instruction": "A picture: upload one, or give the address of one. Always describe it in Alt text.",
+      "fields": [
+        {
+          "key": "image",
+          "label": "Image",
+          "type": "image",
+          "instruction": "Upload the picture, at least 1200px wide. Image URL is only used when nothing is uploaded.",
+          "constraints": {
+            "allowedMimeTypes": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "image/avif"
+            ]
+          }
+        },
+        {
+          "key": "image_url",
+          "label": "Image URL (sample)",
+          "type": "url",
+          "instruction": "Address of a picture, for example \"/samples/photos/harbour-dusk.webp\" or a full https:// link. Only used when Image has no upload.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "alt",
+          "label": "Alt text",
+          "type": "string",
+          "instruction": "What the picture shows, for screen readers, under 120 characters. Used for Image URL, and for an upload that has no alt text of its own.",
+          "constraints": {
+            "maxLength": 160,
+            "trim": true
+          }
+        },
+        {
+          "key": "caption",
+          "label": "Caption",
+          "type": "string",
+          "instruction": "Optional line shown under the picture.",
+          "constraints": {
+            "maxLength": 200,
+            "trim": true
+          }
+        }
+      ]
+    },
+    {
+      "slug": "seo",
+      "label": "Search and sharing",
+      "instruction": "How this page or post appears in search results and when shared. Every field is optional: an empty one falls back to the page or post itself, then to the site-wide defaults in Visibility.",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Search title",
+          "type": "string",
+          "instruction": "Title in search results and the browser tab, under 60 characters. Leave empty to use the page or post title. The title template in Visibility adds your name after it.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "description",
+          "label": "Search description",
+          "type": "text",
+          "instruction": "One or two sentences for search results and link previews, 120 to 160 characters. Leave empty to use the summary or intro.",
+          "constraints": {
+            "maxLength": 240
+          }
+        },
+        {
+          "key": "image",
+          "label": "Share image",
+          "type": "image",
+          "instruction": "Picture shown when the page is shared, 1200x630. Share image URL is only used when nothing is uploaded.",
+          "constraints": {
+            "allowedMimeTypes": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "image/avif"
+            ]
+          }
+        },
+        {
+          "key": "image_url",
+          "label": "Share image URL",
+          "type": "url",
+          "instruction": "Address of a share image, for example \"/samples/projects/fieldnote.webp\". Only used when Share image has no upload.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "noindex",
+          "label": "Hide from search engines",
+          "type": "boolean",
+          "instruction": "Turn on to ask search engines not to list this page. It also leaves the sitemap. To hide the whole site, turn off indexing in Visibility."
+        }
+      ]
+    },
+    {
+      "slug": "labels",
+      "label": "Interface words",
+      "instruction": "Every small word the design shows around your content. Change them to rename or translate the interface.",
+      "fields": [
+        {
+          "key": "skip_to_content",
+          "label": "Skip link",
+          "type": "string",
+          "instruction": "The link keyboard users see first, for example \"Skip to content\".",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "present",
+          "label": "Present",
+          "type": "string",
+          "instruction": "Ends the dates of a current job or active project, for example \"Present\" in \"Jan 2023 - Present\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "on_this_page",
+          "label": "Contents heading",
+          "type": "string",
+          "instruction": "Heading of the contents list beside long posts and case studies, for example \"On this page\".",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "older",
+          "label": "Older post",
+          "type": "string",
+          "instruction": "Small label above the link to the previous post, for example \"Older\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "newer",
+          "label": "Newer post",
+          "type": "string",
+          "instruction": "Small label above the link to the next post, for example \"Newer\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "more_projects",
+          "label": "More projects heading",
+          "type": "string",
+          "instruction": "Heading above the other projects at the end of a case study, for example \"Projects\".",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "related_posts",
+          "label": "Related posts heading",
+          "type": "string",
+          "instruction": "Heading above the related posts picked on a post or project, for example \"Related posts\".",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "today",
+          "label": "Today",
+          "type": "string",
+          "instruction": "Shown after a post date written today, for example \"Today\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "days_ago",
+          "label": "Days ago",
+          "type": "string",
+          "instruction": "After a post date, {n} is the number, for example \"{n}d ago\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "weeks_ago",
+          "label": "Weeks ago",
+          "type": "string",
+          "instruction": "After a post date, {n} is the number, for example \"{n}w ago\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "months_ago",
+          "label": "Months ago",
+          "type": "string",
+          "instruction": "After a post date, {n} is the number, for example \"{n}mo ago\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "years_ago",
+          "label": "Years ago",
+          "type": "string",
+          "instruction": "After a post date, {n} is the number, for example \"{n}y ago\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "open_to_work",
+          "label": "Open to work",
+          "type": "string",
+          "instruction": "Availability line when your profile says Open and has no note, for example \"Open to work\".",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "limited",
+          "label": "Limited",
+          "type": "string",
+          "instruction": "Availability line when your profile says Limited and has no note, for example \"Taking select projects\".",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "booked",
+          "label": "Booked",
+          "type": "string",
+          "instruction": "Availability line when your profile says Booked and has no note, for example \"Fully booked\".",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "footer_credit",
+          "label": "Footer credit",
+          "type": "string",
+          "instruction": "Words before the name of the site that inspired this design, for example \"Inspired by\".",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "footer_llms",
+          "label": "Footer llms.txt link",
+          "type": "string",
+          "instruction": "Text of the footer link to /llms.txt, for example \"llms.txt\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "footer_rss",
+          "label": "Footer feed link",
+          "type": "string",
+          "instruction": "Text of the footer link to the RSS feed, for example \"RSS\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        }
+      ]
+    },
+    {
+      "slug": "block_hero",
+      "label": "Hero",
+      "instruction": "The big greeting beside your avatar, with your headline and, when switched on in Site settings, your availability.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "The big greeting, written casually, for example \"hi, i'm theo 👋\". Leave empty to show your name.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "text",
+          "label": "Text",
+          "type": "text",
+          "instruction": "One or two sentences under the greeting. Leave empty to use the Headline from your profile.",
+          "constraints": {
+            "maxLength": 200
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_text",
+      "label": "Text",
+      "instruction": "A heading and a few paragraphs, like the About section.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Optional heading above the text, for example \"About\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "body_markdown",
+          "label": "Text",
+          "type": "text",
+          "required": true,
+          "instruction": "One to three short paragraphs of Markdown. Links are underlined, for example \"[Fieldnote](/projects/fieldnote)\".",
+          "constraints": {
+            "maxLength": 4000
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_photos",
+      "label": "Photo grid",
+      "instruction": "Your photos as a grid of rounded pictures, three columns wide (two on phones).",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Optional heading above the grid. Leave empty for none, like the sample.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "photos",
+          "label": "Only these photos",
+          "type": "reference",
+          "instruction": "Pick photos to show, in this order. Leave empty to show every photo in Photos.",
+          "constraints": {
+            "targets": [
+              "photos"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_experience",
+      "label": "Experience rows",
+      "instruction": "Bordered rows with a logo that open to show more, like \"Work Experience\" and \"Education\". To add a new group such as Volunteering, create the category, give some experiences that category, then add this block and pick the category.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Heading above the rows, for example \"Work Experience\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "categories",
+          "label": "Only these categories",
+          "type": "reference",
+          "instruction": "Show only experiences in these categories. Leave empty to show all of them. Add a new category in Categories, give some experiences that category, then pick it here to make a new section.",
+          "constraints": {
+            "targets": [
+              "categories"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "items",
+          "label": "Or pick experiences",
+          "type": "reference",
+          "instruction": "Pick experiences one by one, in this order. When set, Only these categories is ignored.",
+          "constraints": {
+            "targets": [
+              "experiences"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_skills",
+      "label": "Skills",
+      "instruction": "The Skills list from your profile as small dark badges.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Heading above the badges, for example \"Skills\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_projects",
+      "label": "Projects",
+      "instruction": "Project cards with a video or screenshot, dates, summary, stack badges and link buttons, under a centred heading.",
+      "fields": [
+        {
+          "key": "badge",
+          "label": "Badge",
+          "type": "string",
+          "instruction": "Optional small text in the dark rounded badge above the heading, for example \"My Projects\". Under 24 characters. Leave empty for no badge.",
+          "constraints": {
+            "maxLength": 32,
+            "trim": true
+          }
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Big centred heading, for example \"Check out my latest work\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "intro_markdown",
+          "label": "Intro",
+          "type": "text",
+          "instruction": "Optional paragraph under the heading, one or two sentences. Markdown links are allowed, for example \"[email me](mailto:you@example.com)\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 600
+          }
+        },
+        {
+          "key": "show",
+          "label": "Which projects",
+          "type": "select",
+          "instruction": "Which projects the block lists before Limit is applied.",
+          "constraints": {
+            "options": [
+              {
+                "value": "featured",
+                "label": "Featured projects",
+                "instruction": "Projects with Featured on. If none are featured, all of them."
+              },
+              {
+                "value": "all",
+                "label": "All projects"
+              }
+            ]
+          }
+        },
+        {
+          "key": "categories",
+          "label": "Only these categories",
+          "type": "reference",
+          "instruction": "Show only projects in these categories. Leave empty to show all of them. Add a new category in Categories, give some projects that category, then pick it here to make a new section.",
+          "constraints": {
+            "targets": [
+              "categories"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "items",
+          "label": "Or pick projects",
+          "type": "reference",
+          "instruction": "Pick projects one by one, in this order. When set, Which projects and Only these categories are ignored.",
+          "constraints": {
+            "targets": [
+              "projects"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "limit",
+          "label": "Limit",
+          "type": "number",
+          "instruction": "Show at most this many projects. Leave empty to show all of them.",
+          "constraints": {
+            "integer": true,
+            "min": 1,
+            "max": 100
+          }
+        },
+        {
+          "key": "link_label",
+          "label": "Link text",
+          "type": "string",
+          "instruction": "Optional text of the small link under the block, for example \"All projects\". It only appears when Limit leaves some items out. Pick the page it opens in Link to page.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "link_page",
+          "label": "Link to page",
+          "type": "reference",
+          "instruction": "The page the small link under the block opens, usually the page that lists everything (for example Projects).",
+          "constraints": {
+            "targets": [
+              "pages"
+            ]
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_timeline",
+      "label": "Timeline",
+      "instruction": "Milestones such as hackathons, talks and awards on a timeline with round logos, newest first, under a centred heading.",
+      "fields": [
+        {
+          "key": "badge",
+          "label": "Badge",
+          "type": "string",
+          "instruction": "Optional small text in the dark rounded badge above the heading, for example \"My Projects\". Under 24 characters. Leave empty for no badge.",
+          "constraints": {
+            "maxLength": 32,
+            "trim": true
+          }
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Big centred heading, for example \"I like building things\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "intro_markdown",
+          "label": "Intro",
+          "type": "text",
+          "instruction": "Optional paragraph under the heading, one or two sentences. Markdown links are allowed, for example \"[email me](mailto:you@example.com)\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 600
+          }
+        },
+        {
+          "key": "categories",
+          "label": "Only these categories",
+          "type": "reference",
+          "instruction": "Show only milestones in these categories. Leave empty to show all of them. Add a new category in Categories, give some milestones that category, then pick it here to make a new section.",
+          "constraints": {
+            "targets": [
+              "categories"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "items",
+          "label": "Or pick milestones",
+          "type": "reference",
+          "instruction": "Pick milestones one by one, in this order. When set, Only these categories is ignored.",
+          "constraints": {
+            "targets": [
+              "milestones"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "limit",
+          "label": "Limit",
+          "type": "number",
+          "instruction": "Show at most this many milestones. Leave empty to show all of them.",
+          "constraints": {
+            "integer": true,
+            "min": 1,
+            "max": 100
+          }
+        },
+        {
+          "key": "link_label",
+          "label": "Link text",
+          "type": "string",
+          "instruction": "Optional text of the small link under the block, for example \"All projects\". It only appears when Limit leaves some items out. Pick the page it opens in Link to page.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "link_page",
+          "label": "Link to page",
+          "type": "reference",
+          "instruction": "The page the small link under the block opens, usually the page that lists everything (for example Projects).",
+          "constraints": {
+            "targets": [
+              "pages"
+            ]
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_posts",
+      "label": "Posts",
+      "instruction": "A plain list of post titles with their dates, newest first.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Heading above the list, for example \"Latest writing\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "intro_markdown",
+          "label": "Intro",
+          "type": "text",
+          "instruction": "Optional paragraph under the heading, one or two sentences. Markdown links are allowed, for example \"[email me](mailto:you@example.com)\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 600
+          }
+        },
+        {
+          "key": "categories",
+          "label": "Only these categories",
+          "type": "reference",
+          "instruction": "Show only posts in these categories. Leave empty to show all of them. Add a new category in Categories, give some posts that category, then pick it here to make a new section.",
+          "constraints": {
+            "targets": [
+              "categories"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "limit",
+          "label": "Limit",
+          "type": "number",
+          "instruction": "Show at most this many posts. Leave empty to show all of them.",
+          "constraints": {
+            "integer": true,
+            "min": 1,
+            "max": 100
+          }
+        },
+        {
+          "key": "date_style",
+          "label": "Dates",
+          "type": "select",
+          "instruction": "How each post's date is written under its title.",
+          "constraints": {
+            "options": [
+              {
+                "value": "iso",
+                "label": "2025-09-14"
+              },
+              {
+                "value": "long",
+                "label": "September 14, 2025"
+              },
+              {
+                "value": "hidden",
+                "label": "No dates"
+              }
+            ]
+          }
+        },
+        {
+          "key": "link_label",
+          "label": "Link text",
+          "type": "string",
+          "instruction": "Optional text of the small link under the block, for example \"All projects\". It only appears when Limit leaves some items out. Pick the page it opens in Link to page.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "link_page",
+          "label": "Link to page",
+          "type": "reference",
+          "instruction": "The page the small link under the block opens, usually the page that lists everything (for example Projects).",
+          "constraints": {
+            "targets": [
+              "pages"
+            ]
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_contact",
+      "label": "Contact",
+      "instruction": "A centred call to action: a badge, a big heading and a paragraph with your links.",
+      "fields": [
+        {
+          "key": "badge",
+          "label": "Badge",
+          "type": "string",
+          "instruction": "Optional small text in the dark rounded badge above the heading, for example \"My Projects\". Under 24 characters. Leave empty for no badge.",
+          "constraints": {
+            "maxLength": 32,
+            "trim": true
+          }
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Big centred heading, for example \"Get in Touch\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "body_markdown",
+          "label": "Text",
+          "type": "text",
+          "required": true,
+          "instruction": "One or two sentences with a link, for example \"[Send me an email](mailto:you@example.com) and I'll reply within a couple of days.\" The block only shows when this is filled.",
+          "constraints": {
+            "maxLength": 600
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_links",
+      "label": "Links",
+      "instruction": "A list of links, each with an optional note underneath, styled like the post list.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Optional heading above the list, for example \"Elsewhere\". Leave empty for none.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "links",
+          "label": "Links",
+          "type": "list",
+          "instruction": "The links, in order. Each one needs a label and a web address or a post, project or page.",
+          "constraints": {
+            "maxItems": 30,
+            "of": {
+              "componentRef": "link"
+            }
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "block_image",
+      "label": "Image",
+      "instruction": "One picture across the column, with rounded corners and an optional caption.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "string",
+          "instruction": "Optional heading above the picture. Leave empty for none.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "image",
+          "label": "Picture",
+          "type": "object",
+          "instruction": "Upload a picture or give its address, and describe it in Alt text.",
+          "constraints": {
+            "componentRef": "media"
+          }
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "instruction": "Optional id for linking straight to this block, for example \"about\" lets you link to /#about. Lowercase letters, numbers and dashes only. Leave empty if you do not need it.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this block off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    }
+  ],
+  "postTypes": [
+    {
+      "slug": "settings",
+      "singularName": "Site settings",
+      "pluralName": "Site settings",
+      "kind": "singleton",
+      "instruction": "How the site looks and behaves, apart from you: the home page, the dock at the bottom of the screen, the theme, switches for the dock, theme switch, availability line, post dates, contents list and post links, the 404 page and every small interface word. Search and AI visibility (title template, default description and share image, indexing, sitemap, RSS, llms.txt) is set in Visibility, not here.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "fields": [
+        {
+          "key": "home_page",
+          "label": "Home page",
+          "type": "reference",
+          "required": true,
+          "instruction": "The page shown at the address of your site (/). Its other address is not used.",
+          "constraints": {
+            "targets": [
+              "pages"
+            ]
+          }
+        },
+        {
+          "key": "dock",
+          "label": "Dock",
+          "type": "list",
+          "instruction": "The buttons in the floating dock at the bottom of the screen, in order. Add, remove, drag to reorder, or turn Hidden on. Dividers are dropped automatically when they would end up at either end or next to each other.",
+          "constraints": {
+            "maxItems": 16,
+            "of": {
+              "variants": [
+                {
+                  "type": "page",
+                  "label": "Page button",
+                  "instruction": "A button that opens one of your pages. Its tooltip is the page title unless you write one.",
+                  "fields": [
+                    {
+                      "key": "page",
+                      "label": "Page",
+                      "type": "reference",
+                      "required": true,
+                      "instruction": "The page this button opens.",
+                      "constraints": {
+                        "targets": [
+                          "pages"
+                        ]
+                      }
+                    },
+                    {
+                      "key": "label",
+                      "label": "Tooltip",
+                      "type": "string",
+                      "instruction": "Optional tooltip text. Leave empty to use the page title.",
+                      "constraints": {
+                        "maxLength": 32,
+                        "trim": true
+                      }
+                    },
+                    {
+                      "key": "icon",
+                      "label": "Icon",
+                      "type": "select",
+                      "instruction": "Icon on the button.",
+                      "constraints": {
+                        "options": [
+                          {
+                            "value": "home",
+                            "label": "Home (house)"
+                          },
+                          {
+                            "value": "code",
+                            "label": "Code (brackets)"
+                          },
+                          {
+                            "value": "pen",
+                            "label": "Writing (pen)"
+                          },
+                          {
+                            "value": "lightbulb",
+                            "label": "Ideas (light bulb)"
+                          },
+                          {
+                            "value": "briefcase",
+                            "label": "Work (briefcase)"
+                          },
+                          {
+                            "value": "website",
+                            "label": "Website (globe)"
+                          },
+                          {
+                            "value": "mail",
+                            "label": "Mail (envelope)"
+                          },
+                          {
+                            "value": "rss",
+                            "label": "Feed (RSS)"
+                          },
+                          {
+                            "value": "chat",
+                            "label": "Social (speech bubble)"
+                          },
+                          {
+                            "value": "video",
+                            "label": "Video (play)"
+                          },
+                          {
+                            "value": "camera",
+                            "label": "Photos (camera)"
+                          },
+                          {
+                            "value": "calendar",
+                            "label": "Booking (calendar)"
+                          },
+                          {
+                            "value": "mic",
+                            "label": "Talks (microphone)"
+                          },
+                          {
+                            "value": "award",
+                            "label": "Awards (rosette)"
+                          },
+                          {
+                            "value": "flag",
+                            "label": "Milestone (flag)"
+                          },
+                          {
+                            "value": "star",
+                            "label": "Favourite (star)"
+                          },
+                          {
+                            "value": "file",
+                            "label": "Page (document)"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "hidden",
+                      "label": "Hidden",
+                      "type": "boolean",
+                      "instruction": "Turn on to take this button off the site without deleting it. Turn it off again to bring it back."
+                    }
+                  ]
+                },
+                {
+                  "type": "link",
+                  "label": "Link button",
+                  "instruction": "A button that opens any web address, for example a booking page or a newsletter.",
+                  "fields": [
+                    {
+                      "key": "label",
+                      "label": "Tooltip",
+                      "type": "string",
+                      "required": true,
+                      "instruction": "Tooltip text, also read by screen readers, for example \"Newsletter\".",
+                      "constraints": {
+                        "maxLength": 32,
+                        "trim": true
+                      }
+                    },
+                    {
+                      "key": "url",
+                      "label": "Web address",
+                      "type": "url",
+                      "required": true,
+                      "instruction": "Full address starting with https://, a mailto: address, or a path on this site.",
+                      "constraints": {
+                        "allowedSchemes": [
+                          "https",
+                          "http",
+                          "mailto"
+                        ],
+                        "allowRelative": true
+                      }
+                    },
+                    {
+                      "key": "icon",
+                      "label": "Icon",
+                      "type": "select",
+                      "instruction": "Icon on the button. Brand icons come from Simple Icons.",
+                      "constraints": {
+                        "options": [
+                          {
+                            "value": "github",
+                            "label": "GitHub"
+                          },
+                          {
+                            "value": "linkedin",
+                            "label": "LinkedIn"
+                          },
+                          {
+                            "value": "x",
+                            "label": "X (Twitter)"
+                          },
+                          {
+                            "value": "youtube",
+                            "label": "YouTube"
+                          },
+                          {
+                            "value": "instagram",
+                            "label": "Instagram"
+                          },
+                          {
+                            "value": "bluesky",
+                            "label": "Bluesky"
+                          },
+                          {
+                            "value": "mastodon",
+                            "label": "Mastodon"
+                          },
+                          {
+                            "value": "threads",
+                            "label": "Threads"
+                          },
+                          {
+                            "value": "dribbble",
+                            "label": "Dribbble"
+                          },
+                          {
+                            "value": "behance",
+                            "label": "Behance"
+                          },
+                          {
+                            "value": "discord",
+                            "label": "Discord"
+                          },
+                          {
+                            "value": "twitch",
+                            "label": "Twitch"
+                          },
+                          {
+                            "value": "tiktok",
+                            "label": "TikTok"
+                          },
+                          {
+                            "value": "medium",
+                            "label": "Medium"
+                          },
+                          {
+                            "value": "substack",
+                            "label": "Substack"
+                          },
+                          {
+                            "value": "devdotto",
+                            "label": "DEV"
+                          },
+                          {
+                            "value": "gitlab",
+                            "label": "GitLab"
+                          },
+                          {
+                            "value": "stackoverflow",
+                            "label": "Stack Overflow"
+                          },
+                          {
+                            "value": "producthunt",
+                            "label": "Product Hunt"
+                          },
+                          {
+                            "value": "telegram",
+                            "label": "Telegram"
+                          },
+                          {
+                            "value": "home",
+                            "label": "Home (house)"
+                          },
+                          {
+                            "value": "code",
+                            "label": "Code (brackets)"
+                          },
+                          {
+                            "value": "pen",
+                            "label": "Writing (pen)"
+                          },
+                          {
+                            "value": "lightbulb",
+                            "label": "Ideas (light bulb)"
+                          },
+                          {
+                            "value": "briefcase",
+                            "label": "Work (briefcase)"
+                          },
+                          {
+                            "value": "website",
+                            "label": "Website (globe)"
+                          },
+                          {
+                            "value": "mail",
+                            "label": "Mail (envelope)"
+                          },
+                          {
+                            "value": "rss",
+                            "label": "Feed (RSS)"
+                          },
+                          {
+                            "value": "chat",
+                            "label": "Social (speech bubble)"
+                          },
+                          {
+                            "value": "video",
+                            "label": "Video (play)"
+                          },
+                          {
+                            "value": "camera",
+                            "label": "Photos (camera)"
+                          },
+                          {
+                            "value": "calendar",
+                            "label": "Booking (calendar)"
+                          },
+                          {
+                            "value": "mic",
+                            "label": "Talks (microphone)"
+                          },
+                          {
+                            "value": "award",
+                            "label": "Awards (rosette)"
+                          },
+                          {
+                            "value": "flag",
+                            "label": "Milestone (flag)"
+                          },
+                          {
+                            "value": "star",
+                            "label": "Favourite (star)"
+                          },
+                          {
+                            "value": "file",
+                            "label": "Page (document)"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "key": "hidden",
+                      "label": "Hidden",
+                      "type": "boolean",
+                      "instruction": "Turn on to take this button off the site without deleting it. Turn it off again to bring it back."
+                    }
+                  ]
+                },
+                {
+                  "type": "social",
+                  "label": "Social link",
+                  "instruction": "A button for one of your Social links, with its brand icon and label.",
+                  "fields": [
+                    {
+                      "key": "link",
+                      "label": "Social link",
+                      "type": "reference",
+                      "required": true,
+                      "instruction": "The social link this button opens.",
+                      "constraints": {
+                        "targets": [
+                          "social_links"
+                        ]
+                      }
+                    },
+                    {
+                      "key": "hidden",
+                      "label": "Hidden",
+                      "type": "boolean",
+                      "instruction": "Turn on to take this button off the site without deleting it. Turn it off again to bring it back."
+                    }
+                  ]
+                },
+                {
+                  "type": "divider",
+                  "label": "Divider",
+                  "instruction": "A thin vertical line between groups of buttons.",
+                  "fields": [
+                    {
+                      "key": "hidden",
+                      "label": "Hidden",
+                      "type": "boolean",
+                      "instruction": "Turn on to take this divider off the site without deleting it. Turn it off again to bring it back."
+                    }
+                  ]
+                },
+                {
+                  "type": "theme_toggle",
+                  "label": "Theme switch",
+                  "instruction": "The sun and moon button that switches between light and dark. Also needs Show theme switch on.",
+                  "fields": [
+                    {
+                      "key": "hidden",
+                      "label": "Hidden",
+                      "type": "boolean",
+                      "instruction": "Turn on to take this button off the site without deleting it. Turn it off again to bring it back."
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "key": "theme_default",
+          "label": "Theme on first visit",
+          "type": "select",
+          "instruction": "The theme visitors see before they pick one with the theme switch.",
+          "constraints": {
+            "options": [
+              {
+                "value": "light",
+                "label": "Light",
+                "instruction": "Like the reference design."
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              },
+              {
+                "value": "system",
+                "label": "Follow the device",
+                "instruction": "Light or dark, whichever the visitor's device uses."
+              }
+            ]
+          }
+        },
+        {
+          "key": "show_theme_toggle",
+          "label": "Show theme switch",
+          "type": "boolean",
+          "instruction": "Show the sun and moon button in the dock. Turn off to always use Theme on first visit."
+        },
+        {
+          "key": "show_dock",
+          "label": "Show the dock",
+          "type": "boolean",
+          "instruction": "Show the floating dock at the bottom of the screen. Turn off to remove it from every page."
+        },
+        {
+          "key": "show_availability",
+          "label": "Show availability",
+          "type": "boolean",
+          "instruction": "Show the availability line with its coloured dot (and your location) under the hero text. Set the status and note in Profile."
+        },
+        {
+          "key": "post_date",
+          "label": "Date on posts",
+          "type": "select",
+          "instruction": "How the date is written under the title of a post. Single posts can hide it with Hide date.",
+          "constraints": {
+            "options": [
+              {
+                "value": "relative",
+                "label": "September 14, 2025 (3mo ago)"
+              },
+              {
+                "value": "long",
+                "label": "September 14, 2025"
+              },
+              {
+                "value": "iso",
+                "label": "2025-09-14"
+              },
+              {
+                "value": "hidden",
+                "label": "No date"
+              }
+            ]
+          }
+        },
+        {
+          "key": "show_contents",
+          "label": "Show contents list",
+          "type": "boolean",
+          "instruction": "Show the \"On this page\" list beside long posts and case studies on wide screens."
+        },
+        {
+          "key": "show_pager",
+          "label": "Show older and newer links",
+          "type": "boolean",
+          "instruction": "Show links to the previous and next post at the end of each post."
+        },
+        {
+          "key": "not_found_title",
+          "label": "404 heading",
+          "type": "string",
+          "required": true,
+          "instruction": "The big text on the page shown for a missing address, for example \"404\".",
+          "constraints": {
+            "maxLength": 20,
+            "trim": true
+          }
+        },
+        {
+          "key": "not_found_text",
+          "label": "404 message",
+          "type": "string",
+          "instruction": "The sentence beside it, for example \"This page could not be found.\"",
+          "constraints": {
+            "maxLength": 120,
+            "trim": true
+          }
+        },
+        {
+          "key": "labels",
+          "label": "Interface words",
+          "type": "object",
+          "instruction": "Every small word the design shows around your content. Change them to rename or translate the interface.",
+          "constraints": {
+            "componentRef": "labels"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "profile",
+      "singularName": "Profile",
+      "pluralName": "Profile",
+      "kind": "singleton",
+      "instruction": "You: your name, headline, avatar, location, availability, skills and email. The hero, the Skills block and the Person in structured data read them (Visibility sets who that Person is). Page text lives in Pages, site-wide switches in Site settings.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "name",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "string",
+          "required": true,
+          "instruction": "Full name used in the browser title, structured data, RSS and llms.txt, for example \"Theo Marlowe\". Plain text, no titles or emoji.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "text",
+          "instruction": "One or two sentences about what you do, in the first person, under 140 characters. Shown under the hero greeting and in the home page title. Example: \"Software engineer turned indie founder. I build small, useful products.\"",
+          "constraints": {
+            "maxLength": 200
+          }
+        },
+        {
+          "key": "avatar",
+          "label": "Avatar",
+          "type": "image",
+          "instruction": "Square portrait or illustration, at least 400x400, shown in the circle beside the greeting. Avatar URL is only used when nothing is uploaded; the sample uses it. When both are empty, your initials are drawn instead. Always fill in the alt text.",
+          "constraints": {
+            "allowedMimeTypes": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "image/avif"
+            ]
+          }
+        },
+        {
+          "key": "avatar_url",
+          "label": "Avatar URL (sample)",
+          "type": "url",
+          "instruction": "Address of an avatar image, for example \"/samples/avatar.svg\" or a full https:// link. Only used when Avatar has no upload.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "type": "string",
+          "instruction": "Optional city and country, for example \"Lisbon, Portugal\". Shown beside the availability line and used by search engines and llms.txt.",
+          "constraints": {
+            "maxLength": 60,
+            "trim": true
+          }
+        },
+        {
+          "key": "availability",
+          "label": "Availability",
+          "type": "select",
+          "instruction": "Your status, shown as a coloured dot under the hero when Show availability is on in Site settings.",
+          "constraints": {
+            "options": [
+              {
+                "value": "open",
+                "label": "Open to work",
+                "instruction": "Green, gently pulsing dot."
+              },
+              {
+                "value": "limited",
+                "label": "Limited",
+                "instruction": "Amber dot: taking a few select projects."
+              },
+              {
+                "value": "booked",
+                "label": "Booked",
+                "instruction": "Grey dot: not taking new work."
+              }
+            ]
+          }
+        },
+        {
+          "key": "availability_note",
+          "label": "Availability note",
+          "type": "string",
+          "instruction": "Text of the availability line, under 40 characters, for example \"Booked until March\". Leave empty to use the matching word from Interface words.",
+          "constraints": {
+            "maxLength": 48,
+            "trim": true
+          }
+        },
+        {
+          "key": "skills",
+          "label": "Skills",
+          "type": "list",
+          "instruction": "Tools and skills, most important first, one or two words each, for example \"TypeScript\" or \"Postgres\". Shown by the Skills block and listed for search engines and llms.txt.",
+          "constraints": {
+            "uniqueItems": true,
+            "maxItems": 30,
+            "of": {
+              "type": "string",
+              "constraints": {
+                "maxLength": 32
+              }
+            }
+          }
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "string",
+          "instruction": "Public contact address for search engines and llms.txt, for example \"hello@yourdomain.com\". To show it on the page, link it in a Contact block. Leave empty to keep it private.",
+          "constraints": {
+            "maxLength": 120,
+            "trim": true,
+            "format": "email"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "pages",
+      "singularName": "Page",
+      "pluralName": "Pages",
+      "kind": "collection",
+      "urlTemplate": "/{slug}",
+      "instruction": "Pages built from blocks: the home page, Projects, Blog, Milestones and any page you add, such as /now or /uses. A page lives at /<slug>; the one picked as Home page in Site settings lives at /. On pages other than the home page, the first block's heading becomes the page title. Add buttons for new pages to the dock in Site settings.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "Name of the page in the browser tab, dock tooltips and lists, for example \"Projects\". Under 40 characters.",
+          "constraints": {
+            "maxLength": 60,
+            "trim": true
+          }
+        },
+        {
+          "key": "slug",
+          "label": "Address",
+          "type": "slug",
+          "required": true,
+          "unique": true,
+          "instruction": "The page lives at /<address>, for example \"now\" for /now. Lowercase letters, numbers and dashes. Some addresses are taken by the site itself: 404, index and media.",
+          "constraints": {
+            "maxLength": 60
+          }
+        },
+        {
+          "key": "blocks",
+          "label": "Blocks",
+          "type": "list",
+          "instruction": "The sections of the page, top to bottom. Add a block, drag to reorder, or turn a block's Hidden on to keep it for later. Blocks of the same kind can repeat, for example two Posts blocks with different categories.",
+          "constraints": {
+            "maxItems": 40,
+            "of": {
+              "variants": [
+                {
+                  "type": "hero",
+                  "label": "Hero",
+                  "instruction": "Greeting, headline and avatar. Put it first on the home page.",
+                  "componentRef": "block_hero"
+                },
+                {
+                  "type": "text",
+                  "label": "Text",
+                  "instruction": "A heading and paragraphs, like About.",
+                  "componentRef": "block_text"
+                },
+                {
+                  "type": "photos",
+                  "label": "Photo grid",
+                  "instruction": "Your photos in a rounded grid.",
+                  "componentRef": "block_photos"
+                },
+                {
+                  "type": "experience",
+                  "label": "Experience rows",
+                  "instruction": "Jobs, schools or any other category of experiences.",
+                  "componentRef": "block_experience"
+                },
+                {
+                  "type": "skills",
+                  "label": "Skills",
+                  "instruction": "The skills from your profile as badges.",
+                  "componentRef": "block_skills"
+                },
+                {
+                  "type": "projects",
+                  "label": "Projects",
+                  "instruction": "Project cards under a centred heading.",
+                  "componentRef": "block_projects"
+                },
+                {
+                  "type": "timeline",
+                  "label": "Timeline",
+                  "instruction": "Milestones on a timeline under a centred heading.",
+                  "componentRef": "block_timeline"
+                },
+                {
+                  "type": "posts",
+                  "label": "Posts",
+                  "instruction": "A list of posts with dates.",
+                  "componentRef": "block_posts"
+                },
+                {
+                  "type": "contact",
+                  "label": "Contact",
+                  "instruction": "A centred call to action with your links.",
+                  "componentRef": "block_contact"
+                },
+                {
+                  "type": "links",
+                  "label": "Links",
+                  "instruction": "A list of links with notes.",
+                  "componentRef": "block_links"
+                },
+                {
+                  "type": "image",
+                  "label": "Image",
+                  "instruction": "One picture with a caption.",
+                  "componentRef": "block_image"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "key": "seo",
+          "label": "Search and sharing",
+          "type": "object",
+          "instruction": "Optional title, description and share image for search results and link previews. Empty fields use the site-wide defaults in Visibility.",
+          "constraints": {
+            "componentRef": "seo"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this page off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "categories",
+      "singularName": "Category",
+      "pluralName": "Categories",
+      "kind": "collection",
+      "instruction": "Groups for your experiences, projects, milestones and posts, such as Work, Education, Hackathons or Engineering. Blocks can show only the items of chosen categories, so a new category plus a new block makes a new section.",
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "Name of the category, for example \"Work\" or \"Hackathons\". Used by search engines, llms.txt and post keywords.",
+          "constraints": {
+            "maxLength": 60,
+            "trim": true
+          }
+        },
+        {
+          "key": "slug",
+          "label": "Address",
+          "type": "slug",
+          "required": true,
+          "unique": true,
+          "instruction": "Short lowercase id, for example \"work\". A block that shows only this category uses it as its anchor when it has none, so /#work links to it.",
+          "constraints": {
+            "maxLength": 60
+          }
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "text",
+          "instruction": "Optional sentence about the category. A Projects or Timeline block that shows only this category and has no intro shows it as its intro.",
+          "constraints": {
+            "maxLength": 300
+          }
+        },
+        {
+          "key": "icon",
+          "label": "Icon",
+          "type": "select",
+          "instruction": "Icon drawn in the timeline circle for milestones in this category that have no logo.",
+          "constraints": {
+            "options": [
+              {
+                "value": "home",
+                "label": "Home (house)"
+              },
+              {
+                "value": "code",
+                "label": "Code (brackets)"
+              },
+              {
+                "value": "pen",
+                "label": "Writing (pen)"
+              },
+              {
+                "value": "lightbulb",
+                "label": "Ideas (light bulb)"
+              },
+              {
+                "value": "briefcase",
+                "label": "Work (briefcase)"
+              },
+              {
+                "value": "website",
+                "label": "Website (globe)"
+              },
+              {
+                "value": "mail",
+                "label": "Mail (envelope)"
+              },
+              {
+                "value": "rss",
+                "label": "Feed (RSS)"
+              },
+              {
+                "value": "chat",
+                "label": "Social (speech bubble)"
+              },
+              {
+                "value": "video",
+                "label": "Video (play)"
+              },
+              {
+                "value": "camera",
+                "label": "Photos (camera)"
+              },
+              {
+                "value": "calendar",
+                "label": "Booking (calendar)"
+              },
+              {
+                "value": "mic",
+                "label": "Talks (microphone)"
+              },
+              {
+                "value": "award",
+                "label": "Awards (rosette)"
+              },
+              {
+                "value": "flag",
+                "label": "Milestone (flag)"
+              },
+              {
+                "value": "star",
+                "label": "Favourite (star)"
+              },
+              {
+                "value": "file",
+                "label": "Page (document)"
+              }
+            ]
+          }
+        },
+        {
+          "key": "meaning",
+          "label": "Meaning for search engines",
+          "type": "select",
+          "instruction": "Tells search engines how to read experiences in this category.",
+          "constraints": {
+            "options": [
+              {
+                "value": "none",
+                "label": "Nothing special"
+              },
+              {
+                "value": "work",
+                "label": "Work: the current one is where you work"
+              },
+              {
+                "value": "education",
+                "label": "Education: schools you went to"
+              }
+            ]
+          }
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "instruction": "Position among categories, lower first. Rows of several categories in one block follow this order.",
+          "constraints": {
+            "integer": true,
+            "min": 0,
+            "max": 100000
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to hide this category: blocks that show it come out empty, and its experiences and milestones leave lists that show everything."
+        }
+      ]
+    },
+    {
+      "slug": "social_links",
+      "singularName": "Social link",
+      "pluralName": "Social links",
+      "kind": "collection",
+      "instruction": "Your profiles and contact links. Put any of them in the dock with a Social link item in Site settings; all of them are listed for search engines and in llms.txt.",
+      "displayField": "label",
+      "slugSourceField": "label",
+      "fields": [
+        {
+          "key": "label",
+          "label": "Label",
+          "type": "string",
+          "required": true,
+          "instruction": "Name of the network or link, shown as the dock tooltip and read by screen readers, for example \"GitHub\" or \"Email\". Under 20 characters.",
+          "constraints": {
+            "maxLength": 32,
+            "trim": true
+          }
+        },
+        {
+          "key": "url",
+          "label": "URL",
+          "type": "url",
+          "required": true,
+          "instruction": "Full profile URL (for example \"https://github.com/yourname\"), a mailto: address or a path on this site such as /rss.xml. Replace the sample .test addresses with your own.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http",
+              "mailto"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "icon",
+          "label": "Icon",
+          "type": "select",
+          "required": true,
+          "instruction": "Icon shown in the dock. Brand glyphs come from Simple Icons; the line icons cover everything else.",
+          "constraints": {
+            "options": [
+              {
+                "value": "github",
+                "label": "GitHub"
+              },
+              {
+                "value": "linkedin",
+                "label": "LinkedIn"
+              },
+              {
+                "value": "x",
+                "label": "X (Twitter)"
+              },
+              {
+                "value": "youtube",
+                "label": "YouTube"
+              },
+              {
+                "value": "instagram",
+                "label": "Instagram"
+              },
+              {
+                "value": "bluesky",
+                "label": "Bluesky"
+              },
+              {
+                "value": "mastodon",
+                "label": "Mastodon"
+              },
+              {
+                "value": "threads",
+                "label": "Threads"
+              },
+              {
+                "value": "dribbble",
+                "label": "Dribbble"
+              },
+              {
+                "value": "behance",
+                "label": "Behance"
+              },
+              {
+                "value": "discord",
+                "label": "Discord"
+              },
+              {
+                "value": "twitch",
+                "label": "Twitch"
+              },
+              {
+                "value": "tiktok",
+                "label": "TikTok"
+              },
+              {
+                "value": "medium",
+                "label": "Medium"
+              },
+              {
+                "value": "substack",
+                "label": "Substack"
+              },
+              {
+                "value": "devdotto",
+                "label": "DEV"
+              },
+              {
+                "value": "gitlab",
+                "label": "GitLab"
+              },
+              {
+                "value": "stackoverflow",
+                "label": "Stack Overflow"
+              },
+              {
+                "value": "producthunt",
+                "label": "Product Hunt"
+              },
+              {
+                "value": "telegram",
+                "label": "Telegram"
+              },
+              {
+                "value": "home",
+                "label": "Home (house)"
+              },
+              {
+                "value": "code",
+                "label": "Code (brackets)"
+              },
+              {
+                "value": "pen",
+                "label": "Writing (pen)"
+              },
+              {
+                "value": "lightbulb",
+                "label": "Ideas (light bulb)"
+              },
+              {
+                "value": "briefcase",
+                "label": "Work (briefcase)"
+              },
+              {
+                "value": "website",
+                "label": "Website (globe)"
+              },
+              {
+                "value": "mail",
+                "label": "Mail (envelope)"
+              },
+              {
+                "value": "rss",
+                "label": "Feed (RSS)"
+              },
+              {
+                "value": "chat",
+                "label": "Social (speech bubble)"
+              },
+              {
+                "value": "video",
+                "label": "Video (play)"
+              },
+              {
+                "value": "camera",
+                "label": "Photos (camera)"
+              },
+              {
+                "value": "calendar",
+                "label": "Booking (calendar)"
+              },
+              {
+                "value": "mic",
+                "label": "Talks (microphone)"
+              },
+              {
+                "value": "award",
+                "label": "Awards (rosette)"
+              },
+              {
+                "value": "flag",
+                "label": "Milestone (flag)"
+              },
+              {
+                "value": "star",
+                "label": "Favourite (star)"
+              },
+              {
+                "value": "file",
+                "label": "Page (document)"
+              }
+            ]
+          }
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "instruction": "Position in lists and llms.txt, lower first.",
+          "constraints": {
+            "integer": true,
+            "min": 0,
+            "max": 100000
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this link off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "photos",
+      "singularName": "Photo",
+      "pluralName": "Photos",
+      "kind": "collection",
+      "instruction": "Photos for Photo grid blocks: rounded pictures in three columns (two on phones), each in its own shape. Mix landscape and portrait pictures; nine read best.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "alt",
+      "fields": [
+        {
+          "key": "image",
+          "label": "Image",
+          "type": "image",
+          "instruction": "The photo, at least 800px wide, landscape or portrait. Image URL is only used when nothing is uploaded; the sample uses it.",
+          "constraints": {
+            "allowedMimeTypes": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "image/avif"
+            ]
+          }
+        },
+        {
+          "key": "image_url",
+          "label": "Image URL (sample)",
+          "type": "url",
+          "instruction": "Address of a photo, for example \"/samples/photos/harbour-dusk.webp\". Only used when Image has no upload.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "alt",
+          "label": "Alt text",
+          "type": "string",
+          "required": true,
+          "instruction": "What the photo shows, for screen readers, under 120 characters, for example \"Container cranes over the harbour at dusk\".",
+          "constraints": {
+            "maxLength": 120,
+            "trim": true
+          }
+        },
+        {
+          "key": "shape",
+          "label": "Shape",
+          "type": "select",
+          "instruction": "How the photo is framed in the grid. \"Natural\" keeps the photo's own shape, like the sample; the others crop it from the centre.",
+          "constraints": {
+            "options": [
+              {
+                "value": "natural",
+                "label": "Natural (keep the photo's shape)"
+              },
+              {
+                "value": "square",
+                "label": "Square (1:1)"
+              },
+              {
+                "value": "landscape",
+                "label": "Landscape (4:3)"
+              },
+              {
+                "value": "portrait",
+                "label": "Portrait (3:4)"
+              },
+              {
+                "value": "wide",
+                "label": "Wide (16:9)"
+              }
+            ]
+          }
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "instruction": "Position in the grid, lower first. The grid fills the first column top to bottom, then the next.",
+          "constraints": {
+            "integer": true,
+            "min": 0,
+            "max": 100000
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this photo off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "experiences",
+      "singularName": "Experience",
+      "pluralName": "Experiences",
+      "kind": "collection",
+      "instruction": "Jobs, schools and anything else with an organisation and dates, shown as bordered rows by Experience rows blocks. Clicking a row opens its summary. Pick a category so blocks can group them.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "organization",
+      "slugSourceField": "organization",
+      "fields": [
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "reference",
+          "instruction": "Which group the row belongs to, for example \"Work\" or \"Education\". Experience rows blocks show one or more categories.",
+          "constraints": {
+            "targets": [
+              "categories"
+            ]
+          }
+        },
+        {
+          "key": "organization",
+          "label": "Organization",
+          "type": "string",
+          "required": true,
+          "instruction": "Company, studio or school name, for example \"Lumen Freight\". Its first letter is drawn in the logo circle when there is no logo.",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "role",
+          "label": "Role or degree",
+          "type": "string",
+          "instruction": "Job title or degree under the organization, for example \"Senior software engineer\" or \"BSc Computer Science\".",
+          "constraints": {
+            "maxLength": 100,
+            "trim": true
+          }
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "type": "string",
+          "instruction": "Optional city or \"Remote\", shown inside the opened row.",
+          "constraints": {
+            "maxLength": 60,
+            "trim": true
+          }
+        },
+        {
+          "key": "start_date",
+          "label": "Start date",
+          "type": "date",
+          "instruction": "First day, or the first of the month if unsure. Shown as month and year."
+        },
+        {
+          "key": "end_date",
+          "label": "End date",
+          "type": "date",
+          "instruction": "Last day. Leave empty and turn on Current for an ongoing role."
+        },
+        {
+          "key": "is_current",
+          "label": "Current",
+          "type": "boolean",
+          "instruction": "Turn on for the role you hold now, so the dates end in the Present word from Interface words."
+        },
+        {
+          "key": "logo",
+          "label": "Logo",
+          "type": "image",
+          "instruction": "Square logo, at least 96x96, shown in the 48px circle at the start of the row. Logo URL is only used when nothing is uploaded; the sample uses it. Alt text should be the organization name.",
+          "constraints": {
+            "allowedMimeTypes": [
+              "image/png",
+              "image/webp",
+              "image/svg+xml",
+              "image/jpeg",
+              "image/avif"
+            ]
+          }
+        },
+        {
+          "key": "logo_url",
+          "label": "Logo URL (sample)",
+          "type": "url",
+          "instruction": "Address of a logo image, for example \"/samples/logos/lumen-freight.svg\". Only used when Logo has no upload.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "url",
+          "label": "Website",
+          "type": "url",
+          "instruction": "Optional link to the organization, shown inside the opened row, or opened directly when the row has no summary. Full https:// URL.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "summary_markdown",
+          "label": "Summary (Markdown)",
+          "type": "text",
+          "instruction": "What you did and what changed because of it, shown when the row is opened. Two to four sentences or a short bullet list, past tense, with numbers where you have them.",
+          "constraints": {
+            "maxLength": 2000
+          }
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "instruction": "Optional position within its category, lower first. When empty, rows sort by start date, newest first.",
+          "constraints": {
+            "integer": true,
+            "min": 0,
+            "max": 100000
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this row off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "projects",
+      "singularName": "Project",
+      "pluralName": "Projects",
+      "kind": "collection",
+      "urlTemplate": "/projects/{slug}",
+      "instruction": "Things you built, shown as cards by Projects blocks. Each card shows a video or image, the dates, the summary, stack badges and link buttons. Fill in Case study to give a project its own page at /projects/<slug>; only those pages are in the sitemap and llms-full.txt.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "Product or project name, one to three words, for example \"Fieldnote\". Also drawn large on the generated cover.",
+          "constraints": {
+            "maxLength": 60,
+            "trim": true
+          }
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "type": "text",
+          "required": true,
+          "instruction": "One or two sentences on what it is and why it exists, under 220 characters, shown on the card and in llms.txt.",
+          "constraints": {
+            "maxLength": 300
+          }
+        },
+        {
+          "key": "categories",
+          "label": "Categories",
+          "type": "reference",
+          "instruction": "Optional groups, so a Projects block can show only some projects, for example client work.",
+          "constraints": {
+            "targets": [
+              "categories"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "start_date",
+          "label": "Start date",
+          "type": "date",
+          "instruction": "When you started. Shown as month and year on the card."
+        },
+        {
+          "key": "end_date",
+          "label": "End date",
+          "type": "date",
+          "instruction": "When it shipped or stopped. Leave empty and turn on Active for ongoing projects."
+        },
+        {
+          "key": "is_active",
+          "label": "Active",
+          "type": "boolean",
+          "instruction": "Turn on for projects you still work on, so the dates end in the Present word from Interface words."
+        },
+        {
+          "key": "stack",
+          "label": "Stack",
+          "type": "list",
+          "instruction": "Technologies used, shown as small badges on the card and in llms.txt, for example \"Astro\", \"Postgres\" or \"Swift\". Five to eight read best.",
+          "constraints": {
+            "uniqueItems": true,
+            "maxItems": 12,
+            "of": {
+              "type": "string",
+              "constraints": {
+                "maxLength": 32
+              }
+            }
+          }
+        },
+        {
+          "key": "links",
+          "label": "Links",
+          "type": "list",
+          "instruction": "Small dark buttons under the card, for example \"Source\", \"Write-up\" or \"Recording\", up to 4. GitHub and YouTube links get their brand icon, other sites a globe and pages on this site a page icon.",
+          "constraints": {
+            "maxItems": 4,
+            "of": {
+              "componentRef": "link"
+            }
+          }
+        },
+        {
+          "key": "cover",
+          "label": "Cover",
+          "type": "image",
+          "instruction": "Screenshot or illustration, 16:10, at least 1200x750. The card shows its top 160px, so put the important part at the top. Also the poster for a video and the share image of the case study. Cover URL is only used when nothing is uploaded; the sample uses it. When both are empty, a browser-window cover is generated.",
+          "constraints": {
+            "allowedMimeTypes": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "image/avif"
+            ]
+          }
+        },
+        {
+          "key": "cover_url",
+          "label": "Cover URL (sample)",
+          "type": "url",
+          "instruction": "Address of a cover image, for example \"/samples/projects/fieldnote.webp\". Only used when Cover has no upload.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "video",
+          "label": "Video",
+          "type": "video",
+          "instruction": "Optional short, silent screen recording (MP4 or WebM, under 5 MB, 16:10). It plays muted on a loop in place of the cover image. Video URL is only used when nothing is uploaded.",
+          "constraints": {
+            "allowedMimeTypes": [
+              "video/mp4",
+              "video/webm"
+            ]
+          }
+        },
+        {
+          "key": "video_url",
+          "label": "Video URL (sample)",
+          "type": "url",
+          "instruction": "Address of a video, for example \"/samples/projects/fieldnote.mp4\". Only used when Video has no upload.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "featured",
+          "label": "Featured",
+          "type": "boolean",
+          "instruction": "Projects blocks set to \"Featured projects\" show only these."
+        },
+        {
+          "key": "related_posts",
+          "label": "Related posts",
+          "type": "reference",
+          "instruction": "Optional posts listed at the end of the case study page.",
+          "constraints": {
+            "targets": [
+              "posts"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "instruction": "Optional position, lower first. When empty, projects sort by start date, newest first.",
+          "constraints": {
+            "integer": true,
+            "min": 0,
+            "max": 100000
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this project off the site without deleting it. Turn it off again to bring it back."
+        },
+        {
+          "key": "body_markdown",
+          "label": "Case study (Markdown)",
+          "type": "text",
+          "instruction": "Optional longer write-up. When filled, the card links to /projects/<slug>. Start with a paragraph, use ## headings, include what you would do differently.",
+          "constraints": {
+            "maxLength": 40000
+          }
+        }
+      ]
+    },
+    {
+      "slug": "milestones",
+      "singularName": "Milestone",
+      "pluralName": "Milestones",
+      "kind": "collection",
+      "instruction": "Hackathons, talks, awards and other moments, shown newest first by Timeline blocks. Pick a category so blocks can show only some of them.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "Name of the event or award, for example \"Harbour Hack 2025\".",
+          "constraints": {
+            "maxLength": 80,
+            "trim": true
+          }
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "reference",
+          "instruction": "Which group it belongs to, for example \"Hackathons\" or \"Talks\". Its icon is drawn when the milestone has no logo.",
+          "constraints": {
+            "targets": [
+              "categories"
+            ]
+          }
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true,
+          "instruction": "When it happened. Timelines are ordered by this date, newest first, and show it as month and year unless Date label is filled."
+        },
+        {
+          "key": "date_label",
+          "label": "Date label",
+          "type": "string",
+          "instruction": "Optional text shown instead of the month and year, for example \"May 17th - 18th, 2025\". Under 40 characters.",
+          "constraints": {
+            "maxLength": 40,
+            "trim": true
+          }
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "type": "string",
+          "instruction": "City and country, or \"Online\".",
+          "constraints": {
+            "maxLength": 60,
+            "trim": true
+          }
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "text",
+          "instruction": "One or two sentences on what you built, said or won, under 200 characters. Plain text.",
+          "constraints": {
+            "maxLength": 400
+          }
+        },
+        {
+          "key": "logo",
+          "label": "Logo",
+          "type": "image",
+          "instruction": "Square event or organizer logo, at least 96x96, shown in the circle on the timeline. Logo URL is only used when nothing is uploaded; the sample uses it. When both are empty, the category's icon is shown. Alt text should be the event name.",
+          "constraints": {
+            "allowedMimeTypes": [
+              "image/png",
+              "image/webp",
+              "image/svg+xml",
+              "image/jpeg",
+              "image/avif"
+            ]
+          }
+        },
+        {
+          "key": "logo_url",
+          "label": "Logo URL (sample)",
+          "type": "url",
+          "instruction": "Address of a logo image, for example \"/samples/logos/harbour-hack.svg\". Only used when Logo has no upload.",
+          "constraints": {
+            "allowedSchemes": [
+              "https",
+              "http"
+            ],
+            "allowRelative": true
+          }
+        },
+        {
+          "key": "links",
+          "label": "Links",
+          "type": "list",
+          "instruction": "Small dark buttons under the entry, for example \"Source\", \"Write-up\" or \"Recording\", up to 3. GitHub and YouTube links get their brand icon, other sites a globe and pages on this site a page icon.",
+          "constraints": {
+            "maxItems": 3,
+            "of": {
+              "componentRef": "link"
+            }
+          }
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "instruction": "Optional tie-breaker for milestones on the same date, lower first.",
+          "constraints": {
+            "integer": true,
+            "min": 0,
+            "max": 100000
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this milestone off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    },
+    {
+      "slug": "posts",
+      "singularName": "Post",
+      "pluralName": "Posts",
+      "kind": "collection",
+      "urlTemplate": "/blog/{slug}",
+      "instruction": "Blog posts published at /blog/<slug>, listed newest first by Posts blocks and, as Visibility allows, in the sitemap, the RSS feed, llms.txt and llms-full.txt. Unpublish a post or turn on Hidden to take it off the site.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "Specific, sentence-case title under 70 characters.",
+          "constraints": {
+            "maxLength": 100,
+            "trim": true
+          }
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "type": "text",
+          "instruction": "One plain sentence, under 160 characters, for search results, the RSS feed and llms.txt.",
+          "constraints": {
+            "maxLength": 240
+          }
+        },
+        {
+          "key": "published_on",
+          "label": "Published on",
+          "type": "date",
+          "required": true,
+          "instruction": "Publish date. Posts are listed newest first by this date."
+        },
+        {
+          "key": "hide_date",
+          "label": "Hide date",
+          "type": "boolean",
+          "instruction": "Turn on to leave the date off this post's page. Lists and feeds still use it for ordering."
+        },
+        {
+          "key": "categories",
+          "label": "Categories",
+          "type": "reference",
+          "instruction": "Topics, for example \"Engineering\" or \"Indie\". Posts blocks can show only some categories; search engines read them as keywords.",
+          "constraints": {
+            "targets": [
+              "categories"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "cover",
+          "label": "Cover",
+          "type": "object",
+          "instruction": "Optional picture shown under the date at the top of the post, and used as its share image.",
+          "constraints": {
+            "componentRef": "media"
+          }
+        },
+        {
+          "key": "body_markdown",
+          "label": "Body (Markdown)",
+          "type": "text",
+          "required": true,
+          "instruction": "The post in GitHub-flavoured Markdown; the RSS feed and llms-full.txt carry it in full. Start with a paragraph, not a heading; use ## for sections. Fenced code blocks are highlighted. Images use ![alt](url) with meaningful alt text.",
+          "constraints": {
+            "maxLength": 60000
+          }
+        },
+        {
+          "key": "related",
+          "label": "Related posts",
+          "type": "reference",
+          "instruction": "Optional posts listed at the end of this one.",
+          "constraints": {
+            "targets": [
+              "posts"
+            ],
+            "multiple": true
+          }
+        },
+        {
+          "key": "seo",
+          "label": "Search and sharing",
+          "type": "object",
+          "instruction": "Optional title, description and share image for search results and link previews. The description falls back to the Summary, then to the site-wide default in Visibility.",
+          "constraints": {
+            "componentRef": "seo"
+          }
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "instruction": "Turn on to take this post off the site without deleting it. Turn it off again to bring it back."
+        }
+      ]
+    }
+  ]
+}

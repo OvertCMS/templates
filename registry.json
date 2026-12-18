@@ -69,6 +69,56 @@
     },
     {
       "kind": "client",
+      "slug": "dock",
+      "name": "Dock",
+      "summary": "A résumé-style portfolio with a spring-magnifying dock: photo grid, experience cards with logos, video project cards, a timeline and a blog, all built from reorderable, editable blocks.",
+      "category": "personal",
+      "tags": [
+        "astro",
+        "static",
+        "portfolio",
+        "personal",
+        "resume",
+        "blog",
+        "projects",
+        "photos",
+        "timeline",
+        "rss",
+        "llms-txt",
+        "dark-mode"
+      ],
+      "framework": "astro",
+      "coreVersion": ">=0.1.0",
+      "license": "Apache-2.0",
+      "author": {
+        "name": "OvertCMS",
+        "url": "https://overtcms.com",
+        "github": "OvertCMS"
+      },
+      "inspiredBy": [
+        {
+          "name": "Dillion Verma",
+          "url": "https://dillion.io"
+        }
+      ],
+      "path": "clients/dock",
+      "previewImage": "clients/dock/preview.png",
+      "planes": [
+        "delivery"
+      ],
+      "runtime": "static",
+      "links": {
+        "demo": "https://dock.templates.overtcms.com"
+      },
+      "schema": "clients/dock/schema/schema.json",
+      "seed": "clients/dock/schema/seed.ndjson",
+      "compatibleAdmins": [
+        "*"
+      ],
+      "degit": "npx degit OvertCMS/templates/clients/dock my-dock"
+    },
+    {
+      "kind": "client",
       "slug": "docs",
       "name": "Docs",
       "summary": "Static Astro documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API.",
@@ -121,6 +171,53 @@
         "*"
       ],
       "degit": "npx degit OvertCMS/templates/clients/docs my-docs"
+    },
+    {
+      "kind": "client",
+      "slug": "ledger",
+      "name": "Ledger",
+      "summary": "A quiet one-column personal site set at 14/20: labelled rows for work, software and writing, a glass contents pill on posts, RSS and llms.txt, built as static Astro.",
+      "category": "personal",
+      "tags": [
+        "astro",
+        "static",
+        "personal",
+        "portfolio",
+        "blog",
+        "minimal",
+        "rss",
+        "llms-txt",
+        "dark-mode"
+      ],
+      "framework": "astro",
+      "coreVersion": ">=0.1.0",
+      "license": "Apache-2.0",
+      "author": {
+        "name": "OvertCMS",
+        "url": "https://overtcms.com",
+        "github": "OvertCMS"
+      },
+      "inspiredBy": [
+        {
+          "name": "Benji Taylor",
+          "url": "https://benji.org"
+        }
+      ],
+      "path": "clients/ledger",
+      "previewImage": "clients/ledger/preview.png",
+      "planes": [
+        "delivery"
+      ],
+      "runtime": "static",
+      "links": {
+        "demo": "https://ledger.templates.overtcms.com"
+      },
+      "schema": "clients/ledger/schema/schema.json",
+      "seed": "clients/ledger/schema/seed.ndjson",
+      "compatibleAdmins": [
+        "*"
+      ],
+      "degit": "npx degit OvertCMS/templates/clients/ledger my-ledger"
     }
   ]
 }

@@ -1,0 +1,19 @@
+---
+import { colophonHtml } from "../lib/render";
+import type { Model } from "../lib/site";
+
+interface Props {
+  model: Model;
+  /** Entrance index on the home page, so the line fades in after the last section. */
+  index?: number;
+}
+
+/*
+  The reference has no footer; this is one quiet line in its muted text style. The theme button
+  closes the line, as muted text that turns ink on hover; it appears once its script has run.
+  The markup lives in lib/render.ts, shared with the template's editor.
+*/
+const { model, index } = Astro.props;
+---
+
+<Fragment set:html={colophonHtml(model, index)} />

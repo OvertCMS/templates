@@ -1,0 +1,37 @@
+---
+/**
+ * A project case study. The reference has no project pages, so this one borrows its blog-post
+ * layout (tight title, small date line, Tailwind-typography body) and the card's badges and pills.
+ * Rendered at /projects/<slug> and /<locale>/projects/<slug>.
+ */
+import Base from "../layouts/Base.astro";
+import { renderMarkdown } from "../lib/markdown";
+import { type Model, type Project, siteOrigin } from "../lib/site";
+import { renderProjectPage } from "../render/entry";
+
+interface Props {
+  model: Model;
+  project: Project;
+}
+
+const { model: m, project } = Astro.props;
+const body = renderProjectPage(m, project, await renderMarkdown(project.markdown ?? "", `${project.id}:${project.updatedAt}`));
+const origin = siteOrigin(Astro.site);
+const path = project.path!;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  name: project.title,
+  description: project.summary,
+  url: `${origin}${path}`,
+  author: { "@type": "Person", name: m.profile.name, url: `${origin}/` },
+  ...(project.stack.length ? { keywords: project.stack.join(", ") } : {}),
+  ...(project.cover ? { image: new URL(project.cover.src, origin).toString() } : {}),
+};
+---
+
+<Base model={m} title={project.title} description={project.summary} path={path} jsonLd={jsonLd} ogType="article" image={project.cover?.src}>
+  <Fragment set:html={body.main} />
+  {body.aside && <Fragment slot="aside" set:html={body.aside} />}
+</Base>

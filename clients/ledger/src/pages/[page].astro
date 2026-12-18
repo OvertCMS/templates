@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from "astro";
+import PageView from "../views/PageView.astro";
+import { model as loadModel, type Page } from "../lib/site";
+
+/**
+ * Every visible page of the default language except the home page, at /<slug>: the sample Writing
+ * page (/writing, the post archive) and any page an editor builds from blocks. Hidden pages and
+ * reserved slugs are skipped in `lib/model.ts`. Other languages: src/pages/[locale]/[page].astro.
+ */
+export const getStaticPaths = (async () => {
+  const { pages } = await loadModel();
+  return pages.map((page) => ({ params: { page: page.slug } }));
+}) satisfies GetStaticPaths;
+
+const model = await loadModel();
+const page = model.pages.find((p) => p.slug === Astro.params.page) as Page;
+---
+
+<PageView model={model} page={page} />

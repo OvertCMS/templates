@@ -1,0 +1,1259 @@
+{
+  "format": "overtcms-schema",
+  "formatVersion": 1,
+  "components": [
+    {
+      "slug": "link",
+      "label": "Link",
+      "instruction": "One row that links somewhere: a dark label, an optional grey note after the comma, and an address.",
+      "fields": [
+        {
+          "key": "label",
+          "label": "Label",
+          "type": "string",
+          "required": true,
+          "instruction": "The dark first part of the row, for example \"Home\" or \"GitHub\". One to three words.",
+          "constraints": {"maxLength":60,"trim":true}
+        },
+        {
+          "key": "note",
+          "label": "Note",
+          "type": "string",
+          "instruction": "Optional grey text after the comma, for example \"start from the top\" or \"@handle\". Lowercase start unless it is a name, no trailing period.",
+          "constraints": {"maxLength":90,"trim":true}
+        },
+        {
+          "key": "url",
+          "label": "Address",
+          "type": "url",
+          "required": true,
+          "instruction": "A page on this site such as / or /writing, a full https:// address (opens in a new tab) or mailto: for email.",
+          "constraints": {"allowedSchemes":["https","http","mailto"],"allowRelative":true}
+        }
+      ]
+    },
+    {
+      "slug": "media",
+      "label": "Image",
+      "instruction": "A picture: an upload, or an address when nothing is uploaded, with alt text and an optional caption.",
+      "fields": [
+        {
+          "key": "image",
+          "label": "Image",
+          "type": "image",
+          "instruction": "Upload a JPG, PNG, WebP or AVIF, at least 1100 pixels wide. Fill in its alt text. An upload always wins over Image address.",
+          "constraints": {"allowedMimeTypes":["image/jpeg","image/png","image/webp","image/avif"],"requireAlt":false}
+        },
+        {
+          "key": "image_url",
+          "label": "Image address",
+          "type": "url",
+          "instruction": "Only used when nothing is uploaded; the sample content uses it to point at a bundled picture such as /samples/share.jpg. A site path or a full https:// address. Clear it once you upload your own.",
+          "constraints": {"allowedSchemes":["https","http"],"allowRelative":true}
+        },
+        {
+          "key": "alt",
+          "label": "Alt text",
+          "type": "string",
+          "instruction": "What the picture shows, for people who cannot see it, for example \"A desk with a notebook and a pen\". Used when the upload has no alt text of its own, and for Image address.",
+          "constraints": {"maxLength":160,"trim":true}
+        },
+        {
+          "key": "caption",
+          "label": "Caption",
+          "type": "string",
+          "instruction": "Optional short line shown under the picture in the grey text colour.",
+          "constraints": {"maxLength":160,"trim":true}
+        }
+      ]
+    },
+    {
+      "slug": "seo",
+      "label": "Search and sharing",
+      "instruction": "How this page or post appears in search results and when it is shared. Every field is optional: an empty one falls back to the page itself, then to the site-wide defaults in Visibility.",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "instruction": "The title in browser tabs, search results and share cards, if it should differ from the page's own title. Under 60 characters. The title template in Visibility adds your name after it, except on the home page.",
+          "constraints": {"maxLength":70,"trim":true}
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "text",
+          "instruction": "One plain sentence for search results and share cards, 80 to 160 characters, for example \"Everything Mara Ellison has written, newest first.\"",
+          "constraints": {"maxLength":200}
+        },
+        {
+          "key": "share_image",
+          "label": "Share image",
+          "type": "image",
+          "instruction": "The picture shown when this page is shared in chats and on social networks: 1200x630 JPG or PNG, under 1 MB, with text kept away from the edges. Fill in its alt text.",
+          "constraints": {"allowedMimeTypes":["image/jpeg","image/png","image/webp","image/avif"]}
+        },
+        {
+          "key": "share_image_url",
+          "label": "Share image address",
+          "type": "url",
+          "instruction": "Only used when no Share image is uploaded: a site path such as /samples/share.jpg or a full https:// address to a 1200x630 image.",
+          "constraints": {"allowedSchemes":["https","http"],"allowRelative":true}
+        },
+        {
+          "key": "noindex",
+          "label": "Hide from search engines",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to ask search engines not to list this page; it also leaves the sitemap. To hide the whole site, turn off indexing in Visibility."
+        }
+      ]
+    },
+    {
+      "slug": "labels",
+      "label": "Interface words",
+      "instruction": "Every fixed word the site shows around your content, so you can reword or translate it. Each field shows the sample wording; leave one empty to use that wording.",
+      "fields": [
+        {
+          "key": "skip_link",
+          "label": "Skip link",
+          "type": "string",
+          "defaultValue": "Skip to content",
+          "instruction": "The first link on every page, shown only to keyboard users: it jumps past the header. Sample: Skip to content.",
+          "constraints": {"maxLength":40,"trim":true}
+        },
+        {
+          "key": "back",
+          "label": "Name link",
+          "type": "string",
+          "defaultValue": "home",
+          "instruction": "Read by screen readers after your name on the link at the top of inner pages, which folds into a back arrow as you scroll. Sample: home (it reads \"Your Name, home\").",
+          "constraints": {"maxLength":30,"trim":true}
+        },
+        {
+          "key": "theme_dark",
+          "label": "Dark theme button",
+          "type": "string",
+          "defaultValue": "Dark mode",
+          "instruction": "The footer button shown in the light theme. Sample: Dark mode.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "theme_light",
+          "label": "Light theme button",
+          "type": "string",
+          "defaultValue": "Light mode",
+          "instruction": "The footer button shown in the dark theme. Sample: Light mode.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "credit",
+          "label": "Credit",
+          "type": "string",
+          "defaultValue": "Inspired by",
+          "instruction": "The words before the design credit at the start of the footer line. Sample: Inspired by.",
+          "constraints": {"maxLength":30,"trim":true}
+        },
+        {
+          "key": "llms",
+          "label": "llms.txt link",
+          "type": "string",
+          "defaultValue": "llms.txt",
+          "instruction": "Footer link to the summary for language models. Sample: llms.txt.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "rss",
+          "label": "RSS link",
+          "type": "string",
+          "defaultValue": "RSS",
+          "instruction": "Footer link to the feed. Sample: RSS.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "contents",
+          "label": "Contents",
+          "type": "string",
+          "defaultValue": "Contents",
+          "instruction": "Read by screen readers on the floating contents pill at the bottom of posts. Sample: Contents.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "more_posts",
+          "label": "\"More\" row for posts",
+          "type": "string",
+          "defaultValue": "All writing",
+          "instruction": "Default text of the muted last row of a Posts block when its own is empty. Sample: All writing.",
+          "constraints": {"maxLength":40,"trim":true}
+        },
+        {
+          "key": "more_rows",
+          "label": "\"More\" row for rows",
+          "type": "string",
+          "defaultValue": "See all",
+          "instruction": "Default text of the muted last row of a Rows block when its own is empty. Sample: See all.",
+          "constraints": {"maxLength":40,"trim":true}
+        },
+        {
+          "key": "present",
+          "label": "Present",
+          "type": "string",
+          "defaultValue": "Present",
+          "instruction": "Ends the year range of current rows, as in 2025 – Present.",
+          "constraints": {"maxLength":20,"trim":true}
+        },
+        {
+          "key": "post_one",
+          "label": "Post, one",
+          "type": "string",
+          "defaultValue": "post",
+          "instruction": "After the count in a page header when there is one post: 1 post.",
+          "constraints": {"maxLength":20,"trim":true}
+        },
+        {
+          "key": "post_many",
+          "label": "Posts, several",
+          "type": "string",
+          "defaultValue": "posts",
+          "instruction": "After the count in a page header otherwise: 5 posts.",
+          "constraints": {"maxLength":20,"trim":true}
+        },
+        {
+          "key": "undated",
+          "label": "Undated",
+          "type": "string",
+          "defaultValue": "Undated",
+          "instruction": "The year label for posts without a date in an archive.",
+          "constraints": {"maxLength":20,"trim":true}
+        },
+        {
+          "key": "min_read",
+          "label": "Reading time",
+          "type": "string",
+          "defaultValue": "min read",
+          "instruction": "Shown when you hover a post's date: 4 min read.",
+          "constraints": {"maxLength":20,"trim":true}
+        },
+        {
+          "key": "counted_by",
+          "label": "Counted by",
+          "type": "string",
+          "defaultValue": "counted by",
+          "instruction": "Shown when you hover a metric: 18,900,000 weekly downloads, counted by 7 December.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "related",
+          "label": "Related",
+          "type": "string",
+          "defaultValue": "Related",
+          "instruction": "Left-column label of the related posts listed at the end of a post.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "empty_heading",
+          "label": "Empty page label",
+          "type": "string",
+          "defaultValue": "Empty",
+          "instruction": "Left-column label on a page that has nothing to show yet.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "empty_text",
+          "label": "Empty page text",
+          "type": "string",
+          "defaultValue": "Nothing is published yet.",
+          "instruction": "The sentence on a page or list that has nothing to show yet.",
+          "constraints": {"maxLength":160,"trim":true}
+        },
+        {
+          "key": "replay",
+          "label": "Replay",
+          "type": "string",
+          "defaultValue": "Replay",
+          "instruction": "Tooltip on the replay button of demo panels in posts.",
+          "constraints": {"maxLength":20,"trim":true}
+        },
+        {
+          "key": "pause",
+          "label": "Pause",
+          "type": "string",
+          "defaultValue": "Pause",
+          "instruction": "Tooltip on the pause button of demo panels in posts.",
+          "constraints": {"maxLength":20,"trim":true}
+        },
+        {
+          "key": "play",
+          "label": "Play",
+          "type": "string",
+          "defaultValue": "Play",
+          "instruction": "Tooltip on the same button while a demo is paused.",
+          "constraints": {"maxLength":20,"trim":true}
+        },
+        {
+          "key": "new_note",
+          "label": "New note",
+          "type": "string",
+          "defaultValue": "A new note at {x}%, {y}%",
+          "instruction": "Tooltip of a note a visitor drops on a demo panel; {x} and {y} become the position.",
+          "constraints": {"maxLength":60,"trim":true}
+        }
+      ]
+    },
+    {
+      "slug": "block_text",
+      "label": "Text",
+      "instruction": "A paragraph or two beside a label, like About on the sample home page.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Label",
+          "type": "string",
+          "instruction": "The short label in the left column, for example \"About\". One word or two, sentence case. Leave empty for no label: the content keeps its place in the right column.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "body",
+          "label": "Text",
+          "type": "text",
+          "required": true,
+          "instruction": "Plain text with Markdown links, for example: I design calm interfaces and [write](/writing) about the details. Leave an empty line between paragraphs. Keep it short: one to three sentences reads best.",
+          "constraints": {"maxLength":2000}
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "constraints": {"maxLength":40,"trim":true,"pattern":"^[a-z][a-z0-9-]*$"},
+          "instruction": "Optional address for linking straight to this block: with \"now\", a link to /#now (or /page#now) scrolls here. Lowercase letters, digits and dashes. Leave empty if you do not need it."
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to keep this block in the page but off the site, for example a section you are still writing or an example to copy."
+        }
+      ]
+    },
+    {
+      "slug": "block_rows",
+      "label": "Rows",
+      "instruction": "A labelled list of rows (from the Rows collection), like Work, Software or Elsewhere. Choose rows by category, or pick them one by one.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Label",
+          "type": "string",
+          "instruction": "The short label in the left column, for example \"Work\" or \"Software\". One word or two, sentence case. Leave empty for no label: the content keeps its place in the right column.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "categories",
+          "label": "Categories",
+          "type": "reference",
+          "instruction": "Show only rows in any of these categories. Leave empty to show every row.",
+          "constraints": {"targets":["categories"],"multiple":true}
+        },
+        {
+          "key": "rows",
+          "label": "Pick rows",
+          "type": "reference",
+          "instruction": "Optional: choose rows one by one instead, in the order you want. When set, Categories is ignored. Sub-rows of a picked row come along automatically.",
+          "constraints": {"targets":["rows"],"multiple":true}
+        },
+        {
+          "key": "meta_style",
+          "label": "Right column",
+          "type": "select",
+          "required": true,
+          "defaultValue": "range",
+          "instruction": "What the right-hand column of each row shows.",
+          "constraints": {
+            "options": [
+              {
+                "value": "range",
+                "label": "Year range",
+                "instruction": "2022 – 2025 from the row's dates, or 2025 – Present when it is current."
+              },
+              {
+                "value": "metric",
+                "label": "Metric",
+                "instruction": "The row's Metric, written compactly with tabular figures, for example 18.9M."
+              },
+              {
+                "value": "date",
+                "label": "Month and year",
+                "instruction": "The row's Start date, for example Oct 2025."
+              },
+              {"value":"text","label":"Meta text","instruction":"The row's free Meta text."},
+              {"value":"none","label":"Nothing","instruction":"Rows have no right-hand column."}
+            ]
+          }
+        },
+        {
+          "key": "limit",
+          "label": "Limit",
+          "type": "number",
+          "instruction": "How many rows to show before the \"more\" row. 0 or empty shows them all.",
+          "constraints": {"integer":true,"min":0,"max":100}
+        },
+        {
+          "key": "more_label",
+          "label": "\"More\" row text",
+          "type": "string",
+          "instruction": "The muted last row that links to the page chosen in \"More\" page, followed by the number of rows. It appears only when a Limit hides some. Empty: the matching interface word in Site settings.",
+          "constraints": {"maxLength":40,"trim":true}
+        },
+        {
+          "key": "more_page",
+          "label": "\"More\" page",
+          "type": "reference",
+          "instruction": "The page the \"more\" row opens, usually one that lists every row. Leave empty for no \"more\" row.",
+          "constraints": {"targets":["pages"]}
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "constraints": {"maxLength":40,"trim":true,"pattern":"^[a-z][a-z0-9-]*$"},
+          "instruction": "Optional address for linking straight to this block: with \"now\", a link to /#now (or /page#now) scrolls here. Lowercase letters, digits and dashes. Leave empty if you do not need it."
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to keep this block in the page but off the site, for example a section you are still writing or an example to copy."
+        }
+      ]
+    },
+    {
+      "slug": "block_posts",
+      "label": "Posts",
+      "instruction": "The newest posts, titles and dates only, like Writing on the sample home page. Filter by category to make a list of essays, notes or anything else.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Label",
+          "type": "string",
+          "instruction": "The short label in the left column, for example \"Writing\". One word or two, sentence case. Leave empty for no label: the content keeps its place in the right column.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "categories",
+          "label": "Categories",
+          "type": "reference",
+          "instruction": "Show only posts in any of these categories. Leave empty to show every post.",
+          "constraints": {"targets":["categories"],"multiple":true}
+        },
+        {
+          "key": "limit",
+          "label": "Limit",
+          "type": "number",
+          "instruction": "How many posts to show before the \"more\" row. 0 or empty shows them all.",
+          "constraints": {"integer":true,"min":0,"max":100}
+        },
+        {
+          "key": "date_style",
+          "label": "Dates",
+          "type": "select",
+          "required": true,
+          "defaultValue": "month_year",
+          "instruction": "How each post's date is written on the right. Posts set to Hide date never show one.",
+          "constraints": {
+            "options": [
+              {"value":"month_year","label":"Month and year","instruction":"Jan 2026"},
+              {"value":"day_month","label":"Day and month","instruction":"14 Jan"},
+              {"value":"long","label":"Full date","instruction":"14 January, 2026"},
+              {"value":"year","label":"Year","instruction":"2026"},
+              {"value":"none","label":"No dates","instruction":"Titles only."}
+            ]
+          }
+        },
+        {
+          "key": "more_label",
+          "label": "\"More\" row text",
+          "type": "string",
+          "instruction": "The muted last row that links to the page chosen in \"More\" page, followed by the number of posts. It appears only when a Limit hides some. Empty: the matching interface word in Site settings.",
+          "constraints": {"maxLength":40,"trim":true}
+        },
+        {
+          "key": "more_page",
+          "label": "\"More\" page",
+          "type": "reference",
+          "instruction": "The page the \"more\" row opens, usually one that lists every post. Leave empty for no \"more\" row.",
+          "constraints": {"targets":["pages"]}
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "constraints": {"maxLength":40,"trim":true,"pattern":"^[a-z][a-z0-9-]*$"},
+          "instruction": "Optional address for linking straight to this block: with \"now\", a link to /#now (or /page#now) scrolls here. Lowercase letters, digits and dashes. Leave empty if you do not need it."
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to keep this block in the page but off the site, for example a section you are still writing or an example to copy."
+        }
+      ]
+    },
+    {
+      "slug": "block_archive",
+      "label": "Archive",
+      "instruction": "Every post, grouped under its year, like the sample Writing page. Use it once per page.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Label",
+          "type": "string",
+          "instruction": "Only used when Group by is \"Nothing\": the label beside the whole list, for example \"Notes\". With years, each year is its own label.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "categories",
+          "label": "Categories",
+          "type": "reference",
+          "instruction": "Show only posts in any of these categories. Leave empty to show every post.",
+          "constraints": {"targets":["categories"],"multiple":true}
+        },
+        {
+          "key": "group_by",
+          "label": "Group by",
+          "type": "select",
+          "required": true,
+          "defaultValue": "year",
+          "instruction": "How the list is split.",
+          "constraints": {
+            "options": [
+              {"value":"year","label":"Year","instruction":"One labelled group per year, newest first."},
+              {"value":"none","label":"Nothing","instruction":"One list, labelled with Label."}
+            ]
+          }
+        },
+        {
+          "key": "date_style",
+          "label": "Dates",
+          "type": "select",
+          "required": true,
+          "defaultValue": "day_month",
+          "instruction": "How each post's date is written on the right. Posts set to Hide date never show one.",
+          "constraints": {
+            "options": [
+              {"value":"month_year","label":"Month and year","instruction":"Jan 2026"},
+              {"value":"day_month","label":"Day and month","instruction":"14 Jan"},
+              {"value":"long","label":"Full date","instruction":"14 January, 2026"},
+              {"value":"year","label":"Year","instruction":"2026"},
+              {"value":"none","label":"No dates","instruction":"Titles only."}
+            ]
+          }
+        },
+        {
+          "key": "show_count",
+          "label": "Show the count",
+          "type": "boolean",
+          "defaultValue": true,
+          "instruction": "Turn on to show the number of posts (\"5 posts\") at the right of the page title."
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "constraints": {"maxLength":40,"trim":true,"pattern":"^[a-z][a-z0-9-]*$"},
+          "instruction": "Optional address for linking straight to this block: with \"now\", a link to /#now (or /page#now) scrolls here. Lowercase letters, digits and dashes. Leave empty if you do not need it."
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to keep this block in the page but off the site, for example a section you are still writing or an example to copy."
+        }
+      ]
+    },
+    {
+      "slug": "block_links",
+      "label": "Links",
+      "instruction": "A labelled list of links typed in place, styled like every other row. Handy for contact details or a few favourite places.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Label",
+          "type": "string",
+          "instruction": "The short label in the left column, for example \"Elsewhere\". One word or two, sentence case. Leave empty for no label: the content keeps its place in the right column.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "links",
+          "label": "Links",
+          "type": "list",
+          "instruction": "The rows, in order. Up to 20.",
+          "constraints": {"maxItems":20,"of":{"componentRef":"link"}}
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "constraints": {"maxLength":40,"trim":true,"pattern":"^[a-z][a-z0-9-]*$"},
+          "instruction": "Optional address for linking straight to this block: with \"now\", a link to /#now (or /page#now) scrolls here. Lowercase letters, digits and dashes. Leave empty if you do not need it."
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to keep this block in the page but off the site, for example a section you are still writing or an example to copy."
+        }
+      ]
+    },
+    {
+      "slug": "block_image",
+      "label": "Image",
+      "instruction": "One picture in the right column, with an optional caption.",
+      "fields": [
+        {
+          "key": "heading",
+          "label": "Label",
+          "type": "string",
+          "instruction": "The short label in the left column, for example \"Desk\". One word or two, sentence case. Leave empty for no label: the content keeps its place in the right column.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "image",
+          "label": "Image",
+          "type": "object",
+          "instruction": "The picture, its alt text and caption.",
+          "constraints": {"componentRef":"media"}
+        },
+        {
+          "key": "anchor",
+          "label": "Anchor",
+          "type": "string",
+          "constraints": {"maxLength":40,"trim":true,"pattern":"^[a-z][a-z0-9-]*$"},
+          "instruction": "Optional address for linking straight to this block: with \"now\", a link to /#now (or /page#now) scrolls here. Lowercase letters, digits and dashes. Leave empty if you do not need it."
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to keep this block in the page but off the site, for example a section you are still writing or an example to copy."
+        }
+      ]
+    }
+  ],
+  "postTypes": [
+    {
+      "slug": "settings",
+      "singularName": "Site settings",
+      "pluralName": "Site settings",
+      "kind": "singleton",
+      "instruction": "How the site looks and behaves: the home page, the footer links, the theme, the duck and the date, the contents pill, the not-found page and every interface word. Search and AI visibility (title template, default description and share image, indexing, sitemap, RSS, llms.txt) is set in Visibility, not here.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "fields": [
+        {
+          "key": "home_page",
+          "label": "Home page",
+          "type": "reference",
+          "required": true,
+          "instruction": "The page shown at the site's address (/). It shows your name and the duck on the line above its blocks.",
+          "constraints": {"targets":["pages"]}
+        },
+        {
+          "key": "navigation",
+          "label": "Footer links",
+          "type": "list",
+          "instruction": "Links shown at the start of the footer line on every page, before the credit, in order. Point at one of your pages or type an address. Links to hidden pages are left out. Empty: the footer shows only the credit, llms.txt, RSS and the theme button.",
+          "constraints": {
+            "maxItems": 8,
+            "of": {
+              "variants": [
+                {
+                  "type": "page",
+                  "label": "Page",
+                  "instruction": "A link to one of your pages.",
+                  "fields": [
+                    {
+                      "key": "page",
+                      "label": "Page",
+                      "type": "reference",
+                      "required": true,
+                      "instruction": "The page to link to.",
+                      "constraints": {"targets":["pages"]}
+                    },
+                    {
+                      "key": "label",
+                      "label": "Label",
+                      "type": "string",
+                      "instruction": "Optional link text. Empty: the page's title.",
+                      "constraints": {"maxLength":30,"trim":true}
+                    }
+                  ]
+                },
+                {
+                  "type": "link",
+                  "label": "Address",
+                  "instruction": "A link to any address.",
+                  "fields": [
+                    {
+                      "key": "label",
+                      "label": "Label",
+                      "type": "string",
+                      "required": true,
+                      "instruction": "The link text, one or two words.",
+                      "constraints": {"maxLength":30,"trim":true}
+                    },
+                    {
+                      "key": "url",
+                      "label": "Address",
+                      "type": "url",
+                      "required": true,
+                      "instruction": "A path on this site such as /rss.xml, a full https:// address (opens in a new tab) or mailto: for email.",
+                      "constraints": {"allowedSchemes":["https","http","mailto"],"allowRelative":true}
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "key": "theme_default",
+          "label": "Theme",
+          "type": "select",
+          "required": true,
+          "defaultValue": "system",
+          "instruction": "The theme a visitor sees first. They can switch with the footer button; their choice is remembered.",
+          "constraints": {
+            "options": [
+              {
+                "value": "system",
+                "label": "Follow the device",
+                "instruction": "Light or dark, as the visitor's device is set."
+              },
+              {"value":"light","label":"Light","instruction":"Always start light."},
+              {"value":"dark","label":"Dark","instruction":"Always start dark."}
+            ]
+          }
+        },
+        {
+          "key": "show_theme_toggle",
+          "label": "Show the theme button",
+          "type": "boolean",
+          "defaultValue": true,
+          "instruction": "The quiet Dark mode / Light mode button at the end of the footer line."
+        },
+        {
+          "key": "show_duck",
+          "label": "Show the duck",
+          "type": "boolean",
+          "defaultValue": true,
+          "instruction": "The small duck that walks the line under your name on the home page."
+        },
+        {
+          "key": "show_date",
+          "label": "Show today's date",
+          "type": "boolean",
+          "defaultValue": true,
+          "instruction": "Today's date at the end of the line under your name on the home page, from the visitor's clock."
+        },
+        {
+          "key": "date_format",
+          "label": "Date format",
+          "type": "select",
+          "required": true,
+          "defaultValue": "day_month",
+          "instruction": "How today's date is written.",
+          "constraints": {
+            "options": [
+              {"value":"day_month","label":"13 December","instruction":"Day and month."},
+              {"value":"month_day","label":"December 13","instruction":"Month and day."},
+              {"value":"weekday","label":"Sunday 13 December","instruction":"Weekday, day and month."},
+              {"value":"short","label":"13 Dec","instruction":"Day and short month."},
+              {"value":"numeric","label":"13/12","instruction":"Day and month as numbers."}
+            ]
+          }
+        },
+        {
+          "key": "show_contents",
+          "label": "Show the contents pill",
+          "type": "boolean",
+          "defaultValue": true,
+          "instruction": "The floating pill at the bottom of posts with sections, which names the section you are reading and opens into a list of them."
+        },
+        {
+          "key": "not_found",
+          "label": "Not-found page",
+          "type": "object",
+          "instruction": "The page shown for an address that does not exist.",
+          "constraints": {
+            "fields": [
+              {
+                "key": "title",
+                "label": "Title",
+                "type": "string",
+                "instruction": "Heading and browser title, for example \"Not found\".",
+                "constraints": {"maxLength":40,"trim":true}
+              },
+              {
+                "key": "text",
+                "label": "Text",
+                "type": "text",
+                "instruction": "One or two plain sentences under the heading, for example \"There is nothing at this address.\" Empty: no paragraph.",
+                "constraints": {"maxLength":240}
+              },
+              {
+                "key": "label",
+                "label": "Links label",
+                "type": "string",
+                "instruction": "Left-column label beside the suggested links, for example \"Try\".",
+                "constraints": {"maxLength":24,"trim":true}
+              },
+              {
+                "key": "links",
+                "label": "Suggested links",
+                "type": "list",
+                "instruction": "Rows suggested on the page, up to six. Empty: none.",
+                "constraints": {"maxItems":6,"of":{"componentRef":"link"}}
+              }
+            ]
+          }
+        },
+        {
+          "key": "labels",
+          "label": "Interface words",
+          "type": "object",
+          "instruction": "Every fixed word around your content: the theme button, the footer, the \"more\" rows, counts, tooltips and empty states.",
+          "constraints": {"componentRef":"labels"}
+        }
+      ]
+    },
+    {
+      "slug": "profile",
+      "singularName": "Profile",
+      "pluralName": "Profile",
+      "kind": "singleton",
+      "instruction": "The person behind the site: the name at the top of every page, plus the job title, email and portrait added to the Person in structured data (Visibility sets who that Person is). What the home page says about you lives in its blocks.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "name",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "string",
+          "required": true,
+          "instruction": "Your full name exactly as it should appear at the top of every page and in browser titles, for example \"Mara Ellison\". No titles or emoji.",
+          "constraints": {"maxLength":80,"trim":true}
+        },
+        {
+          "key": "headline",
+          "label": "Headline",
+          "type": "string",
+          "instruction": "Optional short role, for example \"Design engineer\". It is not shown on the page: it completes the home page's browser title (\"Your Name, Design engineer\") and the job title in structured data. Two to five words, no trailing period.",
+          "constraints": {"maxLength":60,"trim":true}
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "string",
+          "constraints": {"maxLength":120,"trim":true,"format":"email"},
+          "instruction": "Public contact address for structured data. Leave empty to keep it private; add a Links or Rows entry to show it on a page."
+        },
+        {
+          "key": "avatar",
+          "label": "Portrait",
+          "type": "image",
+          "instruction": "Upload a square portrait, at least 400x400. It is not shown on the page: it is used in structured data and as the share image of last resort. Fill in the alt text, for example \"Portrait of Your Name\". An upload wins over Portrait address.",
+          "constraints": {"allowedMimeTypes":["image/jpeg","image/png","image/webp","image/avif"]}
+        },
+        {
+          "key": "avatar_url",
+          "label": "Portrait address",
+          "type": "url",
+          "instruction": "Only used when no Portrait is uploaded; the sample content uses it to point at a bundled sample (/samples/avatar.jpg). A site path or a full https:// address to a square image. Clear it once you upload your own.",
+          "constraints": {"allowedSchemes":["https","http"],"allowRelative":true}
+        }
+      ]
+    },
+    {
+      "slug": "pages",
+      "singularName": "Page",
+      "pluralName": "Pages",
+      "kind": "collection",
+      "urlTemplate": "/{slug}",
+      "instruction": "Pages built from blocks, published at /<slug> with their title as the heading. The page chosen as Home page in Site settings is built at / instead, with your name and the duck above its blocks. Posts always live at /writing/<slug>, so keep the post archive on the page with the slug \"writing\".",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "The page heading and browser title, for example \"Writing\" or \"Now\". The home page's title is not shown.",
+          "constraints": {"maxLength":60,"trim":true}
+        },
+        {
+          "key": "slug",
+          "label": "Address",
+          "type": "slug",
+          "required": true,
+          "unique": true,
+          "instruction": "The page's address after the domain: \"now\" publishes it at /now. Lowercase letters, digits and dashes. index, media and samples are taken by the site.",
+          "constraints": {"maxLength":60}
+        },
+        {
+          "key": "blocks",
+          "label": "Blocks",
+          "type": "list",
+          "instruction": "The sections of the page, top to bottom. Add a block, fill it in, and drag to reorder. Turn on a block's Hidden switch to keep it without showing it.",
+          "constraints": {
+            "maxItems": 40,
+            "of": {
+              "variants": [
+                {
+                  "type": "text",
+                  "label": "Text",
+                  "instruction": "A paragraph or two beside a label, like About.",
+                  "componentRef": "block_text"
+                },
+                {
+                  "type": "rows",
+                  "label": "Rows",
+                  "instruction": "A list of rows chosen by category or one by one, like Work or Software.",
+                  "componentRef": "block_rows"
+                },
+                {
+                  "type": "posts",
+                  "label": "Posts",
+                  "instruction": "The newest posts, optionally from some categories, like Writing.",
+                  "componentRef": "block_posts"
+                },
+                {
+                  "type": "archive",
+                  "label": "Archive",
+                  "instruction": "Every post grouped by year, like the Writing page.",
+                  "componentRef": "block_archive"
+                },
+                {
+                  "type": "links",
+                  "label": "Links",
+                  "instruction": "A list of links typed in place.",
+                  "componentRef": "block_links"
+                },
+                {
+                  "type": "image",
+                  "label": "Image",
+                  "instruction": "One picture with a caption.",
+                  "componentRef": "block_image"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "key": "seo",
+          "label": "Search and sharing",
+          "type": "object",
+          "instruction": "Optional search title, description and share image for this page. Empty fields use the site-wide defaults in Visibility.",
+          "constraints": {"componentRef":"seo"}
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to take the page off the site: it is not built, not in the sitemap and every link to it is left out.",
+          "filterable": true
+        }
+      ]
+    },
+    {
+      "slug": "categories",
+      "singularName": "Category",
+      "pluralName": "Categories",
+      "kind": "collection",
+      "instruction": "Groups for rows (Work, Software, Elsewhere) and for posts (Essays, Notes). A Rows or Posts block shows a category by picking it, so a new category plus a new block makes a new section.",
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "The category's name, for example \"Work\" or \"Essays\". Shown to editors and in llms.txt; the section label on a page comes from the block.",
+          "constraints": {"maxLength":40,"trim":true}
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "text",
+          "instruction": "Optional sentence about what belongs here, for example \"Roles and companies, newest first.\" Shown under the section in llms.txt, for language models.",
+          "constraints": {"maxLength":240}
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "filterable": true,
+          "sortable": true,
+          "instruction": "When a block shows several categories, rows follow this order. Lower first; leave gaps of 10.",
+          "constraints": {"integer":true,"min":0,"max":100000}
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to hide the category: blocks leave out its rows and stop listing it. Posts in it still appear in lists of every post.",
+          "filterable": true
+        }
+      ]
+    },
+    {
+      "slug": "rows",
+      "singularName": "Row",
+      "pluralName": "Rows",
+      "kind": "collection",
+      "instruction": "One line on a page: a role, a project, a talk, a link. A row reads \"Title, note\" with a figure on the right, and belongs to a category; Rows blocks show it. Set Parent row to hang it under another as a sub-row.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "The dark first part of the row: a company, product, talk or network, for example \"Parcel Systems\". Under four words.",
+          "constraints": {"maxLength":60,"trim":true}
+        },
+        {
+          "key": "note",
+          "label": "Note",
+          "type": "string",
+          "instruction": "The grey part after the comma, for example \"Head of design\" or \"@handle\". Lowercase start unless it is a name. No trailing period.",
+          "constraints": {"maxLength":90,"trim":true}
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "reference",
+          "filterable": true,
+          "instruction": "The category this row belongs to, for example Work. Sub-rows can leave it empty: they follow their parent.",
+          "constraints": {"targets":["categories"]}
+        },
+        {
+          "key": "parent",
+          "label": "Parent row",
+          "type": "reference",
+          "filterable": true,
+          "instruction": "Optional. Another row to hang this one under, indented with a branch line, for example products built at a company. One level of nesting.",
+          "constraints": {"targets":["rows"]}
+        },
+        {
+          "key": "post",
+          "label": "Links to post",
+          "type": "reference",
+          "instruction": "Point the row at one of your posts. Wins over Links to page and Link.",
+          "constraints": {"targets":["posts"]}
+        },
+        {
+          "key": "page",
+          "label": "Links to page",
+          "type": "reference",
+          "instruction": "Point the row at one of your pages. Wins over Link.",
+          "constraints": {"targets":["pages"]}
+        },
+        {
+          "key": "url",
+          "label": "Link",
+          "type": "url",
+          "instruction": "Any other address for the whole row: a full https:// address (opens in a new tab), a site path such as /rss.xml, or mailto: for email.",
+          "constraints": {"allowedSchemes":["https","http","mailto"],"allowRelative":true}
+        },
+        {
+          "key": "start_date",
+          "label": "Start date",
+          "type": "date",
+          "instruction": "When it started. Used by Year range and Month and year columns."
+        },
+        {
+          "key": "end_date",
+          "label": "End date",
+          "type": "date",
+          "instruction": "When it ended. Leave empty and turn on Current for ongoing work."
+        },
+        {
+          "key": "is_current",
+          "label": "Current",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on for ongoing roles so the year range ends in \"Present\"."
+        },
+        {
+          "key": "metric",
+          "label": "Metric",
+          "type": "number",
+          "instruction": "Raw number for Metric columns, for example 4200000 for weekly downloads. The site writes it as 4.2M, so never type abbreviations.",
+          "constraints": {"min":0}
+        },
+        {
+          "key": "metric_label",
+          "label": "Metric label",
+          "type": "string",
+          "instruction": "What the metric counts, read by screen readers and shown on hover, for example \"weekly downloads\" or \"stars\".",
+          "constraints": {"maxLength":40,"trim":true}
+        },
+        {
+          "key": "meta_text",
+          "label": "Meta text",
+          "type": "string",
+          "instruction": "Free right-hand text for Meta text columns, for example \"Acquired\" or \"Speaker\". Under 16 characters.",
+          "constraints": {"maxLength":24,"trim":true}
+        },
+        {
+          "key": "order",
+          "label": "Order",
+          "type": "number",
+          "filterable": true,
+          "sortable": true,
+          "instruction": "Position inside its category, lower first. When empty, rows sort by start date, newest first.",
+          "constraints": {"integer":true,"min":0,"max":100000}
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to keep this row off the site without deleting it. Its sub-rows are hidden too.",
+          "filterable": true
+        }
+      ]
+    },
+    {
+      "slug": "posts",
+      "singularName": "Post",
+      "pluralName": "Posts",
+      "kind": "collection",
+      "urlTemplate": "/writing/{slug}",
+      "instruction": "Essays and notes published at /writing/<slug>. They appear in Posts and Archive blocks and, as Visibility allows, in the sitemap, the RSS feed, llms.txt and llms-full.txt.",
+      "capabilities": {
+        "draft": true,
+        "publish": true,
+        "schedule": true,
+        "delete": true,
+        "localize": true
+      },
+      "displayField": "title",
+      "slugSourceField": "title",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "instruction": "Short, specific title in sentence case, ideally under 40 characters so it fits on one row.",
+          "constraints": {"maxLength":100,"trim":true}
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "type": "text",
+          "instruction": "One plain sentence describing the post, under 160 characters, for search results, the RSS feed and llms.txt. Not shown on the page.",
+          "constraints": {"maxLength":240}
+        },
+        {
+          "key": "published_on",
+          "label": "Published on",
+          "type": "date",
+          "required": true,
+          "filterable": true,
+          "sortable": true,
+          "instruction": "The post's date. Lists are newest first by this date."
+        },
+        {
+          "key": "hide_date",
+          "label": "Hide date",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to show no date on the post and beside it in lists. The date still orders the lists and the feed."
+        },
+        {
+          "key": "categories",
+          "label": "Categories",
+          "type": "reference",
+          "filterable": true,
+          "instruction": "Optional categories, for example Essays or Notes, so Posts and Archive blocks can list them separately.",
+          "constraints": {"targets":["categories"],"multiple":true}
+        },
+        {
+          "key": "cover",
+          "label": "Cover image",
+          "type": "object",
+          "instruction": "Optional picture shown under the title. Also the post's share image when its Search and sharing has none.",
+          "constraints": {"componentRef":"media"}
+        },
+        {
+          "key": "body_markdown",
+          "label": "Body (Markdown)",
+          "type": "text",
+          "required": true,
+          "instruction": "The post in GitHub-flavoured Markdown; the RSS feed and llms-full.txt carry it in full. Start with a paragraph, not a heading; use ## for sections. Footnotes ([^1]) collect under a short rule at the end; external links there get a small arrow. Fenced code is highlighted in a framed block; add output=\"Label\" after the language (```md output=\"Copied notes\") for a quiet output block instead. Figure card: a ```split block with button:, label: and caption: lines, then one \"Quote\" | sub-label line per stage. Demo panel: a ```demo block with kind: send, toggle or bookmark, label: (the send button's text), optional alt: (what the animation shows, for screen readers), caption:, and note markers as 1: 50% 40% Note text. Margin note: a quote whose first line is [!aside] two words, then the paragraph. Link card: a quote whose first line is [!link] /path or https://url, then the text. Images use ![alt](url) with meaningful alt text. Raw HTML is limited to basic formatting tags.",
+          "constraints": {"maxLength":60000}
+        },
+        {
+          "key": "related",
+          "label": "Related posts",
+          "type": "reference",
+          "instruction": "Optional posts listed under a Related label at the end. The link shows on both posts, so set it on one of them only.",
+          "constraints": {"targets":["posts"],"multiple":true}
+        },
+        {
+          "key": "seo",
+          "label": "Search and sharing",
+          "type": "object",
+          "instruction": "Optional title, description and share image for this post. The description falls back to the Summary.",
+          "constraints": {"componentRef":"seo"}
+        },
+        {
+          "key": "hidden",
+          "label": "Hidden",
+          "type": "boolean",
+          "defaultValue": false,
+          "instruction": "Turn on to take the post off the site without unpublishing it: no page, and left out of every list, the sitemap, the feed and llms.txt.",
+          "filterable": true
+        }
+      ]
+    }
+  ]
+}

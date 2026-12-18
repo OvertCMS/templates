@@ -1,0 +1,17 @@
+---
+/**
+ * The framework's default not-found screen, as on the reference: a big heading and one sentence
+ * (both from Site settings) centred in a full-height box. The body drops its auto margins on this
+ * page, so the box sits in the left 672px column exactly like the reference.
+ */
+import Base from "../layouts/Base.astro";
+import { model } from "../lib/site";
+import { renderNotFound } from "../render/chrome";
+
+const m = await model();
+const { title, text } = m.settings.notFound;
+---
+
+<Base model={m} title={title} description={text} path="/404" noindex bodyClass="page-404">
+  <Fragment set:html={renderNotFound(m.settings)} />
+</Base>

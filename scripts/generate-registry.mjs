@@ -7,8 +7,10 @@
  *   node scripts/generate-registry.mjs --check  exit 1 if either file is out of date (CI)
  *
  * Output is deterministic: templates are sorted by kind (admins first) then slug, keys are
- * written in a fixed order, and no timestamps are recorded.
+ * written in a fixed order, and no timestamps are recorded. A template folder that git ignores
+ * (for example a local work in progress listed in .git/info/exclude) is not part of the catalog.
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +24,23 @@ export const MANIFEST = "overtcms.template.json";
 export const CATALOG_START = "<!-- TEMPLATE_CATALOG:START -->";
 export const CATALOG_END = "<!-- TEMPLATE_CATALOG:END -->";
 const REPO = "OvertCMS/templates";
+
+/** The folders (relative paths) that git ignores; none when git is unavailable. */
+function ignoredByGit(root, relPaths) {
+  if (relPaths.length === 0) return new Set();
+  try {
+    const out = execFileSync("git", ["check-ignore", "--stdin"], {
+      cwd: root,
+      input: relPaths.join("\n"),
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "ignore"],
+    });
+    return new Set(out.split("\n").filter(Boolean));
+  } catch (error) {
+    // Exit status 1 means "nothing is ignored"; anything else (no git, not a repository) too.
+    return new Set(typeof error?.stdout === "string" ? error.stdout.split("\n").filter(Boolean) : []);
+  }
+}
 
 /** Every template folder that contains a manifest, as { kind, dir, slug, path, manifest }. */
 export function discoverTemplates(root = ROOT) {
@@ -45,8 +64,11 @@ export function discoverTemplates(root = ROOT) {
       found.push({ kind, dir, slug: entry.name, path, relPath: relative(root, path), manifestPath, manifest, parseError });
     }
   }
+  const ignored = ignoredByGit(root, found.map((t) => t.relPath.split("\\").join("/")));
   const order = { admin: 0, client: 1 };
-  return found.sort((a, b) => order[a.kind] - order[b.kind] || a.slug.localeCompare(b.slug));
+  return found
+    .filter((t) => !ignored.has(t.relPath.split("\\").join("/")))
+    .sort((a, b) => order[a.kind] - order[b.kind] || a.slug.localeCompare(b.slug));
 }
 
 function pick(manifest, relPath) {
@@ -61,20 +83,21 @@ function pick(manifest, relPath) {
     coreVersion: manifest.coreVersion,
     license: manifest.license,
     author: manifest.author,
+    ...(manifest.inspiredBy?.length ? { inspiredBy: manifest.inspiredBy.map((c) => ({ name: c.name, url: c.url })) } : {}),
     path: relPath,
-    previewImage: `${relPath}/${manifest.previewImage}`,
-    screenshots: (manifest.screenshots ?? []).map((s) => ({
-      path: `${relPath}/${s.path}`,
-      caption: s.caption,
-    })),
+    // Optional pictures: the live demo (links.demo) is every template's preview.
+    ...(manifest.previewImage ? { previewImage: `${relPath}/${manifest.previewImage}` } : {}),
+    ...(manifest.screenshots?.length
+      ? { screenshots: manifest.screenshots.map((s) => ({ path: `${relPath}/${s.path}`, caption: s.caption })) }
+      : {}),
     planes: [...(manifest.planes ?? [])],
-    runtime: manifest.runtime?.type,
+    runtime: manifest.runtime?.type ?? "static",
     links: manifest.links ? { ...manifest.links } : undefined,
   };
   if (manifest.kind === "client") {
     entry.schema = `${relPath}/${manifest.schema}`;
     entry.seed = `${relPath}/${manifest.seed}`;
-    entry.compatibleAdmins = [...(manifest.compatibleAdmins ?? [])];
+    entry.compatibleAdmins = [...(manifest.compatibleAdmins ?? ["*"])];
   } else {
     entry.compatibleClients = [...(manifest.compatibleClients ?? [])];
   }
@@ -100,14 +123,17 @@ function cell(value) {
   return String(value ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }
 
-/** Markdown catalog table + screenshot cards that live between the README markers. */
+/** Markdown catalog table + preview cards that live between the README markers. */
 export function renderCatalog(registry = buildRegistry()) {
   const rows = [
     "| Template | Kind | Category | Framework | Live Demo | Description | Start from it |",
     "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
     ...registry.templates.map((t) => {
       const demo = t.links?.demo ? `[Live Demo](${t.links.demo})` : "—";
-      return `| [${cell(t.name)}](./${t.path}) | ${t.kind} | ${cell(t.category)} | ${cell(t.framework)} | ${demo} | ${cell(t.summary)} | \`${cell(t.degit)}\` |`;
+      const credit = t.inspiredBy?.length
+        ? ` Inspired by ${t.inspiredBy.map((c) => `[${cell(c.name)}](${c.url})`).join(" and ")}.`
+        : "";
+      return `| [${cell(t.name)}](./${t.path}) | ${t.kind} | ${cell(t.category)} | ${cell(t.framework)} | ${demo} | ${cell(t.summary)}${credit} | \`${cell(t.degit)}\` |`;
     }),
   ];
   const previews = [
@@ -120,7 +146,8 @@ export function renderCatalog(registry = buildRegistry()) {
       registry.templates
         .map((t) => {
           const demo = t.links?.demo ? ` · [Live Demo](${t.links.demo})` : "";
-          return `[![${cell(t.name)} preview](./${t.previewImage})](./${t.path})<br/>[Template README](./${t.path})${demo}`;
+          const picture = t.previewImage ? `[![${cell(t.name)} preview](./${t.previewImage})](./${t.path})<br/>` : "";
+          return `${picture}[Template README](./${t.path})${demo}`;
         })
         .join(" | ") +
       " |",

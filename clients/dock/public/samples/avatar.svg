@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 58 384 384">
+  <title>Illustrated avatar</title>
+  <defs>
+    <radialGradient id="skin" cx="0.44" cy="0.38" r="0.68">
+      <stop offset="0" stop-color="#ffdcc4"/>
+      <stop offset="0.55" stop-color="#f6b994"/>
+      <stop offset="1" stop-color="#df9068"/>
+    </radialGradient>
+    <linearGradient id="neck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c97a55"/>
+      <stop offset="0.45" stop-color="#eaa47e"/>
+      <stop offset="1" stop-color="#f1b08a"/>
+    </linearGradient>
+    <radialGradient id="ear" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#f2ab86"/>
+      <stop offset="1" stop-color="#d98863"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#d77a3e"/>
+      <stop offset="0.5" stop-color="#b0552a"/>
+      <stop offset="1" stop-color="#7c3618"/>
+    </linearGradient>
+    <linearGradient id="hairHi" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f2a062" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#f6ad6c" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#f2a062" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="knit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f8f6c"/>
+      <stop offset="1" stop-color="#2b5c43"/>
+    </linearGradient>
+    <radialGradient id="iris" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#8a6a3c"/>
+      <stop offset="0.6" stop-color="#5a4120"/>
+      <stop offset="1" stop-color="#2f220f"/>
+    </radialGradient>
+    <radialGradient id="blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f07a6a" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#f07a6a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shine" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mouth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5e1f1c"/>
+      <stop offset="1" stop-color="#8e3a33"/>
+    </linearGradient>
+  </defs>
+
+  <!-- shoulders: knit crewneck -->
+  <path d="M58 512c6-58 66-92 140-100h116c74 8 134 42 140 100Z" fill="url(#knit)"/>
+  <path d="M190 412c18 30 114 30 132 0" fill="none" stroke="#24503a" stroke-width="16" stroke-linecap="round"/>
+  <path d="M120 470c10-14 22-24 36-30M392 470c-10-14-22-24-36-30" fill="none" stroke="#3f7c5b" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+
+  <!-- neck -->
+  <path d="M212 318v86c18 26 70 26 88 0v-86Z" fill="url(#neck)"/>
+
+  <!-- ears -->
+  <ellipse cx="134" cy="252" rx="24" ry="34" fill="url(#ear)"/>
+  <ellipse cx="378" cy="252" rx="24" ry="34" fill="url(#ear)"/>
+  <path d="M128 238c8-6 16-2 16 10s-6 20-2 28" fill="none" stroke="#c4734f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M384 238c-8-6-16-2-16 10s6 20 2 28" fill="none" stroke="#c4734f" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- head -->
+  <path d="M256 104c78 0 126 56 126 138 0 84-52 144-126 148-74-4-126-64-126-148 0-82 48-138 126-138Z" fill="url(#skin)"/>
+  <ellipse cx="226" cy="168" rx="70" ry="34" fill="url(#shine)" opacity=".7"/>
+  <ellipse cx="318" cy="276" rx="30" ry="22" fill="url(#shine)" opacity=".35"/>
+  <!-- light stubble along the jaw -->
+  <path d="M150 300c18 58 58 88 106 90 48-2 88-32 106-90-26 34-62 50-106 52-44-2-80-18-106-52Z" fill="#a8603a" opacity=".12"/>
+
+  <!-- hair -->
+  <path d="M130 252C110 172 148 106 204 92c18-22 60-26 82-12 50 0 104 40 98 120 2 18 0 36-2 52-6-30-16-56-32-70-20 16-52 12-68-8-16 22-54 26-74 6-22 20-50 24-62 6-10 20-14 42-16 66Z" fill="url(#hair)"/>
+  <path d="M204 92c24-6 52-4 74 6M232 80c30-8 62 0 82 18" fill="none" stroke="url(#hairHi)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M168 150c16-22 42-34 70-32M262 112c30-6 62 6 82 32" fill="none" stroke="#f0a265" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+  <path d="M196 178c10-16 26-26 44-30M274 160c18-8 40-6 58 6" fill="none" stroke="#8a3d1c" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+  <path d="M134 236c4-22 10-38 22-52M378 236c-4-22-10-38-22-52" fill="none" stroke="#8a3d1c" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- brows -->
+  <path d="M178 208c18-14 42-15 60-6" fill="none" stroke="#8a3c1b" stroke-width="11" stroke-linecap="round"/>
+  <path d="M274 202c18-9 42-8 60 6" fill="none" stroke="#8a3c1b" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- eyes -->
+  <ellipse cx="208" cy="240" rx="21" ry="23" fill="#fff"/>
+  <ellipse cx="304" cy="240" rx="21" ry="23" fill="#fff"/>
+  <circle cx="211" cy="243" r="14" fill="url(#iris)"/>
+  <circle cx="301" cy="243" r="14" fill="url(#iris)"/>
+  <circle cx="211" cy="243" r="6.5" fill="#1b1209"/>
+  <circle cx="301" cy="243" r="6.5" fill="#1b1209"/>
+  <circle cx="216" cy="237" r="4.5" fill="#fff"/>
+  <circle cx="306" cy="237" r="4.5" fill="#fff"/>
+  <path d="M186 232c8-14 34-18 46-4" fill="none" stroke="#5a2a14" stroke-width="5" stroke-linecap="round"/>
+  <path d="M280 228c12-14 38-10 46 4" fill="none" stroke="#5a2a14" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- cheeks and freckles -->
+  <ellipse cx="178" cy="292" rx="30" ry="18" fill="url(#blush)"/>
+  <ellipse cx="334" cy="292" rx="30" ry="18" fill="url(#blush)"/>
+  <g fill="#c97a4f" opacity=".55">
+    <circle cx="170" cy="276" r="2.6"/><circle cx="182" cy="284" r="2.2"/><circle cx="164" cy="290" r="2"/><circle cx="190" cy="272" r="1.8"/>
+    <circle cx="342" cy="276" r="2.6"/><circle cx="330" cy="284" r="2.2"/><circle cx="348" cy="290" r="2"/><circle cx="322" cy="272" r="1.8"/>
+    <circle cx="240" cy="262" r="1.8"/><circle cx="272" cy="262" r="1.8"/><circle cx="250" cy="270" r="1.5"/><circle cx="262" cy="271" r="1.5"/>
+  </g>
+
+  <!-- nose -->
+  <path d="M258 252c-6 20-14 34-8 40 6 6 18 4 22-2" fill="none" stroke="#cf8360" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="262" cy="284" rx="10" ry="5" fill="#fff" opacity=".22"/>
+
+  <!-- smile -->
+  <path d="M208 312c26 42 70 42 96 0-30 10-66 10-96 0Z" fill="url(#mouth)"/>
+  <path d="M214 314c24 9 60 9 84 0l-3 9c-24 8-54 8-78 0Z" fill="#fff"/>
+  <path d="M236 340c12 6 28 6 40 0-6-8-34-8-40 0Z" fill="#e0716a"/>
+  <path d="M202 308c4 4 6 8 6 12M310 308c-4 4-6 8-6 12" fill="none" stroke="#cf8360" stroke-width="5" stroke-linecap="round"/>
+</svg>

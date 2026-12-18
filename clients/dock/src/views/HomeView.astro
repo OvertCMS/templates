@@ -1,0 +1,21 @@
+---
+/**
+ * A language's home page: the page picked as Home page in Site settings, rendered block by block.
+ * Hidden blocks and blocks without content are left out, so the page renders with any of them empty.
+ * Rendered at / (src/pages/index.astro) and at /<locale> (src/pages/[locale]/index.astro).
+ */
+import Base from "../layouts/Base.astro";
+import type { Model } from "../lib/site";
+import { renderBlocks } from "../render/blocks";
+
+interface Props {
+  model: Model;
+}
+
+const { model: m } = Astro.props;
+const page = m.home;
+---
+
+<Base model={m} path={page?.path ?? (m.i18n.prefix || "/")} exactTitle={page?.seo.title} description={page?.description} image={page?.seo.image} noindex={page?.seo.noindex}>
+  {page && <Fragment set:html={renderBlocks(m, page.blocks, page.title)} />}
+</Base>

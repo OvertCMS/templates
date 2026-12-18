@@ -1,0 +1,12 @@
+---
+/**
+ * The home page of the default language (src/views/HomeView.astro). Other languages' home pages
+ * are built at /<locale>/ by src/pages/[locale]/index.astro.
+ */
+import HomeView from "../views/HomeView.astro";
+import { model } from "../lib/site";
+
+const m = await model();
+---
+
+<HomeView model={m} />

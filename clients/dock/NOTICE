@@ -1,0 +1,40 @@
+OvertCMS Dock client template
+Copyright 2026 OvertCMS
+
+This product includes software developed by OvertCMS (https://overtcms.com).
+
+The design is modelled on the personal portfolio of Dillion Verma
+(https://dillion.io): its layout, spacing, colours and motion were measured and
+rebuilt from scratch. No code, text, photos or logos were copied from it.
+
+The "OvertCMS" name, logo, and associated brand marks are trademarks of
+OvertCMS. Pursuant to Section 6 of the Apache License, Version 2.0, the
+license does not grant permission to use OvertCMS trademarks except as
+permitted in TRADEMARK.md (https://github.com/OvertCMS/templates/blob/main/TRADEMARK.md)
+or required to reproduce this NOTICE file. The sample person, companies,
+schools, events and products in schema/seed.ndjson are fictional placeholders.
+
+Fonts, loaded from Google Fonts (https://fonts.google.com) when a page is
+viewed; they are not part of this repository or the build:
+  - Inter, Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter),
+    licensed under the SIL Open Font License, Version 1.1. Chosen because it is
+    the typeface of the reference design.
+
+Third-party assets bundled into the build:
+  - Most icon shapes in src/components/Icon.astro follow Lucide
+    (https://lucide.dev), Copyright (c) Lucide Contributors, licensed under the
+    ISC License. The sun and moon glyphs are original.
+  - The brand glyphs in src/lib/brand-icons.ts come from Simple Icons
+    (https://simpleicons.org), released under CC0 1.0 Universal (public domain
+    dedication): simple-icons 16, except LinkedIn, taken from simple-icons 9.21.0.
+    The brands themselves are trademarks of their owners and are shown only to
+    identify links to those services.
+
+Sample media:
+  - Everything in public/samples/ (the illustrated avatar, the nine photo-grid
+    pictures, the ten organization and event logos, the four project screenshots
+    and the two project videos) is original artwork made for this template:
+    drawn as SVG or rendered with canvas and HTML in headless Chrome, then
+    compressed. It depicts only the fictional sample content, contains no
+    third-party photos or logos, and is distributed under the same Apache
+    License 2.0 as the rest of the template.

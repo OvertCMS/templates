@@ -1,0 +1,23 @@
+---
+/**
+ * Every visible page except a home page: the sample Writing page (the post archive) and any page an
+ * editor builds from blocks. Rendered at /<slug> (src/pages/[page].astro) and at /<locale>/<slug>
+ * (src/pages/[locale]/[page].astro).
+ */
+import Base from "../layouts/Base.astro";
+import PageNav from "../components/PageNav.astro";
+import { pageMainHtml } from "../lib/render";
+import type { Model, Page } from "../lib/site";
+
+interface Props {
+  model: Model;
+  page: Page;
+}
+
+const { model, page } = Astro.props;
+---
+
+<Base model={model} title={page.title} seo={page.seo} path={page.href}>
+  <PageNav name={model.profile.name} back={model.labels.back} home={model.home?.href} />
+  <Fragment set:html={pageMainHtml(page, model.labels)} />
+</Base>

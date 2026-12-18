@@ -1,0 +1,19 @@
+---
+/**
+ * Every visible page of the default language other than the home page, at /<slug>: Projects, Blog,
+ * Milestones and any page an editor builds from blocks (for example /now). The other languages'
+ * pages are built at /<locale>/<slug> by src/pages/[locale]/[page].astro.
+ */
+import PageView from "../views/PageView.astro";
+import { model, type Page } from "../lib/site";
+
+export async function getStaticPaths() {
+  const { pages } = await model();
+  return pages.filter((p) => !p.isHome).map((p) => ({ params: { page: p.slug }, props: { id: p.id } }));
+}
+
+const m = await model();
+const page = m.pages.find((p) => p.id === Astro.props.id) as Page;
+---
+
+<PageView model={m} page={page} />

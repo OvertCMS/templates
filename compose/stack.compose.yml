@@ -84,8 +84,9 @@ services:
       - "127.0.0.1:${ADMIN_PORT:-3000}:80"
     restart: unless-stopped
 
-  # Any clients/<slug>: the Dockerfile `live` target builds against Core when the container
-  # starts, then serves on $PORT. Restart it to pick up newly published content.
+  # Any clients/<slug> that ships a Dockerfile (for example docs): its `live` target builds
+  # against Core when the container starts, then serves on $PORT. Restart it to pick up newly
+  # published content. Clients without a Dockerfile run with `npm run dev` beside the stack.
   client:
     build:
       context: ../clients/${CLIENT:-docs}

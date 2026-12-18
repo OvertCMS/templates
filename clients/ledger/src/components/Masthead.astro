@@ -1,0 +1,20 @@
+---
+import { mastheadHtml } from "../lib/render";
+import type { Profile, Settings } from "../lib/site";
+
+interface Props {
+  profile: Profile;
+  /** The duck, today's date and its format are switches in Site settings. */
+  settings: Settings;
+}
+
+// Your name over the hairline, the duck and today's date. The markup (and the duck's drawing)
+// lives in lib/render.ts, shared with the template's editor; src/scripts/duck.ts animates it.
+const { profile, settings } = Astro.props;
+---
+
+<Fragment set:html={mastheadHtml(profile, settings)} />
+
+<script>
+  import "../scripts/duck";
+</script>

@@ -1,0 +1,47 @@
+---
+/**
+ * A post: title and date, the cover, the body, the related posts and the contents pill. Rendered at
+ * /writing/<slug> and /<locale>/writing/<slug>.
+ */
+import Base from "../layouts/Base.astro";
+import Island from "../components/Island.astro";
+import PageNav from "../components/PageNav.astro";
+import { renderMarkdown } from "../lib/markdown";
+import { postMainHtml } from "../lib/render";
+import { type Model, type Post, siteOrigin } from "../lib/site";
+
+interface Props {
+  model: Model;
+  post: Post;
+}
+
+const { model, post } = Astro.props;
+const { labels, settings } = model;
+const rendered = await renderMarkdown(post.markdown, `${post.id}:${post.updatedAt}`, labels);
+const origin = siteOrigin(Astro.site);
+const absolute = (src: string) => (/^https?:\/\//i.test(src) ? src : new URL(src, origin).toString());
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.title,
+  ...(post.seo.description || post.summary ? { description: post.seo.description || post.summary } : {}),
+  datePublished: post.date,
+  dateModified: post.updatedAt || post.date,
+  url: `${origin}${post.href}`,
+  author: { "@type": "Person", name: model.profile.name, url: `${origin}/` },
+  ...(post.cover ? { image: absolute(post.cover.src) } : {}),
+  wordCount: rendered.words,
+};
+const seo = { ...post.seo, description: post.seo.description || post.summary, image: post.seo.image || post.cover?.src };
+---
+
+<Base model={model} title={post.title} seo={seo} path={post.href} jsonLd={jsonLd} ogType="article">
+  <PageNav name={model.profile.name} back={labels.back} home={model.home?.href} />
+  <Fragment set:html={postMainHtml(post, rendered, labels)} />
+  {settings.showContents && <Island slot="after" title={post.title} headings={rendered.headings} label={labels.contents} />}
+</Base>
+
+<script>
+  import "../scripts/post";
+</script>

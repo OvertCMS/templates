@@ -1,0 +1,76 @@
+{
+  "$schema": "../../schemas/template.manifest.schema.json",
+  "specVersion": 1,
+  "kind": "client",
+  "slug": "ledger",
+  "name": "Ledger",
+  "summary": "A quiet one-column personal site set at 14/20: labelled rows for work, software and writing, a glass contents pill on posts, RSS and llms.txt, built as static Astro.",
+  "category": "personal",
+  "tags": ["astro", "static", "personal", "portfolio", "blog", "minimal", "rss", "llms-txt", "dark-mode"],
+  "framework": "astro",
+  "coreVersion": ">=0.1.0",
+  "license": "Apache-2.0",
+  "author": { "name": "OvertCMS", "url": "https://overtcms.com", "github": "OvertCMS" },
+  "inspiredBy": [{ "name": "Benji Taylor", "url": "https://benji.org" }],
+  "previewImage": "preview.png",
+  "planes": ["delivery"],
+  "schema": "schema/schema.json",
+  "seed": "schema/seed.ndjson",
+  "types": "src/lib/cms.d.ts",
+  "siteConfig": "src/site.config.ts",
+  "env": [
+    {
+      "name": "OVERTCMS_URL",
+      "description": "Origin of the OvertCMS Core instance to read published content from, for example http://127.0.0.1:8080.",
+      "required": true,
+      "default": "http://127.0.0.1:8080",
+      "scope": "build"
+    },
+    {
+      "name": "OVERTCMS_DELIVERY_URL",
+      "description": "Full Delivery API base when the Delivery plane runs on its own host or port. Overrides OVERTCMS_URL.",
+      "required": false,
+      "scope": "build"
+    },
+    {
+      "name": "OVERTCMS_DELIVERY_API_KEY",
+      "description": "public_read API key, only needed when Core sets OVERTCMS_DELIVERY_REQUIRE_API_KEY=true.",
+      "required": false,
+      "secret": true,
+      "scope": "build"
+    },
+    {
+      "name": "OVERTCMS_SEED_PREVIEW",
+      "description": "Set to 1 to read schema/seed.ndjson instead of Core, for previewing the template without a CMS. Never set it for production builds.",
+      "required": false,
+      "default": "",
+      "scope": "build"
+    },
+    {
+      "name": "SITE_URL",
+      "description": "Canonical origin of the deployed site, used for canonical links, the sitemap and feeds.",
+      "required": false,
+      "default": "https://example.com",
+      "scope": "build"
+    },
+    {
+      "name": "SITE_NAME",
+      "description": "Fallback name when the CMS profile is empty. Other SITE_* overrides are listed in .env.example and src/site.config.ts.",
+      "required": false,
+      "default": "Acme",
+      "scope": "build"
+    }
+  ],
+  "runtime": {
+    "type": "static",
+    "outputDir": "dist",
+    "install": "npm ci",
+    "build": "npm run build",
+    "dev": "npm run dev",
+    "test": "npm run check"
+  },
+  "compatibleAdmins": ["*"],
+  "links": {
+    "demo": "https://ledger.templates.overtcms.com"
+  }
+}

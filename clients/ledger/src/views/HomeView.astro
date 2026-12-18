@@ -1,0 +1,25 @@
+---
+/**
+ * A language's home page: the name over the hairline, then the home page's blocks. Rendered at /
+ * (src/pages/index.astro) and at /<locale> (src/pages/[locale]/index.astro).
+ */
+import Base from "../layouts/Base.astro";
+import Masthead from "../components/Masthead.astro";
+import { HOME_ENTRANCE, homeMainHtml } from "../lib/render";
+import type { Model } from "../lib/site";
+
+interface Props {
+  model: Model;
+}
+
+const { model } = Astro.props;
+const { profile, home, settings } = model;
+const blocks = home?.blocks ?? [];
+---
+
+<Base model={model} path={home?.href ?? (model.i18n.prefix || "/")} seo={home?.seo} home footerIndex={HOME_ENTRANCE(blocks.length)}>
+  <div class="st">
+    <Masthead profile={profile} settings={settings} />
+    <Fragment set:html={homeMainHtml(model)} />
+  </div>
+</Base>

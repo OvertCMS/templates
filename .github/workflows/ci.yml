@@ -146,6 +146,7 @@ jobs:
         run: overtcms import --in schema/seed.ndjson
 
       - name: Check generated types are current
+        if: env.TYPES_PATH != ''
         run: overtcms codegen --lang ts --from-file schema/schema.json --out "$TYPES_PATH" --check
 
       - name: Boot OvertCMS Core

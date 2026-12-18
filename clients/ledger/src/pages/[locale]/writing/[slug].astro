@@ -1,0 +1,14 @@
+---
+/** Every translated post, at /<locale>/writing/<slug> with the translation's own slug (src/views/PostView.astro). */
+import type { GetStaticPaths } from "astro";
+import PostView from "../../../views/PostView.astro";
+import { localeModels, models, type Post } from "../../../lib/site";
+
+export const getStaticPaths = (async () =>
+  (await localeModels()).flatMap((m) => m.posts.map((post) => ({ params: { locale: m.i18n.locale, slug: post.slug }, props: { id: post.id } })))) satisfies GetStaticPaths;
+
+const model = (await models()).byLocale.get(Astro.params.locale!)!;
+const post = model.posts.find((p) => p.id === Astro.props.id) as Post;
+---
+
+<PostView model={model} post={post} />

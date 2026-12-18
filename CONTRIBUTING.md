@@ -9,9 +9,10 @@ All contributors and community members are expected to follow our [Code of Condu
 ## Proposing a new template
 
 1. **Open an issue first** using the "New template proposal" form. Describe the audience, the content model and the framework. This avoids duplicate work and lets maintainers confirm the category and slug.
-2. **Start from the closest existing template** and read the [Template Standard](./TEMPLATE_SPEC.md). Every rule there is either checked by `scripts/validate-templates.mjs` or by CI.
-3. **Keep it neutral.** Use placeholder branding ("Acme", `example.com`), sample content that shows every feature, and no tracking or third-party services the user did not configure.
-4. **Include the full kit:** manifest, README, `.env.example`, Dockerfile, LICENSE and NOTICE, preview image, and for clients `schema/schema.json`, `schema/seed.ndjson`, generated `src/lib/cms.d.ts` and `src/site.config.ts`.
+2. **Start from the closest existing template** (for a static site, `clients/ledger` or `clients/dock`) and read the [Template Standard](./TEMPLATE_SPEC.md). Every rule there is either checked by `scripts/validate-templates.mjs` or by CI.
+3. **Keep it neutral.** Use placeholder branding ("Acme", `example.com`), sample content that shows every feature, and no tracking or third-party services the user did not configure (web fonts from a public font service are fine; name them in the README and `NOTICE`).
+4. **Include the kit:** `overtcms.template.json`, a one-page `README.md`, `.env.example`, `LICENSE` and `NOTICE`, and for clients `schema/schema.json` and `schema/seed.ndjson`. Generated types (`src/lib/cms.d.ts`) and a brand file (`src/site.config.ts`) are recommended. A preview image, screenshots and a Dockerfile are optional.
+5. **Host a live demo** of your template on Vercel, Cloudflare Pages, Netlify, GitHub Pages, OvertCMS Cloud or any https host (a seed-preview build such as `npm run build:seed` works without a CMS) and put its URL in `links.demo`. The demo is your template's preview in the catalog.
 
 ## Before opening a pull request
 

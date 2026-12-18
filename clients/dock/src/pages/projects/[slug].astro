@@ -1,0 +1,15 @@
+---
+/** A project case study of the default language (src/views/ProjectView.astro). Translations: src/pages/[locale]/projects/[slug].astro. */
+import ProjectView from "../../views/ProjectView.astro";
+import { model, type Project } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const { projects } = await model();
+  return projects.filter((p) => p.hasPage).map((project) => ({ params: { slug: project.slug }, props: { id: project.id } }));
+}
+
+const m = await model();
+const project = m.projects.find((p) => p.id === Astro.props.id) as Project;
+---
+
+<ProjectView model={m} project={project} />

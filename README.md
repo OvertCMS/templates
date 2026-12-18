@@ -58,7 +58,7 @@ ADMIN=default CLIENT=docs docker compose -f compose/stack.compose.yml up --build
 | Client | http://localhost:4321 | The `CLIENT` template, built from the seeded content. |
 | Core | http://localhost:8080 | OvertCMS Core on SQLite (`/delivery/v1`, `/admin-api/v1`, `/mcp`). |
 
-Swap `ADMIN` or `CLIENT` for any slug in the catalog. `docker compose -f compose/stack.compose.yml down -v` resets everything.
+Swap `ADMIN` for any admin, and `CLIENT` for any client that ships a Dockerfile (`docs`). To try another client against the stack, run `OVERTCMS_URL=http://localhost:8080 npm run dev` in its folder; its README covers the schema and seed. `docker compose -f compose/stack.compose.yml down -v` resets everything.
 
 ### Start a project from one template
 
@@ -80,13 +80,15 @@ Each template's README covers setup, branding, content workflow and deployment.
 | Template | Kind | Category | Framework | Live Demo | Description | Start from it |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [Default Admin](./admins/default) | admin | general | react-vite | [Live Demo](https://overtcms.github.io/templates/demos/admin-default/) | The official OvertCMS Admin: schema-driven editing, rich text with blocks, live collaboration, media, users, API keys and visibility settings. | `npx degit OvertCMS/templates/admins/default my-admin` |
+| [Dock](./clients/dock) | client | personal | astro | [Live Demo](https://dock.templates.overtcms.com) | A résumé-style portfolio with a spring-magnifying dock: photo grid, experience cards with logos, video project cards, a timeline and a blog, all built from reorderable, editable blocks. Inspired by [Dillion Verma](https://dillion.io). | `npx degit OvertCMS/templates/clients/dock my-dock` |
 | [Docs](./clients/docs) | client | documentation | astro | [Live Demo](https://docs.overtcms.com) | Static Astro documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API. | `npx degit OvertCMS/templates/clients/docs my-docs` |
+| [Ledger](./clients/ledger) | client | personal | astro | [Live Demo](https://ledger.templates.overtcms.com) | A quiet one-column personal site set at 14/20: labelled rows for work, software and writing, a glass contents pill on posts, RSS and llms.txt, built as static Astro. Inspired by [Benji Taylor](https://benji.org). | `npx degit OvertCMS/templates/clients/ledger my-ledger` |
 
 ### Previews
 
-| [Default Admin](./admins/default) (admin) | [Docs](./clients/docs) (client) |
-| :---: | :---: |
-| [![Default Admin preview](./admins/default/preview.png)](./admins/default)<br/>[Template README](./admins/default) · [Live Demo](https://overtcms.github.io/templates/demos/admin-default/) | [![Docs preview](./clients/docs/preview.png)](./clients/docs)<br/>[Template README](./clients/docs) · [Live Demo](https://docs.overtcms.com) |
+| [Default Admin](./admins/default) (admin) | [Dock](./clients/dock) (client) | [Docs](./clients/docs) (client) | [Ledger](./clients/ledger) (client) |
+| :---: | :---: | :---: | :---: |
+| [![Default Admin preview](./admins/default/preview.png)](./admins/default)<br/>[Template README](./admins/default) · [Live Demo](https://overtcms.github.io/templates/demos/admin-default/) | [![Dock preview](./clients/dock/preview.png)](./clients/dock)<br/>[Template README](./clients/dock) · [Live Demo](https://dock.templates.overtcms.com) | [![Docs preview](./clients/docs/preview.png)](./clients/docs)<br/>[Template README](./clients/docs) · [Live Demo](https://docs.overtcms.com) | [![Ledger preview](./clients/ledger/preview.png)](./clients/ledger)<br/>[Template README](./clients/ledger) · [Live Demo](https://ledger.templates.overtcms.com) |
 
 <!-- TEMPLATE_CATALOG:END -->
 
@@ -94,16 +96,17 @@ The same data is available as [`registry.json`](./registry.json) for tools and i
 
 ## Build your own template
 
-1. Read the [Template Standard](./TEMPLATE_SPEC.md) and copy the closest existing template.
-2. Fill in `overtcms.template.json` (schema: [`schemas/template.manifest.schema.json`](./schemas/template.manifest.schema.json)).
-3. Run the checks:
+1. Read the [Template Standard](./TEMPLATE_SPEC.md) and copy the closest existing template (`clients/ledger` or `clients/dock` for a static Astro site).
+2. Fill in `overtcms.template.json` (schema: [`schemas/template.manifest.schema.json`](./schemas/template.manifest.schema.json)). Only identity fields, the license, the author and `links.demo` are required, plus `schema` and `seed` for clients.
+3. Host a live demo (Vercel, Cloudflare Pages, Netlify, GitHub Pages or OvertCMS Cloud) and put its URL in `links.demo`. It is your template's preview; a preview image and screenshots are optional.
+4. Run the checks:
 
    ```bash
    node scripts/generate-registry.mjs
    node scripts/validate-templates.mjs
    ```
 
-4. Open a pull request. CI applies your schema and seed to a real OvertCMS Core, checks the generated types, and builds your template.
+5. Open a pull request. CI applies your schema and seed to a real OvertCMS Core, checks the generated types, and builds your template.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the review process and DCO sign-off.
 

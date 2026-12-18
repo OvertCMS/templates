@@ -1,0 +1,21 @@
+---
+import type { Heading } from "../lib/markdown";
+import { islandHtml } from "../lib/render";
+
+interface Props {
+  /** The post title: the pill names it until the first section is reached. */
+  title: string;
+  headings: Heading[];
+  /** "Contents", from the Interface words: the pill's name for screen readers. */
+  label: string;
+}
+
+// The glass contents pill. The markup lives in lib/render.ts; src/scripts/island.ts runs it.
+const { title, headings, label } = Astro.props;
+---
+
+<Fragment set:html={islandHtml(title, headings, label)} />
+
+<script>
+  import "../scripts/island";
+</script>

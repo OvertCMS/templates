@@ -1,0 +1,21 @@
+---
+/**
+ * Every visible page other than a home page: Projects, Blog, Milestones and any page an editor
+ * builds from blocks (for example /now). The first block's heading is the page title. Rendered at
+ * /<slug> (src/pages/[page].astro) and at /<locale>/<slug> (src/pages/[locale]/[page].astro).
+ */
+import Base from "../layouts/Base.astro";
+import type { Model, Page } from "../lib/site";
+import { renderBlocks } from "../render/blocks";
+
+interface Props {
+  model: Model;
+  page: Page;
+}
+
+const { model: m, page } = Astro.props;
+---
+
+<Base model={m} title={page.seo.title || page.title} description={page.description} path={page.path} image={page.seo.image} noindex={page.seo.noindex}>
+  <Fragment set:html={renderBlocks(m, page.blocks, page.title)} />
+</Base>

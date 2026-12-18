@@ -1,0 +1,17 @@
+---
+/**
+ * The home page of every language other than the default, at /<locale>. A language whose home page
+ * has no translation has no home page of its own (its pages still build, and the language switch
+ * leaves it out where it has nothing to link to).
+ */
+import HomeView from "../../views/HomeView.astro";
+import { localeModels, models } from "../../lib/site";
+
+export async function getStaticPaths() {
+  return (await localeModels()).filter((m) => m.home).map((m) => ({ params: { locale: m.i18n.locale } }));
+}
+
+const m = (await models()).byLocale.get(Astro.params.locale!)!;
+---
+
+<HomeView model={m} />
