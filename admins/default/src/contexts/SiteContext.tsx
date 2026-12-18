@@ -21,13 +21,25 @@ const SITE_STORAGE_KEY = "overtcms-active-site";
 
 const SiteContext = createContext<SiteContextValue | null>(null);
 
+function readInitialSiteSlug(): string {
+  if (typeof window === "undefined") return "default";
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = params.get("site")?.trim();
+  if (fromQuery) {
+    window.localStorage.setItem(SITE_STORAGE_KEY, fromQuery);
+    params.delete("site");
+    const nextSearch = params.toString();
+    const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+    window.history.replaceState(null, "", nextUrl);
+    return fromQuery;
+  }
+  return window.localStorage.getItem(SITE_STORAGE_KEY) || "default";
+}
+
 export function SiteProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
-  const [selectedSlug, setSelectedSlugState] = useState<string>(() => {
-    if (typeof window === "undefined") return "default";
-    return window.localStorage.getItem(SITE_STORAGE_KEY) || "default";
-  });
+  const [selectedSlug, setSelectedSlugState] = useState<string>(readInitialSiteSlug);
 
   const sitesQuery = useQuery({
     queryKey: ["sites"],
