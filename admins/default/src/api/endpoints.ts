@@ -263,6 +263,7 @@ export const orgApi = {
 
 export const sitesApi = {
   list: () => apiFetch<{ sites: Site[]; defaultSiteSlug?: string; maxSites?: number }>("/admin-api/v1/sites"),
+  listTrash: () => apiFetch<{ sites: Site[] }>("/admin-api/v1/sites/trash"),
   create: (input: {
     name: string;
     slug?: string;
@@ -274,6 +275,18 @@ export const sitesApi = {
     apiFetch<{ site: Site }>("/admin-api/v1/sites", {
       method: "POST",
       body: input,
+    }),
+  trash: (siteSlug: string) =>
+    apiFetch<{ site: Site }>(`/admin-api/v1/sites/${encodeURIComponent(siteSlug)}`, {
+      method: "DELETE",
+    }),
+  restore: (siteSlug: string) =>
+    apiFetch<{ site: Site }>(`/admin-api/v1/sites/${encodeURIComponent(siteSlug)}/restore`, {
+      method: "POST",
+    }),
+  purge: (siteSlug: string) =>
+    apiFetch<{ purged: boolean; slug: string }>(`/admin-api/v1/sites/${encodeURIComponent(siteSlug)}?permanent=true`, {
+      method: "DELETE",
     }),
   get: (siteSlug: string) =>
     apiFetch<{ site: Site }>(`/admin-api/v1/sites/${encodeURIComponent(siteSlug)}`),

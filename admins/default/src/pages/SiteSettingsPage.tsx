@@ -9,7 +9,9 @@ import {
   Download,
   FileUp,
   RefreshCw,
+  RotateCcw,
   Send,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
@@ -300,13 +302,15 @@ function orgCardDirty(card: OrgCard, form: OrgForm, saved: OrgForm): boolean {
 }
 
 export function SiteSettingsPage() {
-  const { can, isManagedMode, managed } = useAuth();
-  const { site, siteSlug, isLoadingSites, refetchSites, refetchSchema } = useSite();
+  const { user, can, isManagedMode, managed } = useAuth();
+  const { site, siteSlug, defaultSiteSlug, isLoadingSites, setSiteSlug, refetchSites, refetchSchema } = useSite();
   const { withStepUp } = useStepUpMfa();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const canManageSite = can(CAPABILITIES.SITE_MANAGE);
+  const canDeleteSites = canManageSite && (user?.allowedPostTypes?.length ?? 0) === 0;
+  const isDefaultSite = Boolean(site && site.slug === defaultSiteSlug);
   const canManageOrg = can(CAPABILITIES.ORG_MANAGE);
   const showInfrastructureTab = canManageSite && !isManagedMode;
 
@@ -428,7 +432,7 @@ export function SiteSettingsPage() {
     if (untouched("notifications")) setNotifications(next.notifications);
   }, [orgQuery.data]);
 
-  // Reset portability state when switching sites
+  // Reset portability & delete confirmation state when switching sites
   useEffect(() => {
     setSelectedImportFile(null);
     setDryRunResult(null);
@@ -436,7 +440,67 @@ export function SiteSettingsPage() {
     setImportError(null);
     setExportError(null);
     setConfirmImportOpen(false);
+    setTrashDialogOpen(false);
+    setTrashConfirmSlug("");
   }, [siteSlug]);
+
+  // --- Site trash / restore / permanent purge ---
+  const [trashDialogOpen, setTrashDialogOpen] = useState(false);
+  const [trashConfirmSlug, setTrashConfirmSlug] = useState("");
+  const [purgeTarget, setPurgeTarget] = useState<Site | null>(null);
+  const [purgeConfirmSlug, setPurgeConfirmSlug] = useState("");
+
+  const trashedSitesQuery = useQuery({
+    queryKey: ["sites-trash"],
+    queryFn: () => sitesApi.listTrash(),
+    enabled: canDeleteSites && activeTab === "general",
+    staleTime: 30_000,
+  });
+  const trashedSites = trashedSitesQuery.data?.sites ?? [];
+
+  const trashSiteMutation = useMutation({
+    mutationFn: (slug: string) => sitesApi.trash(slug),
+    onSuccess: async (res) => {
+      setTrashDialogOpen(false);
+      setTrashConfirmSlug("");
+      setSiteSlug(defaultSiteSlug);
+      await Promise.all([
+        refetchSites(),
+        queryClient.invalidateQueries({ queryKey: ["sites-trash"] }),
+      ]);
+      toast.success(`Moved "${res.site.name}" to Trash`);
+    },
+    onError: (err) => {
+      toast.error(err instanceof ApiError ? err.message : "Could not delete site");
+    },
+  });
+
+  const restoreSiteMutation = useMutation({
+    mutationFn: (slug: string) => sitesApi.restore(slug),
+    onSuccess: async (res) => {
+      await Promise.all([
+        refetchSites(),
+        queryClient.invalidateQueries({ queryKey: ["sites-trash"] }),
+      ]);
+      toast.success(`Restored "${res.site.name}"`);
+    },
+    onError: (err) => {
+      toast.error(err instanceof ApiError ? err.message : "Could not restore site");
+    },
+  });
+
+  const purgeSiteMutation = useMutation({
+    mutationFn: (slug: string) => sitesApi.purge(slug),
+    onSuccess: async (res) => {
+      setPurgeTarget(null);
+      setPurgeConfirmSlug("");
+      await queryClient.invalidateQueries({ queryKey: ["sites-trash"] });
+      toast.success(`Permanently deleted site "${res.slug}"`);
+    },
+    onError: (err) => {
+      toast.error(err instanceof ApiError ? err.message : "Could not permanently delete site");
+    },
+  });
 
   const siteMutation = useMutation({
     mutationFn: (card: SiteCard) => {
@@ -859,6 +923,176 @@ export function SiteSettingsPage() {
                 </Field>
               </SettingsSection>
             </form>
+
+            {canDeleteSites && site && (
+              <>
+                <SettingsSection
+                  title="Danger Zone"
+                  description={
+                    isDefaultSite
+                      ? "The primary default site cannot be deleted from inside Admin."
+                      : "Move this site to Trash. Its Delivery and Agent API endpoints stop serving immediately, and you can restore or permanently purge it below."
+                  }
+                  footer={
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      disabled={isDefaultSite || trashSiteMutation.isPending}
+                      onClick={() => {
+                        setTrashConfirmSlug("");
+                        setTrashDialogOpen(true);
+                      }}
+                    >
+                      <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                      Delete Site
+                    </Button>
+                  }
+                  footerHint={
+                    isDefaultSite
+                      ? "To remove the entire CMS instance and database, delete the project from your hosting console."
+                      : `Site slug: ${site.slug}`
+                  }
+                >
+                  <p className="text-sm text-muted-foreground">
+                    {isDefaultSite
+                      ? `“${site.name}” (${site.slug}) is the primary default site for this CMS instance.`
+                      : `Moving “${site.name}” (${site.slug}) to Trash hides it from the site switcher and disables its API routes until restored or permanently deleted.`}
+                  </p>
+                </SettingsSection>
+
+                {trashedSites.length > 0 && (
+                  <SettingsSection
+                    title="Deleted Sites (Trash)"
+                    description="Restore a trashed site or permanently delete all of its entries, schemas, webhooks, API keys, and media."
+                  >
+                    <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+                      {trashedSites.map((ts) => (
+                        <div
+                          key={ts.id}
+                          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-foreground">{ts.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              <Code>{ts.slug}</Code>
+                              {ts.deletedAt ? ` · Trashed ${formatRelativeDate(ts.deletedAt)}` : ""}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={restoreSiteMutation.isPending || purgeSiteMutation.isPending}
+                              onClick={() => restoreSiteMutation.mutate(ts.slug)}
+                            >
+                              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                              Restore
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="sm"
+                              disabled={restoreSiteMutation.isPending || purgeSiteMutation.isPending}
+                              onClick={() => {
+                                setPurgeConfirmSlug("");
+                                setPurgeTarget(ts);
+                              }}
+                            >
+                              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                              Delete Forever
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </SettingsSection>
+                )}
+
+                <AlertDialog open={trashDialogOpen} onOpenChange={setTrashDialogOpen}>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Move “{site.name}” to Trash?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This immediately disables Delivery and Agent API access for <Code>{site.slug}</Code>. You can
+                        restore it later from Deleted Sites (Trash) or purge it permanently.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <Field
+                      label={`Type "${site.slug}" to confirm`}
+                      htmlFor="confirm-trash-site-slug"
+                    >
+                      <Input
+                        id="confirm-trash-site-slug"
+                        value={trashConfirmSlug}
+                        onChange={(e) => setTrashConfirmSlug(e.target.value)}
+                        placeholder={site.slug}
+                        autoComplete="off"
+                      />
+                    </Field>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel disabled={trashSiteMutation.isPending}>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        disabled={trashConfirmSlug.trim() !== site.slug || trashSiteMutation.isPending}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          trashSiteMutation.mutate(site.slug);
+                        }}
+                      >
+                        {trashSiteMutation.isPending ? "Moving to Trash…" : "Move to Trash"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <AlertDialog
+                  open={Boolean(purgeTarget)}
+                  onOpenChange={(open) => {
+                    if (!open) {
+                      setPurgeTarget(null);
+                      setPurgeConfirmSlug("");
+                    }
+                  }}
+                >
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Permanently delete “{purgeTarget?.name}”?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This cannot be undone. Every entry, content model, API key, webhook, and media file belonging to{" "}
+                        <Code>{purgeTarget?.slug}</Code> will be permanently deleted.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <Field
+                      label={`Type "${purgeTarget?.slug ?? ""}" to confirm`}
+                      htmlFor="confirm-purge-site-slug"
+                    >
+                      <Input
+                        id="confirm-purge-site-slug"
+                        value={purgeConfirmSlug}
+                        onChange={(e) => setPurgeConfirmSlug(e.target.value)}
+                        placeholder={purgeTarget?.slug ?? ""}
+                        autoComplete="off"
+                      />
+                    </Field>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel disabled={purgeSiteMutation.isPending}>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        disabled={!purgeTarget || purgeConfirmSlug.trim() !== purgeTarget.slug || purgeSiteMutation.isPending}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (purgeTarget) purgeSiteMutation.mutate(purgeTarget.slug);
+                        }}
+                      >
+                        {purgeSiteMutation.isPending ? "Deleting Forever…" : "Delete Forever"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </>
+            )}
           </div>
         )}
       </TabsContent>

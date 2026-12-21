@@ -8,6 +8,7 @@ interface SiteContextValue {
   sites: Site[];
   site: Site | null;
   siteSlug: string;
+  defaultSiteSlug: string;
   maxSites: number;
   setSiteSlug: (slug: string) => void;
   schema: SchemaContract | null;
@@ -101,6 +102,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
         sites,
         site: activeSite,
         siteSlug: effectiveSlug,
+        defaultSiteSlug: defaultSiteSlug || "default",
         maxSites,
         setSiteSlug,
         schema: schemaQuery.data ?? null,

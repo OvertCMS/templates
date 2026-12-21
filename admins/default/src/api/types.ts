@@ -119,6 +119,7 @@ export interface Site {
   agentWritesPaused: boolean;
   schemaVersion: number;
   schemaFingerprint: string;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

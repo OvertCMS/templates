@@ -54,7 +54,8 @@ describe("SiteSettingsPage per-card saves", () => {
       const url = typeof input === "string" ? input : input.toString();
       const method = init?.method ?? "GET";
       if (url === "/admin-api/v1/auth/me") return jsonResponse({ user: MOCK_USER, hasMfaEnabled: true });
-      if (url === "/admin-api/v1/sites") return jsonResponse({ sites: [site] });
+      if (url === "/admin-api/v1/sites") return jsonResponse({ sites: [site], defaultSiteSlug: "default" });
+      if (url === "/admin-api/v1/sites/trash") return jsonResponse({ sites: [] });
       if (url === "/admin-api/v1/sites/default/schema") {
         return jsonResponse({
           site,

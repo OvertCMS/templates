@@ -563,6 +563,9 @@ export function installDemoFetch(): void {
       }
       return jsonResponse({ sites: [demoSite], defaultSiteSlug: demoSite.slug, maxSites: 0 });
     }
+    if (path === "/admin-api/v1/sites/trash") {
+      return jsonResponse({ sites: [] });
+    }
     if (path === `/admin-api/v1/sites/${demoSite.slug}` || path === "/admin-api/v1/sites/default") {
       if (method === "PATCH") {
         const body = await parseBody(init);
