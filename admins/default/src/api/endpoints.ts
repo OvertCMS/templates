@@ -16,6 +16,7 @@ import type {
   Component,
   ConfirmTOTPEnrollmentResult,
   CreateAPIKeyResult,
+  CreateFormInput,
   CreateInvitationResult,
   DeliveryEntry,
   DiscoveryDocument,
@@ -25,6 +26,12 @@ import type {
   EntryVersion,
   FieldDefinition,
   FocalPoint,
+  Form,
+  FormExportFormat,
+  FormSubmission,
+  FormSubmissionBulkAction,
+  FormSubmissionFilters,
+  FormSubmissionList,
   HealthStatus,
   HTMLWarning,
   MCPJsonRpcResponse,
@@ -50,6 +57,8 @@ import type {
   StartOIDCLoginResult,
   StepUpMFAResult,
   TOTPEnrollment,
+  UpdateFormInput,
+  UpdateFormSubmissionInput,
   UpdateSiteVisibilityInput,
   User,
   UserInvitation,
@@ -1095,4 +1104,91 @@ export const portableApi = {
       },
     );
   },
+};
+
+// =============================================================================
+// Forms & submissions (Core v0.4+). An older Core answers 404 on every route here;
+// see `isFormsUnsupported` in "@/lib/forms".
+// =============================================================================
+const formsBase = (siteSlug: string) => `/admin-api/v1/sites/${encodeURIComponent(siteSlug)}/forms`;
+const formPath = (siteSlug: string, idOrSlug: string) => `${formsBase(siteSlug)}/${encodeURIComponent(idOrSlug)}`;
+const submissionsPath = (siteSlug: string, idOrSlug: string) => `${formPath(siteSlug, idOrSlug)}/submissions`;
+
+const submissionFilterParams = (filters: FormSubmissionFilters) => ({
+  status: filters.status,
+  starred: filters.starred,
+  q: filters.q?.trim(),
+  from: filters.from,
+  to: filters.to,
+});
+
+const EXPORT_ACCEPT: Record<FormExportFormat, string> = {
+  csv: "text/csv",
+  json: "application/json",
+  ndjson: "application/x-ndjson",
+};
+
+/** Most submissions Core accepts in one bulk request. */
+export const MAX_BULK_SUBMISSIONS = 200;
+
+export const formsApi = {
+  list: (siteSlug: string) => apiFetch<{ forms: Form[] | null }>(formsBase(siteSlug)),
+
+  create: (siteSlug: string, input: CreateFormInput) =>
+    apiFetch<{ form: Form }>(formsBase(siteSlug), { method: "POST", body: input }),
+
+  get: (siteSlug: string, idOrSlug: string) => apiFetch<{ form: Form }>(formPath(siteSlug, idOrSlug)),
+
+  update: (siteSlug: string, idOrSlug: string, input: UpdateFormInput) =>
+    apiFetch<{ form: Form }>(formPath(siteSlug, idOrSlug), { method: "PATCH", body: input }),
+
+  delete: (siteSlug: string, idOrSlug: string) =>
+    apiFetch<{ deleted: boolean; id: string }>(formPath(siteSlug, idOrSlug), { method: "DELETE" }),
+
+  listSubmissions: (
+    siteSlug: string,
+    idOrSlug: string,
+    params: FormSubmissionFilters & { limit?: number; cursor?: string } = {},
+    signal?: AbortSignal,
+  ) =>
+    apiFetch<FormSubmissionList>(
+      `${submissionsPath(siteSlug, idOrSlug)}${buildQuery({
+        ...submissionFilterParams(params),
+        limit: params.limit,
+        cursor: params.cursor,
+      })}`,
+      { signal },
+    ),
+
+  getSubmission: (siteSlug: string, idOrSlug: string, submissionId: string) =>
+    apiFetch<{ submission: FormSubmission }>(
+      `${submissionsPath(siteSlug, idOrSlug)}/${encodeURIComponent(submissionId)}`,
+    ),
+
+  updateSubmission: (siteSlug: string, idOrSlug: string, submissionId: string, input: UpdateFormSubmissionInput) =>
+    apiFetch<{ submission: FormSubmission }>(
+      `${submissionsPath(siteSlug, idOrSlug)}/${encodeURIComponent(submissionId)}`,
+      { method: "PATCH", body: input },
+    ),
+
+  deleteSubmission: (siteSlug: string, idOrSlug: string, submissionId: string) =>
+    apiFetch<{ deleted: boolean; id: string }>(
+      `${submissionsPath(siteSlug, idOrSlug)}/${encodeURIComponent(submissionId)}`,
+      { method: "DELETE" },
+    ),
+
+  bulkSubmissions: (siteSlug: string, idOrSlug: string, action: FormSubmissionBulkAction, ids: string[]) =>
+    apiFetch<{ affected: number; action: FormSubmissionBulkAction }>(
+      `${submissionsPath(siteSlug, idOrSlug)}/bulk`,
+      { method: "POST", body: { action, ids } },
+    ),
+
+  exportUrl: (siteSlug: string, idOrSlug: string, format: FormExportFormat, filters: FormSubmissionFilters = {}) =>
+    `${submissionsPath(siteSlug, idOrSlug)}/export${buildQuery({ format, ...submissionFilterParams(filters) })}`,
+
+  exportBlob: (siteSlug: string, idOrSlug: string, format: FormExportFormat, filters: FormSubmissionFilters = {}) =>
+    apiFetch<Blob>(formsApi.exportUrl(siteSlug, idOrSlug, format, filters), {
+      responseType: "blob",
+      headers: { Accept: EXPORT_ACCEPT[format] },
+    }),
 };

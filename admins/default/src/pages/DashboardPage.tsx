@@ -1,25 +1,22 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  BookOpen,
   Bot,
-  Boxes,
+  Check,
   FilePlus2,
   FileText,
-  Globe,
+  Inbox,
   ChevronDown,
   Layers,
   LayoutTemplate,
   Plus,
 } from "lucide-react";
-import { toast } from "sonner";
-import { ApiError } from "@/api/client";
-import { auditApi, healthApi, mediaApi, schemaApi } from "@/api/endpoints";
+import { auditApi, healthApi, mediaApi } from "@/api/endpoints";
 import type { AuditLog } from "@/api/types";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
+import { BLUEPRINT_SETUP, blueprintMeta, useBlueprintInstaller } from "@/components/schema/blueprint-ui";
 import { ErrorState, ListFrame, SectionHeader, StatusDot, StatusLabel } from "@/components/patterns";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -35,21 +32,14 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSite } from "@/contexts/SiteContext";
+import { STARTER_BLUEPRINTS } from "@/lib/blueprints";
 import { CAPABILITIES } from "@/lib/rbac";
-import { STARTER_BLUEPRINTS, type StarterBlueprint } from "@/lib/schema-meta";
 import { describeAuditAction, formatTimeAgo, getInitials } from "@/lib/utils";
-import { errorMessage } from "@/lib/errors";
-
-const BLUEPRINT_META: Record<string, { icon: typeof BookOpen; badge: string }> = {
-  "editorial-blog": { icon: FileText, badge: "Blog & Articles" },
-  "docs-hub": { icon: BookOpen, badge: "Documentation" },
-  "company-marketing": { icon: Globe, badge: "Landing Pages" },
-};
 
 export function DashboardPage() {
   const { user, can } = useAuth();
-  const { site, siteSlug, schema, isLoadingSites, isLoadingSchema, refetchSchema, refetchSites } = useSite();
-  const [applyingBlueprintId, setApplyingBlueprintId] = useState<string | null>(null);
+  const { site, siteSlug, schema, isLoadingSites, isLoadingSchema } = useSite();
+  const { install, installingId } = useBlueprintInstaller(siteSlug);
 
   const canManageSchema = can(CAPABILITIES.SCHEMA_MANAGE);
   const canManageAgents = can(CAPABILITIES.API_KEY_MANAGE);
@@ -78,53 +68,6 @@ export function DashboardPage() {
     staleTime: 30_000,
   });
 
-  const handleApplyBlueprint = async (blueprint: StarterBlueprint) => {
-    setApplyingBlueprintId(blueprint.id);
-    let created = 0;
-    let skipped = 0;
-    const errors: string[] = [];
-
-    try {
-      for (const comp of blueprint.components) {
-        try {
-          await schemaApi.createComponent(siteSlug, comp);
-          created++;
-        } catch (err) {
-          if (err instanceof ApiError && err.status === 409) {
-            skipped++;
-          } else {
-            errors.push(`${comp.label}: ${errorMessage(err, "failed")}`);
-          }
-        }
-      }
-
-      for (const pt of blueprint.postTypes) {
-        try {
-          await schemaApi.createPostType(siteSlug, pt);
-          created++;
-        } catch (err) {
-          if (err instanceof ApiError && err.status === 409) {
-            skipped++;
-          } else {
-            errors.push(`${pt.pluralName}: ${errorMessage(err, "failed")}`);
-          }
-        }
-      }
-
-      await Promise.all([refetchSchema(), refetchSites()]);
-
-      if (errors.length > 0) {
-        toast.error(`Installed with ${errors.length} issue(s): ${errors[0]}`);
-      } else if (created === 0 && skipped > 0) {
-        toast.info(`${blueprint.name} is already set up`);
-      } else {
-        toast.success(`${blueprint.name} installed — your workspace is ready!`);
-      }
-    } finally {
-      setApplyingBlueprintId(null);
-    }
-  };
-
   const postTypes = schema?.postTypes ?? [];
   const collections = postTypes.filter((pt) => pt.kind !== "singleton");
   const singletons = postTypes.filter((pt) => pt.kind === "singleton");
@@ -146,14 +89,14 @@ export function DashboardPage() {
         <PageHeader
           eyebrow="Get started"
           title={`Set up ${site?.name || "your workspace"}`}
-          description="Pick a starter blueprint to create content models, reusable blocks and AI authoring instructions in one step. Every field stays editable."
+          description="Pick a starter blueprint to set up content models, reusable blocks, forms, search settings and AI writing instructions in one step. Everything stays editable."
         />
         <div className="space-y-6">
           <div className="grid gap-3 md:grid-cols-3">
             {STARTER_BLUEPRINTS.map((bp) => {
-              const meta = BLUEPRINT_META[bp.id] ?? { icon: Boxes, badge: "Starter" };
+              const meta = blueprintMeta(bp.id);
               const Icon = meta.icon;
-              const isApplying = applyingBlueprintId === bp.id;
+              const isApplying = installingId === bp.id;
               return (
                 <section
                   key={bp.id}
@@ -183,15 +126,29 @@ export function DashboardPage() {
                           {comp.label}
                         </Badge>
                       ))}
+                      {bp.forms.map((form) => (
+                        <Badge key={form.slug} variant="neutral">
+                          <Inbox />
+                          {form.name}
+                        </Badge>
+                      ))}
                     </div>
+                    <ul className="space-y-1 pt-1.5 text-xs text-muted-foreground">
+                      {BLUEPRINT_SETUP.map((item) => (
+                        <li key={item.id} className="flex items-center gap-1.5" title={item.detail}>
+                          <Check className="h-3.5 w-3.5 shrink-0 text-success" />
+                          {item.label}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
                   <Button
                     type="button"
                     className="mt-5 w-full"
                     loading={isApplying}
-                    disabled={applyingBlueprintId !== null}
-                    onClick={() => handleApplyBlueprint(bp)}
+                    disabled={installingId !== null}
+                    onClick={() => void install(bp)}
                   >
                     {isApplying ? "Installing…" : "Use this blueprint"}
                   </Button>

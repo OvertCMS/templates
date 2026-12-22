@@ -20,7 +20,11 @@ export type APIKeyScope =
   | "entries:delete"
   | "media:read"
   | "media:write"
-  | "media:delete";
+  | "media:delete"
+  | "forms:read"
+  | "forms:write"
+  | "forms:submit"
+  | "form_submissions:read";
 
 export type FieldType =
   | "string"
@@ -1063,3 +1067,166 @@ export interface VisibilityPreviewResult {
   content: string;
   etag?: string;
 }
+
+// =============================================================================
+// Forms & submissions (Core v0.4+)
+// =============================================================================
+
+export type FormStatus = "active" | "paused" | "closed";
+export type FormSubmissionStatus = "new" | "read" | "spam" | "archived";
+export type FormCaptchaProvider = "turnstile" | "hcaptcha";
+export type FormFieldType =
+  | "text"
+  | "textarea"
+  | "email"
+  | "url"
+  | "tel"
+  | "number"
+  | "boolean"
+  | "date"
+  | "select"
+  | "multi_select"
+  | "json";
+
+/** Optional hint about an expected field. A form accepts any field with no hints at all. */
+export interface FormField {
+  key: string;
+  label?: string;
+  type?: FormFieldType;
+  required?: boolean;
+  hidden?: boolean;
+  options?: string[];
+}
+
+export interface FormSettings {
+  honeypotField?: string;
+  minSubmitMs?: number;
+  strictFields?: boolean;
+  allowedOrigins?: string[];
+  redirectUrl?: string;
+  successMessage?: string;
+  rateLimitPerMinute?: number;
+  /** 0 or absent means unlimited. */
+  maxSubmissions?: number;
+  storeRawIp?: boolean;
+  requireApiKey?: boolean;
+  notifyEmails?: string[];
+  captchaProvider?: FormCaptchaProvider | "";
+  captchaSiteKey?: string;
+}
+
+export interface FormSubmissionCounts {
+  total: number;
+  new: number;
+  read: number;
+  spam: number;
+  archived: number;
+  starred: number;
+}
+
+export interface Form {
+  id: string;
+  siteId: string;
+  slug: string;
+  name: string;
+  description?: string;
+  status: FormStatus;
+  fields: FormField[] | null;
+  settings: FormSettings;
+  /** The secret itself is write-only; Core reports only whether one is stored. */
+  hasCaptchaSecret?: boolean;
+  version: number;
+  createdBy?: Actor;
+  createdAt: string;
+  updatedAt: string;
+  submissionCounts?: FormSubmissionCounts;
+  lastSubmissionAt?: string;
+}
+
+export interface CreateFormInput {
+  slug: string;
+  name?: string;
+  description?: string;
+  status?: FormStatus;
+  fields?: FormField[];
+  settings?: FormSettings;
+  captchaSecret?: string;
+}
+
+export interface UpdateFormInput {
+  slug?: string;
+  name?: string;
+  description?: string;
+  status?: FormStatus;
+  fields?: FormField[];
+  /** Partial patch: only the keys present change. */
+  settings?: Partial<FormSettings>;
+  captchaSecret?: string;
+  clearCaptchaSecret?: boolean;
+  expectedVersion?: number;
+}
+
+export interface FormSubmissionMeta {
+  origin?: string;
+  referer?: string;
+  userAgent?: string;
+  pageUrl?: string;
+  locale?: string;
+  contentType?: string;
+  source?: string;
+  spamReason?: string;
+  idempotencyKey?: string;
+}
+
+export interface FormSubmission {
+  id: string;
+  siteId: string;
+  formId: string;
+  formSlug?: string;
+  status: FormSubmissionStatus;
+  starred: boolean;
+  data: Record<string, unknown>;
+  meta: FormSubmissionMeta;
+  ipHash?: string;
+  rawIp?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FormSubmissionFilters {
+  status?: FormSubmissionStatus;
+  starred?: boolean;
+  q?: string;
+  /** YYYY-MM-DD or RFC 3339. A plain `to` date covers that whole day, in UTC. */
+  from?: string;
+  to?: string;
+}
+
+export interface FormSubmissionList {
+  form: Form;
+  submissions: FormSubmission[];
+  /** Totals for the whole form, not for the active filter. */
+  counts: FormSubmissionCounts;
+  /** Every key seen in recent submissions, declared ones included. */
+  discoveredKeys: string[];
+  nextCursor?: string;
+  hasMore: boolean;
+}
+
+export interface UpdateFormSubmissionInput {
+  status?: FormSubmissionStatus;
+  starred?: boolean;
+  notes?: string;
+}
+
+export type FormSubmissionBulkAction =
+  | "mark_new"
+  | "mark_read"
+  | "mark_spam"
+  | "archive"
+  | "star"
+  | "unstar"
+  | "delete";
+
+export type FormExportFormat = "csv" | "json" | "ndjson";

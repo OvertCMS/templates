@@ -9,6 +9,7 @@ import {
   FileText,
   Home,
   Image as ImageIcon,
+  Inbox,
   KeyRound,
   LayoutTemplate,
   Monitor,
@@ -33,7 +34,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSite } from "@/contexts/SiteContext";
 import { Kbd } from "@/components/ui/kbd";
 import { useTheme } from "@/contexts/ThemeContext";
-import { CAPABILITIES } from "@/lib/rbac";
+import { CAPABILITIES, isUnrestrictedAccount } from "@/lib/rbac";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -42,7 +43,7 @@ interface CommandPaletteProps {
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const navigate = useNavigate();
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const { schema } = useSite();
   const { preference, setPreference } = useTheme();
 
@@ -67,6 +68,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
   const canCreateEntries = can(CAPABILITIES.ENTRY_CREATE);
   const canReadMedia = can(CAPABILITIES.MEDIA_READ);
+  const canReadForms = can(CAPABILITIES.FORM_READ) && isUnrestrictedAccount(user);
   const canManageSchema = can(CAPABILITIES.SCHEMA_MANAGE);
   const canManageKeys = can(CAPABILITIES.API_KEY_MANAGE);
   const canManageUsers = can(CAPABILITIES.USER_MANAGE);
@@ -115,6 +117,12 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             <CommandItem value="media library images files assets" onSelect={() => go("/media")}>
               <ImageIcon />
               <span>Media</span>
+            </CommandItem>
+          )}
+          {canReadForms && (
+            <CommandItem value="forms submissions inbox contact responses leads" onSelect={() => go("/forms")}>
+              <Inbox />
+              <span>Forms</span>
             </CommandItem>
           )}
         </CommandGroup>

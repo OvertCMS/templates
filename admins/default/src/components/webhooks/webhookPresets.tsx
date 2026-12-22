@@ -546,6 +546,17 @@ export function hasDraftWebhookEvents(events: readonly string[]): boolean {
   return events.includes("*") || DRAFT_WEBHOOK_EVENTS.some((ev) => events.includes(ev));
 }
 
+/** True when the webhook fires each time a visitor submits a form. */
+export function hasFormSubmissionEvents(events: readonly string[]): boolean {
+  return events.includes("*") || events.includes("form.submitted");
+}
+
+export function stripFormSubmissionEvents(events: readonly string[]): string[] {
+  if (events.includes("*")) return [...DEPLOY_EVENTS];
+  const filtered = events.filter((ev) => ev !== "form.submitted");
+  return filtered.length > 0 ? filtered : [...DEPLOY_EVENTS];
+}
+
 export function stripDraftWebhookEvents(events: readonly string[]): string[] {
   if (events.includes("*")) {
     return [...DEPLOY_EVENTS];

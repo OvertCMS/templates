@@ -17,6 +17,7 @@ import type {
   VisibilitySettings,
   Webhook,
 } from "@/api/types";
+import { createDemoForms } from "./demoForms";
 
 const NOW = "2026-01-15T10:00:00Z";
 const ORG_ID = "01944b2a-7c00-7000-8000-000000000001";
@@ -471,6 +472,7 @@ async function parseBody(init?: RequestInit): Promise<Record<string, unknown>> {
 
 export function installDemoFetch(): void {
   const realFetch = window.fetch.bind(window);
+  const handleForms = createDemoForms(SITE_ID);
 
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const rawUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
@@ -629,6 +631,9 @@ export function installDemoFetch(): void {
         redirectCount: redirects.length,
       });
     }
+
+    const formsResponse = handleForms(url, method, await parseBody(init));
+    if (formsResponse) return formsResponse;
 
     if (path.endsWith("/schema")) {
       return jsonResponse({

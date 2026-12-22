@@ -443,4 +443,49 @@ describe("OperationsPage", () => {
     });
     expect(updatedPayloads[0]?.events).toEqual(["entry.published", "entry.unpublished"]);
   });
+
+  it("offers form events and warns when a deploy hook would fire on every submission", async () => {
+    fetchMock.mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === "/admin-api/v1/auth/me") return jsonResponse({ user: MOCK_USER, hasMfaEnabled: true });
+      if (url === "/admin-api/v1/sites") return jsonResponse({ sites: [MOCK_SITE] });
+      if (url === "/admin-api/v1/sites/default/webhooks") {
+        return jsonResponse({
+          webhooks: [
+            {
+              id: "wh-netlify",
+              siteId: "site-1",
+              name: "Netlify build",
+              url: "https://api.netlify.com/build_hooks/example",
+              events: ["entry.published", "form.submitted"],
+              enabled: true,
+              createdAt: "2026-01-01T00:00:00Z",
+              updatedAt: "2026-01-01T00:00:00Z",
+            },
+          ],
+        });
+      }
+      return jsonResponse({}, 404);
+    });
+    const user = userEvent.setup();
+    renderOps();
+
+    expect(await screen.findByText("Fires on form submissions")).toBeInTheDocument();
+    expect(screen.queryByText("Fires on draft saves")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /More actions for Netlify build/i }));
+    await user.click(await screen.findByRole("menuitem", { name: /Edit/i }));
+
+    const submitted = await screen.findByRole("checkbox", { name: /^form\.submitted/ });
+    expect(submitted).toBeChecked();
+    for (const name of [/^form\.created/, /^form\.updated/, /^form\.deleted/]) {
+      expect(screen.getByRole("checkbox", { name })).not.toBeChecked();
+    }
+    expect(screen.getByText(/Form submissions enabled on a deploy hook/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Remove submission events" }));
+    expect(submitted).not.toBeChecked();
+    expect(screen.queryByText(/Form submissions enabled on a deploy hook/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("checkbox", { name: /^All Events/ }));
+    expect(await screen.findByText(/All Events includes/)).toBeInTheDocument();
+  });
 });

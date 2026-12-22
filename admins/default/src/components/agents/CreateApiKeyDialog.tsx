@@ -131,6 +131,17 @@ const SCOPE_GROUPS: Array<{
       { scope: "media:delete", description: "Delete media" },
     ],
   },
+  {
+    // Core has no `form_submissions:write` scope and rejects a key that asks for it (422), so
+    // triaging submissions stays with signed-in people.
+    title: "Forms",
+    scopes: [
+      { scope: "forms:read", description: "Read form definitions and settings" },
+      { scope: "forms:write", description: "Create, change, and delete forms" },
+      { scope: "forms:submit", description: "Send submissions, including to forms that require an API key" },
+      { scope: "form_submissions:read", description: "Read what visitors submitted, including personal details" },
+    ],
+  },
 ];
 
 export function inferKeyEnv(keyPrefix: string): "live" | "test" {

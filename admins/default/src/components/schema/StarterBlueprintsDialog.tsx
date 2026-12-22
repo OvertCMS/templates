@@ -1,8 +1,6 @@
 import { useState } from "react";
-import { BookOpen, Boxes, Check, FileText, Globe, Layers, LayoutTemplate, Sparkles, type LucideIcon } from "lucide-react";
-import { toast } from "sonner";
-import { ApiError } from "@/api/client";
-import { schemaApi } from "@/api/endpoints";
+import { Bot, Check, FileText, Globe, Inbox, Layers, LayoutTemplate, Sparkles } from "lucide-react";
+import { BLUEPRINT_SETUP, blueprintMeta, useBlueprintInstaller } from "@/components/schema/blueprint-ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,82 +12,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { STARTER_BLUEPRINTS, type StarterBlueprint } from "@/lib/schema-meta";
+import { STARTER_BLUEPRINTS, type StarterBlueprint } from "@/lib/blueprints";
 import { cn } from "@/lib/utils";
-import { errorMessage } from "@/lib/errors";
 
 interface StarterBlueprintsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   siteSlug: string;
-  onApplied: () => Promise<void>;
 }
-
-const TEMPLATE_META: Record<string, { icon: LucideIcon; badge: string }> = {
-  "editorial-blog": { icon: FileText, badge: "Blog & Articles" },
-  "docs-hub": { icon: BookOpen, badge: "Documentation" },
-  "company-marketing": { icon: Globe, badge: "Landing Pages" },
-};
 
 export function StarterBlueprintsDialog({
   open,
   onOpenChange,
   siteSlug,
-  onApplied,
 }: StarterBlueprintsDialogProps) {
-  const [applyingId, setApplyingId] = useState<string | null>(null);
+  const { install, installingId: applyingId } = useBlueprintInstaller(siteSlug);
   const [selectedId, setSelectedId] = useState<string>(STARTER_BLUEPRINTS[0]?.id ?? "");
   const selected = STARTER_BLUEPRINTS.find((bp) => bp.id === selectedId) ?? STARTER_BLUEPRINTS[0];
 
   const handleApply = async (blueprint: StarterBlueprint) => {
-    setApplyingId(blueprint.id);
-    let created = 0;
-    let skipped = 0;
-    const errors: string[] = [];
-
-    try {
-      // 1. Create components first so PostTypes can reference them.
-      for (const comp of blueprint.components) {
-        try {
-          await schemaApi.createComponent(siteSlug, comp);
-          created++;
-        } catch (err) {
-          if (err instanceof ApiError && err.status === 409) {
-            skipped++;
-          } else {
-            errors.push(`${comp.label}: ${errorMessage(err, "failed")}`);
-          }
-        }
-      }
-
-      // 2. Create post types in order (e.g. authors before posts).
-      for (const pt of blueprint.postTypes) {
-        try {
-          await schemaApi.createPostType(siteSlug, pt);
-          created++;
-        } catch (err) {
-          if (err instanceof ApiError && err.status === 409) {
-            skipped++;
-          } else {
-            errors.push(`${pt.pluralName}: ${errorMessage(err, "failed")}`);
-          }
-        }
-      }
-
-      await onApplied();
-
-      if (errors.length > 0) {
-        toast.error(`Installed with ${errors.length} error(s): ${errors[0]}`);
-      } else if (created === 0 && skipped > 0) {
-        toast.info(`${blueprint.name} is already installed (${skipped} existing item${skipped === 1 ? "" : "s"} kept)`);
-      } else {
-        const skipMsg = skipped > 0 ? `, ${skipped} already existed` : "";
-        toast.success(`${blueprint.name} installed (${created} created${skipMsg})`);
-        onOpenChange(false);
-      }
-    } finally {
-      setApplyingId(null);
-    }
+    const { errors } = await install(blueprint);
+    if (errors.length === 0) onOpenChange(false);
   };
 
   return (
@@ -101,15 +44,15 @@ export function StarterBlueprintsDialog({
             Starter Templates
           </DialogTitle>
           <DialogDescription>
-            Install ready-made content models, reusable blocks and AI writing guidelines in one step. Anything you
-            already have is kept as is.
+            Install content models, reusable blocks, forms, search settings and AI writing instructions in one step.
+            Anything you already have is kept as is.
           </DialogDescription>
         </DialogHeader>
 
         <DialogBody className="space-y-5">
           <div role="radiogroup" aria-label="Starter template" className="grid gap-2.5 sm:grid-cols-3">
             {STARTER_BLUEPRINTS.map((bp) => {
-              const meta = TEMPLATE_META[bp.id] ?? { icon: Boxes, badge: "Starter" };
+              const meta = blueprintMeta(bp.id);
               const Icon = meta.icon;
               const isSelected = selected?.id === bp.id;
               return (
@@ -190,19 +133,44 @@ export function StarterBlueprintsDialog({
                   <p className="text-xs font-medium text-muted-foreground">
                     Reusable blocks ({selected.components.length})
                   </p>
-                  {selected.components.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">None</p>
-                  ) : (
-                    <ul className="space-y-1">
-                      {selected.components.map((c) => (
-                        <li key={c.slug} className="flex items-center gap-2 text-sm text-foreground">
-                          <Layers className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                          <span className="truncate">{c.label}</span>
-                          <code className="code-chip ml-auto shrink-0">{c.slug}</code>
+                  <ul className="space-y-1">
+                    {selected.components.map((c) => (
+                      <li key={c.slug} className="flex items-center gap-2 text-sm text-foreground">
+                        <Layers className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                        <span className="truncate">{c.label}</span>
+                        <code className="code-chip ml-auto shrink-0">{c.slug}</code>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground">Forms ({selected.forms.length})</p>
+                  <ul className="space-y-1">
+                    {selected.forms.map((form) => (
+                      <li key={form.slug} className="flex items-center gap-2 text-sm text-foreground">
+                        <Inbox className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                        <span className="truncate">{form.name}</span>
+                        <code className="code-chip ml-auto shrink-0">{form.slug}</code>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground">Also set up</p>
+                  <ul className="space-y-1.5">
+                    {BLUEPRINT_SETUP.map((item) => {
+                      const Icon = item.id === "visibility" ? Globe : Bot;
+                      return (
+                        <li key={item.id} className="flex gap-2 text-sm text-foreground">
+                          <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                          <span>
+                            {item.label}
+                            <span className="block text-xs leading-relaxed text-muted-foreground">{item.detail}</span>
+                          </span>
                         </li>
-                      ))}
-                    </ul>
-                  )}
+                      );
+                    })}
+                  </ul>
                 </div>
               </div>
             </section>

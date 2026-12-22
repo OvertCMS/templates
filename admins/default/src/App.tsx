@@ -12,7 +12,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { SiteProvider } from "@/contexts/SiteContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
-import { CAPABILITIES, type Capability } from "@/lib/rbac";
+import { CAPABILITIES, isUnrestrictedAccount, type Capability } from "@/lib/rbac";
 import { AcceptInvitePage } from "@/pages/AcceptInvitePage";
 import { AccountSecurityPage } from "@/pages/AccountSecurityPage";
 import { AgentsPage } from "@/pages/AgentsPage";
@@ -22,6 +22,8 @@ import { ContentListPage } from "@/pages/ContentListPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { EntryEditorPage } from "@/pages/EntryEditorPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
+import { FormInboxPage } from "@/pages/FormInboxPage";
+import { FormsPage } from "@/pages/FormsPage";
 import { MediaLibraryPage } from "@/pages/MediaLibraryPage";
 import { OperationsPage } from "@/pages/OperationsPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
@@ -75,21 +77,30 @@ function RedirectIfAuthed({ children }: { children: React.ReactNode }) {
 
 export function RequireCapability({
   anyOf,
+  unrestrictedOnly = false,
   children,
 }: {
   anyOf: Capability[];
+  /** Also require an account that isn't limited to specific collections (Core enforces the same). */
+  unrestrictedOnly?: boolean;
   children: React.ReactNode;
 }) {
-  const { can, isLoading } = useAuth();
+  const { can, isLoading, user } = useAuth();
   if (isLoading) return <FullPageLoader />;
-  const allowed = anyOf.some((cap) => can(cap));
+  const hasRole = anyOf.some((cap) => can(cap));
+  const restricted = unrestrictedOnly && !isUnrestrictedAccount(user);
+  const allowed = hasRole && !restricted;
   if (!allowed) {
     return (
       <div className="mx-auto max-w-lg py-12">
         <EmptyState
           icon={Lock}
           title="You don't have access to this area"
-          description="Your workspace role does not include permission to view or manage this section. Contact an administrator if you think this is a mistake."
+          description={
+            hasRole && restricted
+              ? "Your account is limited to specific collections, and this section covers the whole site. Contact an administrator if you think this is a mistake."
+              : "Your workspace role does not include permission to view or manage this section. Contact an administrator if you think this is a mistake."
+          }
           action={
             <Button asChild variant="outline">
               <Link to="/">Back to Home</Link>
@@ -215,6 +226,26 @@ export function App() {
                           }
                         />
                         <Route path="media" element={<MediaLibraryPage />} />
+                        <Route
+                          path="forms"
+                          element={
+                            <RequireCapability anyOf={[CAPABILITIES.FORM_READ]} unrestrictedOnly>
+                              <RouteErrorBoundary>
+                                <FormsPage />
+                              </RouteErrorBoundary>
+                            </RequireCapability>
+                          }
+                        />
+                        <Route
+                          path="forms/:formSlug"
+                          element={
+                            <RequireCapability anyOf={[CAPABILITIES.FORM_SUBMISSION_READ]} unrestrictedOnly>
+                              <RouteErrorBoundary>
+                                <FormInboxPage />
+                              </RouteErrorBoundary>
+                            </RequireCapability>
+                          }
+                        />
                         <Route path="content/:postType" element={<ContentListPage />} />
                         <Route path="content/:postType/new" element={<EntryEditorPage />} />
                         <Route path="content/:postType/:entryId" element={<EntryEditorPage />} />

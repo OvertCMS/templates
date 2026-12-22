@@ -204,6 +204,12 @@ const FRIENDLY: Record<string, string | ((e: ApiError) => string)> = {
   version_not_found: "That version is no longer available.",
   operation_not_found: "That operation is no longer available.",
 
+  // Forms
+  form_not_found: "This form no longer exists. It may have been deleted.",
+  submission_not_found: "This submission no longer exists. It may have been deleted.",
+  form_submission_not_found: "This submission no longer exists. It may have been deleted.",
+  form_slug_exists: "Another form already uses that form ID. Choose a different one.",
+
   // Media and uploads
   media_too_large: tooLarge,
   body_too_large: tooLarge,

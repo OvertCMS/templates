@@ -1481,7 +1481,6 @@ export function SchemaStudioPage() {
         open={blueprintsOpen}
         onOpenChange={setBlueprintsOpen}
         siteSlug={siteSlug}
-        onApplied={refetchSchema}
       />
 
       {/* Schema Versions Sheet */}

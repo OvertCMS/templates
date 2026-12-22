@@ -11,6 +11,7 @@ import {
   FileText,
   Home,
   Image as ImageIcon,
+  Inbox,
   KeyRound,
   LayoutTemplate,
   LogOut,
@@ -84,7 +85,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSite } from "@/contexts/SiteContext";
 import { useTheme, type ThemePreference } from "@/contexts/ThemeContext";
-import { CAPABILITIES, ROLE_META } from "@/lib/rbac";
+import { CAPABILITIES, ROLE_META, isUnrestrictedAccount } from "@/lib/rbac";
 import { cn, getInitials } from "@/lib/utils";
 import { errorMessage, isCancelled } from "@/lib/errors";
 
@@ -174,6 +175,7 @@ function AppShellInner() {
   const singletons = postTypes.filter((pt) => pt.kind === "singleton");
 
   const canReadMedia = can(CAPABILITIES.MEDIA_READ);
+  const canReadForms = can(CAPABILITIES.FORM_READ) && isUnrestrictedAccount(user);
   const canManageSchema = can(CAPABILITIES.SCHEMA_MANAGE);
   const canManageKeys = can(CAPABILITIES.API_KEY_MANAGE);
   const canManageUsers = can(CAPABILITIES.USER_MANAGE);
@@ -192,6 +194,11 @@ function AppShellInner() {
       return [{ label: "Home" }];
     }
     if (pathname === "/media") return [{ label: "Media" }];
+    if (pathname === "/forms") return [{ label: "Forms" }];
+    if (pathname.startsWith("/forms/")) {
+      const formSlug = decodeURIComponent(pathname.split("/")[2] || "");
+      return [{ label: "Forms", to: "/forms" }, { label: formSlug || "Submissions" }];
+    }
     if (pathname === "/schema") return [{ label: "Content Models" }];
     if (pathname === "/agents") return [{ label: "AI Agents" }];
     if (pathname === "/api-keys") return [{ label: "API Keys" }];
@@ -272,6 +279,8 @@ function AppShellInner() {
     });
     if (pathname.startsWith("/content/")) {
       navigate("/");
+    } else if (pathname.startsWith("/forms/")) {
+      navigate("/forms");
     }
     toast.success(`Switched to ${targetSite.name}`);
   };
@@ -378,6 +387,14 @@ function AppShellInner() {
                 <NavLinkItem to="/" icon={Home} label="Home" isActive={pathname === "/"} />
                 {canReadMedia && (
                   <NavLinkItem to="/media" icon={ImageIcon} label="Media" isActive={pathname === "/media"} />
+                )}
+                {canReadForms && (
+                  <NavLinkItem
+                    to="/forms"
+                    icon={Inbox}
+                    label="Forms"
+                    isActive={pathname === "/forms" || pathname.startsWith("/forms/")}
+                  />
                 )}
               </SidebarMenu>
             </SidebarGroupContent>

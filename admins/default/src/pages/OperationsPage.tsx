@@ -104,10 +104,12 @@ import {
   WEBHOOK_PRESETS,
   WebhookPresetPicker,
   hasDraftWebhookEvents,
+  hasFormSubmissionEvents,
   isDeployWebhookTarget,
   isPresetDefaultName,
   isPresetUrlTemplate,
   stripDraftWebhookEvents,
+  stripFormSubmissionEvents,
   type WebhookPreset,
 } from "@/components/webhooks/webhookPresets";
 import {
@@ -134,7 +136,7 @@ import {
 import { deliveryProblem, errorMessage, isCancelled } from "@/lib/errors";
 
 const WEBHOOK_EVENTS: ReadonlyArray<{ value: string; label: string; note?: string }> = [
-  { value: "*", label: "All Events (*)", note: "includes drafts" },
+  { value: "*", label: "All Events (*)", note: "includes drafts and form submissions" },
   { value: "entry.created", label: "entry.created", note: "new drafts" },
   { value: "entry.updated", label: "entry.updated", note: "draft saves" },
   { value: "entry.published", label: "entry.published" },
@@ -145,6 +147,10 @@ const WEBHOOK_EVENTS: ReadonlyArray<{ value: string; label: string; note?: strin
   { value: "entry.purged", label: "entry.purged" },
   { value: "media.created", label: "media.created" },
   { value: "media.deleted", label: "media.deleted" },
+  { value: "form.created", label: "form.created" },
+  { value: "form.updated", label: "form.updated" },
+  { value: "form.deleted", label: "form.deleted" },
+  { value: "form.submitted", label: "form.submitted", note: "every visitor submission" },
   { value: "schema.updated", label: "schema.updated" },
   { value: "site.updated", label: "site.updated" },
   { value: "site.visibility.updated", label: "site.visibility.updated" },
@@ -1686,6 +1692,16 @@ export function OperationsPage() {
                               Fires on draft saves
                             </Badge>
                           )}
+                          {isDeployWebhookTarget(wh.url) && hasFormSubmissionEvents(wh.events) && (
+                            <Badge
+                              variant="warning"
+                              size="sm"
+                              title="This deploy hook is subscribed to form.submitted (or *), so every visitor submission starts a build."
+                            >
+                              <AlertTriangle />
+                              Fires on form submissions
+                            </Badge>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -2078,6 +2094,37 @@ export function OperationsPage() {
                         onClick={() => setWhEvents((prev) => stripDraftWebhookEvents(prev))}
                       >
                         Remove draft events
+                      </Button>
+                    </div>
+                  )}
+                  {isDeployWebhookTarget(whUrl, whSelectedPresetId) && hasFormSubmissionEvents(whEvents) && (
+                    <div
+                      role="status"
+                      className="flex flex-wrap items-start justify-between gap-2.5 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2.5 text-xs text-foreground"
+                    >
+                      <div className="flex min-w-0 flex-1 items-start gap-2">
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
+                        <p className="leading-relaxed text-muted-foreground">
+                          <span className="font-medium text-foreground">Form submissions enabled on a deploy hook.</span>{" "}
+                          {whEvents.includes("*") ? (
+                            <>
+                              All Events includes <Code>form.submitted</Code>, which
+                            </>
+                          ) : (
+                            <>
+                              <Code>form.submitted</Code>
+                            </>
+                          )}{" "}
+                          fires for every visitor submission, so each one would start a build.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setWhEvents((prev) => stripFormSubmissionEvents(prev))}
+                      >
+                        Remove submission events
                       </Button>
                     </div>
                   )}
