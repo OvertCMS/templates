@@ -14,9 +14,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # OvertCMS Core release every template is tested against. Keep in sync with compose/stack.compose.yml.
-  OVERTCMS_CORE_REPO: OvertCMS/overt-cms-core
-  OVERTCMS_CORE_REF: v0.3.4
   NODE_VERSION: "24"
 
 jobs:
@@ -109,24 +106,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out OvertCMS Core ${{ env.OVERTCMS_CORE_REF }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ env.OVERTCMS_CORE_REPO }}
-          ref: ${{ env.OVERTCMS_CORE_REF }}
-          path: .overtcms-core
-          persist-credentials: false
+      - uses: ./.github/actions/setup-core
 
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: .overtcms-core/go.mod
-          cache-dependency-path: .overtcms-core/go.sum
-
-      - name: Build the overtcms CLI
-        working-directory: .overtcms-core
+      - name: Configure Core
         run: |
-          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bin/overtcms" ./cmd/overtcms
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           secret="$(openssl rand -hex 32)"
           echo "::add-mask::$secret"
           {
@@ -134,7 +117,6 @@ jobs:
             echo "OVERTCMS_DB_DSN=$RUNNER_TEMP/overtcms.db"
             echo "OVERTCMS_MEDIA_LOCAL_DIR=$RUNNER_TEMP/media"
           } >> "$GITHUB_ENV"
-          "$RUNNER_TEMP/bin/overtcms" version
 
       - name: Apply schema/schema.json
         run: overtcms schema apply --file schema/schema.json

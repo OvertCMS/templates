@@ -1,69 +1,47 @@
 # Contributing to OvertCMS Templates
 
-Thank you for helping grow the OvertCMS template catalog. New templates, fixes and improvements to existing ones are all welcome.
+New templates, fixes and improvements are all welcome. Everyone taking part follows our [Code of Conduct](./CODE_OF_CONDUCT.md).
 
-## Code of Conduct
+## Add a template
 
-All contributors and community members are expected to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
+1. **Open an issue** with the "New Template Proposal" form, so a maintainer can confirm the slug and category.
+2. **Copy the closest template** (`clients/ledger` or `clients/dock` for a static Astro site) to `clients/<slug>/` or `admins/<slug>/`, and follow the [Template Standard](./TEMPLATE_SPEC.md).
+3. **Fill in the kit:** `overtcms.template.json`, a one-page `README.md`, `.env.example`, `LICENSE` and `NOTICE`; clients also need `schema/schema.json` and `schema/seed.ndjson`.
+4. **Keep it neutral:** placeholder branding ("Acme", `example.com`), fictional sample content, no tracking.
+5. **Run the checks** below and open a pull request.
 
-## Proposing a new template
+You do not need to host a demo or edit any workflow. CI validates and builds every template it finds, and after the merge the template appears in the catalog with a live demo at `https://overtcms.github.io/templates/demos/<slug>/`, built from your schema and seed.
 
-1. **Open an issue first** using the "New template proposal" form. Describe the audience, the content model and the framework. This avoids duplicate work and lets maintainers confirm the category and slug.
-2. **Start from the closest existing template** (for a static site, `clients/ledger` or `clients/dock`) and read the [Template Standard](./TEMPLATE_SPEC.md). Every rule there is either checked by `scripts/validate-templates.mjs` or by CI.
-3. **Keep it neutral.** Use placeholder branding ("Acme", `example.com`), sample content that shows every feature, and no tracking or third-party services the user did not configure (web fonts from a public font service are fine; name them in the README and `NOTICE`).
-4. **Include the kit:** `overtcms.template.json`, a one-page `README.md`, `.env.example`, `LICENSE` and `NOTICE`, and for clients `schema/schema.json` and `schema/seed.ndjson`. Generated types (`src/lib/cms.d.ts`) and a brand file (`src/site.config.ts`) are recommended. A preview image, screenshots and a Dockerfile are optional.
-5. **Host a live demo** of your template on Vercel, Cloudflare Pages, Netlify, GitHub Pages, OvertCMS Cloud or any https host (a seed-preview build such as `npm run build:seed` works without a CMS) and put its URL in `links.demo`. The demo is your template's preview in the catalog.
+## Checks
 
-## Before opening a pull request
-
-Run the repository checks from the root:
+From the repository root (Node.js 22+):
 
 ```bash
-node scripts/generate-registry.mjs     # updates registry.json and the README catalog
+node scripts/generate-registry.mjs     # update registry.json and the README catalog
 node scripts/validate-templates.mjs    # must report 0 errors
 ```
 
-Then, inside the template you changed:
+Preview the gallery and your demo exactly as GitHub Pages serves them. Client demos need the `overtcms` CLI from [OvertCMS Core](https://github.com/OvertCMS/overt-cms-core/releases) on your `PATH` (or `OVERTCMS_BIN`), unless the template supports `OVERTCMS_SEED_PREVIEW`:
 
 ```bash
-npm ci
-npm test            # when the template has tests
-npm run build
+node scripts/build-pages.mjs pages-dist/templates --only clients/<slug>
+npx serve pages-dist                   # open /templates/
 ```
 
-For client templates, test against a real Core with the template's own schema and seed (the `overtcms` CLI comes from [OvertCMS Core](https://github.com/OvertCMS/overt-cms-core)):
+In the template folder, run `npm ci`, `npm test` (when it has tests) and `npm run build`. Clients with generated types also run:
 
 ```bash
-overtcms schema apply --db-driver=sqlite --db-dsn=/tmp/template.db --file schema/schema.json
-overtcms import --db-driver=sqlite --db-dsn=/tmp/template.db --in schema/seed.ndjson
 overtcms codegen --lang ts --from-file schema/schema.json --out src/lib/cms.d.ts --check
-OVERTCMS_DB_DRIVER=sqlite OVERTCMS_DB_DSN=/tmp/template.db overtcms serve
-OVERTCMS_URL=http://127.0.0.1:8080 npm run build
 ```
 
-Keep pull requests focused: one template or one fix per PR. Never commit `.env` files, API keys, tokens, build output or `node_modules`.
+Keep each pull request to one template or one fix. Never commit `.env` files, keys, build output or screenshots.
 
-## Licensing & Developer Certificate of Origin (DCO)
+## License and sign-off
 
-This repository is licensed under the [Apache License, Version 2.0](./LICENSE). Individual templates are Apache-2.0 or MIT, as stated in their own `LICENSE`. Under Section 5 of Apache 2.0, any Contribution intentionally submitted for inclusion is licensed under the license of the template it belongs to.
+This repository is licensed under [Apache-2.0](./LICENSE); a template may use MIT, as stated in its own `LICENSE`. Contributions are licensed under the license of the template they belong to. Third-party assets must be compatibly licensed and listed in the template's `NOTICE`. Templates must not use the OvertCMS name or logo as their own brand, see [TRADEMARK.md](./TRADEMARK.md).
 
-All commits must include a **Developer Certificate of Origin (DCO 1.1)** sign-off line (`git commit -s`):
+Sign off every commit with `git commit -s`. The `Signed-off-by` line certifies the [Developer Certificate of Origin 1.1](https://developercertificate.org/): you wrote the change, or have the right to submit it under the template's license.
 
-```text
-Signed-off-by: Your Name <your.email@example.com>
-```
+## Security
 
-By adding `Signed-off-by`, you certify that:
-- The contribution was created in whole or in part by you and you have the right to submit it under the template's open-source license; or
-- The contribution is based upon previous work covered by an appropriate open-source license and you have the right to submit the modified work; or
-- The contribution was provided directly to you by someone who certified the above.
-
-Third-party assets (fonts, icons, images, code) must be under a compatible license and attributed in the template's `NOTICE`.
-
-## Trademarks
-
-Templates must not use the OvertCMS name or logo as their own brand. See [TRADEMARK.md](./TRADEMARK.md).
-
-## Security Issues
-
-Never open a public issue or pull request for a security vulnerability. Follow [SECURITY.md](./SECURITY.md) instead.
+Never report a vulnerability in a public issue or pull request. Follow [SECURITY.md](./SECURITY.md).

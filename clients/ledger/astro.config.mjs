@@ -12,6 +12,7 @@ const { siteConfig } = await import("./src/site.config.ts");
 // with an OvertCMS webhook.
 export default defineConfig({
   site: siteConfig.url,
+  base: process.env.SITE_BASE || "/",
   output: "static",
   trailingSlash: "never",
   build: { format: "file" },

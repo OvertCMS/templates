@@ -7,9 +7,9 @@
 ```text
 admins/<slug>/            Admin templates: Admin plane (/admin-api/v1) UIs, runtime OVERTCMS_API_URL
 clients/<slug>/           Client templates: Delivery plane (/delivery/v1) sites, built from content
-compose/                  stack.compose.yml (Core + ADMIN + CLIENT on SQLite) and the bootstrap image
+compose/                  stack.compose.yml (pins the Core release; Core + ADMIN + CLIENT on SQLite) and the bootstrap image
 schemas/                  template.manifest.schema.json (JSON Schema Draft 2020-12)
-scripts/                  generate-registry.mjs, validate-templates.mjs, ci-matrix.mjs, stack-env.mjs
+scripts/                  generate-registry.mjs, validate-templates.mjs, build-pages.mjs (gallery + demos), ci-matrix.mjs, stack-env.mjs
 registry.json             Generated. Never edit by hand
 README.md                 The catalog between TEMPLATE_CATALOG markers is generated. Never edit it by hand
 ```
@@ -24,6 +24,7 @@ README.md                 The catalog between TEMPLATE_CATALOG markers is genera
 6. **Schema and seed move together.** Changing `schema/schema.json` means updating `schema/seed.ndjson`, regenerating `src/lib/cms.d.ts` and the code that reads the changed fields.
 7. **No secrets.** No keys, tokens or real `.env` files. `.env.example` uses empty values or safe local defaults.
 8. **Zero-dependency scripts.** Files in `scripts/` use only Node.js built-ins (Node 22+).
+9. **Live demos, not screenshots.** Every template builds into `https://overtcms.github.io/templates/demos/` with no workflow edits. Do not commit screenshots or preview images. Browser scripts that build URLs use `import.meta.env.BASE_URL`.
 
 ## Verification gate (run before opening or merging a PR)
 
@@ -31,6 +32,9 @@ README.md                 The catalog between TEMPLATE_CATALOG markers is genera
 # Repository checks (0 errors)
 node scripts/generate-registry.mjs --check
 node scripts/validate-templates.mjs
+
+# Gallery and every live demo (needs the overtcms CLI on PATH or OVERTCMS_BIN)
+node scripts/build-pages.mjs
 
 # Admin templates
 (cd admins/<slug> && npm ci && npm test && npm run build)
@@ -44,7 +48,7 @@ OVERTCMS_DB_DRIVER=sqlite OVERTCMS_DB_DSN=$DB OVERTCMS_BIND=127.0.0.1:8080 overt
 (cd clients/<slug> && npm ci && OVERTCMS_URL=http://127.0.0.1:8080 npm run build)
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same steps for every template against the Core release pinned in `OVERTCMS_CORE_REF`, then smoke-tests `compose/stack.compose.yml`. All third-party actions are pinned to full commit SHAs.
+CI (`.github/workflows/ci.yml`) runs the same steps for every template against the Core release pinned in `compose/stack.compose.yml`, then smoke-tests that stack. `.github/workflows/pages.yml` builds the gallery and demos on every pull request and deploys them from `main`. All third-party actions are pinned to full commit SHAs.
 
 ## Commits
 

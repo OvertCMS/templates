@@ -18,6 +18,7 @@ const { siteConfig } = await import("./src/site.config.ts");
 // (Cloudflare Pages, Netlify, Vercel, S3, nginx) and rebuild on publish with an OvertCMS webhook.
 export default defineConfig({
   site: siteConfig.url,
+  base: proc.env.SITE_BASE || "/",
   output: "static",
   trailingSlash: "never",
   build: {

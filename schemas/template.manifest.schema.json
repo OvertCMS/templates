@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/OvertCMS/templates/blob/main/schemas/template.manifest.schema.json",
   "title": "OvertCMS Template Manifest (Template Standard v1)",
-  "description": "Describes one template in the OvertCMS/templates monorepo. Every template folder (admins/<slug>/ or clients/<slug>/) contains an overtcms.template.json that validates against this schema. Only the identity fields, the license, the author and a live demo URL are required.",
+  "description": "Describes one template in the OvertCMS/templates monorepo. Every template folder (admins/<slug>/ or clients/<slug>/) contains an overtcms.template.json that validates against this schema. Only the identity fields, the license, the author and the planes are required.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["specVersion", "kind", "slug", "name", "summary", "category", "tags", "framework", "coreVersion", "license", "author", "planes", "links"],
+  "required": ["specVersion", "kind", "slug", "name", "summary", "category", "tags", "framework", "coreVersion", "license", "author", "planes"],
   "properties": {
     "$schema": {
       "type": "string",
@@ -74,12 +74,11 @@
     "links": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["demo"],
       "properties": {
         "demo": {
           "type": "string",
           "pattern": "^https://",
-          "description": "Required. A live, working demo of the template that the author hosts (Vercel, Cloudflare Pages, Netlify, GitHub Pages, OvertCMS Cloud or any https host). It is the template's preview in the catalog."
+          "description": "Live demo shown in the catalog. Defaults to the demo this repository hosts on GitHub Pages, https://overtcms.github.io/templates/demos/<slug>/ (admin-<slug> for admins). Set it only to point at another https site."
         },
         "docs": { "type": "string", "pattern": "^https://" }
       }
@@ -105,25 +104,6 @@
           "url": { "type": "string", "pattern": "^https://" }
         }
       }
-    },
-    "previewImage": {
-      "type": "string",
-      "pattern": "^preview\\.(?:png|webp)$",
-      "description": "Optional cover thumbnail at the template root: preview.png or preview.webp (1200x750 recommended, max 2 MiB)."
-    },
-    "screenshots": {
-      "type": "array",
-      "maxItems": 12,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["path", "caption"],
-        "properties": {
-          "path": { "type": "string", "pattern": "^screenshots/[a-z0-9][a-z0-9._-]*\\.(?:png|webp)$" },
-          "caption": { "type": "string", "minLength": 3, "maxLength": 120 }
-        }
-      },
-      "description": "Optional extra screenshots under screenshots/."
     },
     "schema": {
       "type": ["string", "null"],

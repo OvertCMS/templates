@@ -11,12 +11,6 @@
   "coreVersion": ">=0.1.0",
   "license": "Apache-2.0",
   "author": { "name": "OvertCMS", "url": "https://overtcms.com", "github": "OvertCMS" },
-  "previewImage": "preview.png",
-  "screenshots": [
-    { "path": "screenshots/quickstart.png", "caption": "Documentation guide with sidebar navigation, steps, code blocks and Markdown export" },
-    { "path": "screenshots/api-reference.png", "caption": "Interactive OpenAPI 3 reference generated from CMS api_specs entries" },
-    { "path": "screenshots/dark-mode.png", "caption": "Dark mode theme with callouts, components and syntax highlighting" }
-  ],
   "planes": ["delivery"],
   "schema": "schema/schema.json",
   "seed": "schema/seed.ndjson",
@@ -51,6 +45,13 @@
       "scope": "build"
     },
     {
+      "name": "SITE_BASE",
+      "description": "Path prefix for built assets when the site is not served from a domain root. The GitHub Pages demo build sets it.",
+      "required": false,
+      "default": "/",
+      "scope": "build"
+    },
+    {
       "name": "SITE_NAME",
       "description": "Brand name. All other SITE_* overrides are listed in .env.example and src/site.config.ts.",
       "required": false,
@@ -71,7 +72,7 @@
   },
   "compatibleAdmins": ["*"],
   "links": {
-    "demo": "https://docs.overtcms.com",
+    "demo": "https://overtcms.github.io/templates/demos/docs/",
     "docs": "https://docs.overtcms.com"
   }
 }

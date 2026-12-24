@@ -1,7 +1,6 @@
 # OvertCMS Admin — Design System v2
 
-Calm, dense-where-useful developer & editorial tooling, in the spirit of Vercel,
-Linear and Sanity Studio. Monochrome by default, one brand accent used sparingly,
+Calm, dense-where-useful developer & editorial tooling. Monochrome by default, one brand accent used sparingly,
 hairline borders, deliberate surface hierarchy, and both themes treated as first-class.
 
 Tokens live in [`src/index.css`](src/index.css) and [`tailwind.config.ts`](tailwind.config.ts).
@@ -108,7 +107,7 @@ Chrome: sidebar 256px by default (resizable 224–360, icon rail 52px) with 36px
 | Pattern            | Use                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------- |
 | `PageHeader`       | Exactly one per page. `title`, `description`, `actions` (primary last), optional `icon`, `eyebrow`, `badge`, and `children` for an underline `TabsList`. |
-| `SettingsSection`  | Vercel-style settings card: title/description/content + footer band (`footerHint` left, `footer` actions right). `tone="danger"` for danger zones. |
+| `SettingsSection`  | Settings card: title/description/content + footer band (`footerHint` left, `footer` actions right). `tone="danger"` for danger zones. |
 | `SettingRow`       | Label+description left, control right; stack inside `divide-y`.                         |
 | `SectionHeader`    | Heading for a group on a page (not a card).                                              |
 | `ListFrame`        | Bordered list with hairline dividers for non-tabular lists.                              |

@@ -9,7 +9,7 @@
 
   <h1>OvertCMS™ Templates</h1>
 
-  <p>Open-source admin and client templates for <a href="https://github.com/OvertCMS/overt-cms-core">OvertCMS Core</a>. Pick an admin, pick a client, and run the whole stack with one command. Every template follows the same <a href="./TEMPLATE_SPEC.md">Template Standard</a>, so any admin works with any client.</p>
+  <p>Open-source admin and client templates for <a href="https://github.com/OvertCMS/overt-cms-core">OvertCMS Core</a>. Every template has a live demo, and any admin works with any client.</p>
 
   <p>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0" /></a>
@@ -27,50 +27,8 @@
   </p>
 </div>
 
-## How the pieces fit
-
-OvertCMS Core is one engine with three planes. Templates plug into it from either side:
-
-- **Admin templates** (`admins/<slug>`) are authoring UIs for people. They talk to the **Admin plane** (`/admin-api/v1`) and read the Core address from `OVERTCMS_API_URL` at runtime.
-- **Client templates** (`clients/<slug>`) are sites and apps for readers. They read published content from the **Delivery plane** (`/delivery/v1`). Each one ships its content model (`schema/schema.json`), sample content (`schema/seed.ndjson`), generated types (`src/lib/cms.d.ts`) and a single brand file (`src/site.config.ts`).
-- AI agents use the **Agent plane** (`/agent/v1`, `/mcp`) directly. No template is required.
-
-Admins never assume a particular client, and clients never assume a particular admin.
-
-## Quickstart
-
-### Run a full stack locally
-
-You need Docker with Compose 2.24 or newer, and Node.js 22 or newer.
-
-```bash
-git clone https://github.com/OvertCMS/templates.git overtcms-templates
-cd overtcms-templates
-node scripts/stack-env.mjs
-ADMIN=default CLIENT=docs docker compose -f compose/stack.compose.yml up --build
-```
-
-`scripts/stack-env.mjs` writes `compose/.env` with a fresh secret key and setup token, and prints the token. On first start the stack applies the client's schema and imports its sample content.
-
-| Service | URL | What it is |
-| :--- | :--- | :--- |
-| Admin | http://localhost:3000 | The `ADMIN` template. Paste the setup token to create the owner account. |
-| Client | http://localhost:4321 | The `CLIENT` template, built from the seeded content. |
-| Core | http://localhost:8080 | OvertCMS Core on SQLite (`/delivery/v1`, `/admin-api/v1`, `/mcp`). |
-
-Swap `ADMIN` for any admin, and `CLIENT` for any client that ships a Dockerfile (`docs`). To try another client against the stack, run `OVERTCMS_URL=http://localhost:8080 npm run dev` in its folder; its README covers the schema and seed. `docker compose -f compose/stack.compose.yml down -v` resets everything.
-
-### Start a project from one template
-
-```bash
-npx degit OvertCMS/templates/clients/docs my-docs
-cd my-docs
-cp .env.example .env
-npm ci
-npm run dev
-```
-
-Each template's README covers setup, branding, content workflow and deployment.
+- **Admin templates** (`admins/<slug>`) are authoring UIs on Core's Admin plane (`/admin-api/v1`).
+- **Client templates** (`clients/<slug>`) are sites built from published content on the Delivery plane (`/delivery/v1`). Each ships its content model and sample content.
 
 ## Template catalog
 
@@ -80,51 +38,50 @@ Each template's README covers setup, branding, content workflow and deployment.
 | Template | Kind | Category | Framework | Live Demo | Description | Start from it |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [Default Admin](./admins/default) | admin | general | react-vite | [Live Demo](https://overtcms.github.io/templates/demos/admin-default/) | The official OvertCMS Admin: schema-driven editing, rich text with blocks, live collaboration, media, users, API keys and visibility settings. | `npx degit OvertCMS/templates/admins/default my-admin` |
-| [Dock](./clients/dock) | client | personal | astro | [Live Demo](https://dock.templates.overtcms.com) | A résumé-style portfolio with a spring-magnifying dock: photo grid, experience cards with logos, video project cards, a timeline and a blog, all built from reorderable, editable blocks. Inspired by [Dillion Verma](https://dillion.io). | `npx degit OvertCMS/templates/clients/dock my-dock` |
-| [Docs](./clients/docs) | client | documentation | astro | [Live Demo](https://docs.overtcms.com) | Static Astro documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API. | `npx degit OvertCMS/templates/clients/docs my-docs` |
-| [Ledger](./clients/ledger) | client | personal | astro | [Live Demo](https://ledger.templates.overtcms.com) | A quiet one-column personal site set at 14/20: labelled rows for work, software and writing, a glass contents pill on posts, RSS and llms.txt, built as static Astro. Inspired by [Benji Taylor](https://benji.org). | `npx degit OvertCMS/templates/clients/ledger my-ledger` |
-
-### Previews
-
-| [Default Admin](./admins/default) (admin) | [Dock](./clients/dock) (client) | [Docs](./clients/docs) (client) | [Ledger](./clients/ledger) (client) |
-| :---: | :---: | :---: | :---: |
-| [![Default Admin preview](./admins/default/preview.png)](./admins/default)<br/>[Template README](./admins/default) · [Live Demo](https://overtcms.github.io/templates/demos/admin-default/) | [![Dock preview](./clients/dock/preview.png)](./clients/dock)<br/>[Template README](./clients/dock) · [Live Demo](https://dock.templates.overtcms.com) | [![Docs preview](./clients/docs/preview.png)](./clients/docs)<br/>[Template README](./clients/docs) · [Live Demo](https://docs.overtcms.com) | [![Ledger preview](./clients/ledger/preview.png)](./clients/ledger)<br/>[Template README](./clients/ledger) · [Live Demo](https://ledger.templates.overtcms.com) |
+| [Dock](./clients/dock) | client | personal | astro | [Live Demo](https://overtcms.github.io/templates/demos/dock/) | A résumé-style portfolio with a spring-magnifying dock: photo grid, experience cards with logos, video project cards, a timeline and a blog, all built from reorderable, editable blocks. Inspired by [Dillion Verma](https://dillion.io). | `npx degit OvertCMS/templates/clients/dock my-dock` |
+| [Docs](./clients/docs) | client | documentation | astro | [Live Demo](https://overtcms.github.io/templates/demos/docs/) | Static Astro documentation site with sidebar, search, OpenAPI reference, Mermaid, llms.txt and feeds, built from the Delivery API. | `npx degit OvertCMS/templates/clients/docs my-docs` |
+| [Ledger](./clients/ledger) | client | personal | astro | [Live Demo](https://overtcms.github.io/templates/demos/ledger/) | A quiet one-column personal site set at 14/20: labelled rows for work, software and writing, a glass contents pill on posts, RSS and llms.txt, built as static Astro. Inspired by [Benji Taylor](https://benji.org). | `npx degit OvertCMS/templates/clients/ledger my-ledger` |
 
 <!-- TEMPLATE_CATALOG:END -->
 
 The same data is available as [`registry.json`](./registry.json) for tools and installers.
 
-## Build your own template
+## Quickstart
 
-1. Read the [Template Standard](./TEMPLATE_SPEC.md) and copy the closest existing template (`clients/ledger` or `clients/dock` for a static Astro site).
-2. Fill in `overtcms.template.json` (schema: [`schemas/template.manifest.schema.json`](./schemas/template.manifest.schema.json)). Only identity fields, the license, the author and `links.demo` are required, plus `schema` and `seed` for clients.
-3. Host a live demo (Vercel, Cloudflare Pages, Netlify, GitHub Pages or OvertCMS Cloud) and put its URL in `links.demo`. It is your template's preview; a preview image and screenshots are optional.
-4. Run the checks:
+### Start from one template
 
-   ```bash
-   node scripts/generate-registry.mjs
-   node scripts/validate-templates.mjs
-   ```
-
-5. Open a pull request. CI applies your schema and seed to a real OvertCMS Core, checks the generated types, and builds your template.
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for the review process and DCO sign-off.
-
-## Repository layout
-
-```text
-admins/<slug>/            Admin templates (Admin plane UIs)
-clients/<slug>/           Client templates (Delivery plane sites)
-compose/                  One-command local stack (Core + admin + client)
-schemas/                  JSON Schema for overtcms.template.json
-scripts/                  Registry generator, validator, stack secrets
-registry.json             Generated catalog of every template
-TEMPLATE_SPEC.md          OvertCMS Template Standard v1
+```bash
+npx degit OvertCMS/templates/clients/dock my-site
+cd my-site
+npm ci
+npm run dev:seed        # sample content, no CMS needed
 ```
 
-## License and governance
+Each template's README covers setup, branding, content and deployment.
 
-- **License:** [Apache License 2.0](./LICENSE) (see also [NOTICE](./NOTICE)). Each template carries its own `LICENSE` and `NOTICE`, so a copied template stays properly licensed.
-- **Trademarks:** OvertCMS™ name and logo use is covered by [TRADEMARK.md](./TRADEMARK.md). Templates ship with neutral placeholder branding ("Acme") for you to replace.
-- **Security:** Report vulnerabilities privately as described in [SECURITY.md](./SECURITY.md).
-- **Contributing:** See [CONTRIBUTING.md](./CONTRIBUTING.md) and the [Code of Conduct](./CODE_OF_CONDUCT.md).
+### Run the full stack
+
+With Docker Compose 2.24+ and Node.js 22+:
+
+```bash
+git clone https://github.com/OvertCMS/templates.git overtcms-templates
+cd overtcms-templates
+node scripts/stack-env.mjs      # writes compose/.env and prints the setup token
+ADMIN=default CLIENT=docs docker compose -f compose/stack.compose.yml up --build
+```
+
+| Service | URL | |
+| :--- | :--- | :--- |
+| Admin | http://localhost:3000 | Paste the setup token to create the owner account |
+| Client | http://localhost:4321 | Built from the client's sample content |
+| Core | http://localhost:8080 | OvertCMS Core on SQLite |
+
+`CLIENT` can be any client with a Dockerfile (`docs`). `docker compose -f compose/stack.compose.yml down -v` starts over.
+
+## Contribute a template
+
+Add `clients/<slug>/` or `admins/<slug>/` with a manifest (clients also a schema and seed) and open a pull request. CI validates and builds it; once merged, it joins the catalog and its live demo is published automatically. No workflow edits, hosting or screenshots needed. Start with [CONTRIBUTING.md](./CONTRIBUTING.md) and the [Template Standard](./TEMPLATE_SPEC.md).
+
+## License
+
+[Apache License 2.0](./LICENSE), see [NOTICE](./NOTICE). Each template carries its own `LICENSE` and `NOTICE`. The OvertCMS™ name and logo are covered by [TRADEMARK.md](./TRADEMARK.md). Report vulnerabilities as described in [SECURITY.md](./SECURITY.md).

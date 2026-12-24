@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * Vercel-style settings card:
+ * Settings card:
  *
  *   ┌──────────────────────────────────────────────┐
  *   │ Title                                [action]│

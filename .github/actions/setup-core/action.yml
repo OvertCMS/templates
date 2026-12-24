@@ -1,0 +1,20 @@
+name: Set up OvertCMS Core
+description: Installs the overtcms CLI from the Core release pinned in compose/stack.compose.yml, verified against its checksums.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        version="$(sed -nE 's/.*overt-cms-core:([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' "$GITHUB_WORKSPACE/compose/stack.compose.yml" | head -n 1)"
+        test -n "$version"
+        name="overtcms_${version}_linux_$([ "$RUNNER_ARCH" = ARM64 ] && echo arm64 || echo amd64)"
+        release="https://github.com/OvertCMS/overt-cms-core/releases/download/v${version}"
+        mkdir -p "$RUNNER_TEMP/core"
+        cd "$RUNNER_TEMP/core"
+        curl -fsSL --retry 3 -O "$release/$name.tar.gz" -O "$release/checksums.txt"
+        grep " $name.tar.gz\$" checksums.txt | sha256sum --check --strict -
+        tar -xzf "$name.tar.gz" --strip-components=1
+        echo "$RUNNER_TEMP/core" >> "$GITHUB_PATH"
+        ./overtcms version
