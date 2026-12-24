@@ -1,12 +1,14 @@
 /** Default OvertCMS Core origin for local development (`overtcms serve`). */
 export const DEFAULT_OVERTCMS_URL = "http://127.0.0.1:8080";
 
-/** Fresh window for dev-mode Delivery reads, in seconds. Builds fetch once. */
-export const TTL_SECONDS = 10;
+/** Fresh window for Delivery reads, in seconds. `astro dev` asks every time, so an edit shows at once. */
+export const TTL_SECONDS = import.meta.env.DEV ? 0 : 10;
 
 export interface CmsConfig {
   /** Delivery API base, for example `https://cms.example.com/delivery/v1`. */
   deliveryUrl: string;
+  /** Which site of the Core to read, when it holds several (`OVERTCMS_SITE`). Core uses its default site otherwise. */
+  siteSlug?: string;
   /** Optional `public_read` API key when Core sets OVERTCMS_DELIVERY_REQUIRE_API_KEY=true. */
   apiKey?: string;
   /**
@@ -17,7 +19,7 @@ export interface CmsConfig {
   seedPreview: boolean;
 }
 
-type EnvKey = "OVERTCMS_URL" | "OVERTCMS_DELIVERY_URL" | "OVERTCMS_DELIVERY_API_KEY" | "OVERTCMS_SEED_PREVIEW";
+type EnvKey = "OVERTCMS_URL" | "OVERTCMS_SITE" | "OVERTCMS_DELIVERY_URL" | "OVERTCMS_DELIVERY_API_KEY" | "OVERTCMS_SEED_PREVIEW";
 
 function readEnv(key: EnvKey): string | undefined {
   const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
@@ -40,6 +42,7 @@ export function getConfig(): CmsConfig {
   const seed = (readEnv("OVERTCMS_SEED_PREVIEW") ?? "").toLowerCase();
   return {
     deliveryUrl,
+    siteSlug: readEnv("OVERTCMS_SITE"),
     apiKey: readEnv("OVERTCMS_DELIVERY_API_KEY"),
     seedPreview: seed === "1" || seed === "true" || seed === "yes",
   };

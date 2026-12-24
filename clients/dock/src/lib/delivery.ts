@@ -137,6 +137,7 @@ export class Delivery implements ContentSource {
 
   private authHeaders(): Record<string, string> {
     const headers: Record<string, string> = {};
+    if (this.config.siteSlug) headers["x-overtcms-site"] = this.config.siteSlug;
     if (this.config.apiKey) headers.authorization = `Bearer ${this.config.apiKey}`;
     return headers;
   }
@@ -178,8 +179,9 @@ export class Delivery implements ContentSource {
   async visibility(): Promise<PublicVisibility | null> {
     try {
       return await this.request<PublicVisibility>("visibility");
-    } catch {
-      return null;
+    } catch (error) {
+      if (error instanceof DeliveryError && error.status === 404) return null;
+      throw error;
     }
   }
 
@@ -204,19 +206,18 @@ export class Delivery implements ContentSource {
     return { public: pub, files: { robots, sitemap, rss, llms, llmsFull } };
   }
 
-  /** A plain-text file from the CMS origin, for example `/robots.txt`; null when Core answers with an error. */
+  /** A plain-text file from the Delivery API (e.g. `robots.txt`, `sitemap.xml`), honoring prefixed proxy URLs. */
   async textArtifact(rootPath: string): Promise<string | null> {
-    try {
-      const target = new URL(rootPath, this.origin).toString();
-      const res = await cachedFetch(target, {
-        headers: this.authHeaders(),
-        accept: "text/plain, application/xml;q=0.9, */*;q=0.8",
-        ttl: TTL_SECONDS,
-      });
-      return res.status >= 200 && res.status < 300 ? res.body : null;
-    } catch {
-      return null;
-    }
+    const clean = rootPath.replace(/^\/+/, "").replace(/^delivery\/v1\/+/, "");
+    const target = this.url(clean);
+    const res = await cachedFetch(target, {
+      headers: this.authHeaders(),
+      accept: "text/plain, application/xml;q=0.9, */*;q=0.8",
+      ttl: TTL_SECONDS,
+    });
+    if (res.status === 404) return null;
+    if (res.status >= 200 && res.status < 300) return res.body;
+    throw new DeliveryError(`Delivery API answered ${res.status} for ${clean}`, res.status);
   }
 
   /**
@@ -261,8 +262,9 @@ export class Delivery implements ContentSource {
     try {
       const body = await this.request<{ redirects?: unknown[]; items?: unknown[] }>("redirects");
       return normalizeRedirects(body.redirects ?? body.items ?? []);
-    } catch {
-      return [];
+    } catch (error) {
+      if (error instanceof DeliveryError && error.status === 404) return [];
+      throw error;
     }
   }
 
