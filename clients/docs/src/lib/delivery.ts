@@ -109,6 +109,7 @@ export class Delivery {
 
   private authHeaders(): Record<string, string> {
     const headers: Record<string, string> = {};
+    if (this.config.siteSlug) headers["x-overtcms-site"] = this.config.siteSlug;
     if (this.config.apiKey) headers.authorization = `Bearer ${this.config.apiKey}`;
     return headers;
   }
@@ -150,10 +151,11 @@ export class Delivery {
     }
   }
 
-  /** Fetches a plain-text or XML visibility artifact from the CMS origin (e.g., `/robots.txt`, `/delivery/v1/llms.txt`). */
+  /** Fetches a plain-text or XML visibility artifact from the Delivery API (e.g., `robots.txt`, `llms.txt`). */
   async textArtifact(rootPath: string): Promise<string | null> {
     try {
-      const target = new URL(rootPath, this.origin).toString();
+      const clean = rootPath.replace(/^\/+/, "").replace(/^delivery\/v1\/+/, "");
+      const target = this.url(clean);
       const res = await cachedFetch(target, {
         headers: this.authHeaders(),
         accept: "text/plain, application/xml, text/xml;q=0.9, */*;q=0.8",

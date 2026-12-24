@@ -42,7 +42,14 @@ function remember(key: string, value: CachedResponse) {
 async function fetchOrigin(url: string, opts: FetchOptions, previous?: CachedResponse | null): Promise<CachedResponse> {
   const headers: Record<string, string> = { accept: opts.accept ?? "application/json", ...opts.headers };
   if (previous?.etag && previous.status === 200) headers["if-none-match"] = previous.etag;
-  const res = await fetch(url, { headers });
+  let res!: Response;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    res = await fetch(url, { headers });
+    if (res.status !== 429 || attempt === 3) break;
+    const retryAfter = Number(res.headers.get("retry-after"));
+    const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 10_000) : 500 * 2 ** attempt;
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
   const now = Date.now();
   if (res.status === 304 && previous) {
     return { ...previous, at: now };
