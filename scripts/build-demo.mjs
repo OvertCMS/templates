@@ -118,17 +118,68 @@ const isRootRelative = (url) => /^\/(?!\/)/.test(url);
 
 /** Splits HTML so tags can be edited without touching script bodies or comments. */
 function mapTags(html, edit) {
-  return html
-    .split(/(<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>)/i)
-    .map((part) => {
-      if (part.startsWith("<!--")) return part;
-      if (/^<script\b/i.test(part)) {
-        const end = part.indexOf(">") + 1;
-        return part.slice(0, end).replace(TAG, edit) + part.slice(end);
+  const lower = html.toLowerCase();
+  const out = [];
+  let cursor = 0;
+
+  while (cursor < html.length) {
+    const commentIdx = lower.indexOf("<!--", cursor);
+    const scriptIdx = lower.indexOf("<script", cursor);
+    let next = -1;
+    let kind = "";
+
+    if (commentIdx !== -1 && (scriptIdx === -1 || commentIdx < scriptIdx)) {
+      next = commentIdx;
+      kind = "comment";
+    } else if (scriptIdx !== -1) {
+      next = scriptIdx;
+      kind = "script";
+    }
+
+    if (next === -1) {
+      out.push(html.slice(cursor).replace(TAG, edit));
+      break;
+    }
+
+    if (next > cursor) {
+      out.push(html.slice(cursor, next).replace(TAG, edit));
+    }
+
+    if (kind === "comment") {
+      const end = lower.indexOf("-->", next + 4);
+      const stop = end === -1 ? html.length : end + 3;
+      out.push(html.slice(next, stop));
+      cursor = stop;
+    } else {
+      const afterName = html[next + 7];
+      if (afterName && !/[\s/>]/.test(afterName)) {
+        out.push(html.slice(next, next + 7));
+        cursor = next + 7;
+        continue;
       }
-      return part.replace(TAG, edit);
-    })
-    .join("");
+      const openEnd = html.indexOf(">", next);
+      if (openEnd === -1) {
+        out.push(html.slice(next));
+        break;
+      }
+      out.push(html.slice(next, openEnd + 1).replace(TAG, edit));
+      const closeStart = lower.indexOf("</script", openEnd + 1);
+      if (closeStart === -1) {
+        out.push(html.slice(openEnd + 1));
+        break;
+      }
+      const closeEnd = html.indexOf(">", closeStart + 8);
+      const stop = closeEnd === -1 ? html.length : closeEnd + 1;
+      out.push(html.slice(openEnd + 1, stop));
+      cursor = stop;
+    }
+  }
+
+  return out.join("");
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /** Moves root-relative URLs, and absolute URLs on the Pages origin, under `base`. */
@@ -143,8 +194,9 @@ function rebase(root, base) {
     // Other attributes (data-src, data-copy-page, content) hold a URL when it names a built file.
     return URL_ATTRS.has(name) || (value !== "/" && servedFile(root, value)) ? move(value) : value;
   };
-  const escaped = ORIGIN.replace(/[.]/g, "\\$&");
-  const absolute = new RegExp(`${escaped}(?![\\w.:-])(?!${PAGES_PATH.replace(/\/$/, "")}(?![\\w-]))`, "g");
+  const escapedOrigin = escapeRegExp(ORIGIN);
+  const escapedPages = escapeRegExp(PAGES_PATH.replace(/\/$/, ""));
+  const absolute = new RegExp(`${escapedOrigin}(?![\\w.:-])(?!${escapedPages}(?![\\w-]))`, "g");
 
   for (const file of files(root)) {
     const type = extname(file);
