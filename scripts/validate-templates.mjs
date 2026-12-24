@@ -9,16 +9,16 @@
  *   1. overtcms.template.json validates against schemas/template.manifest.schema.json
  *      (built-in JSON Schema Draft 2020-12 validator for the keywords that schema uses).
  *   2. Folder, slug and kind agree; required files exist; licenses match; optional files the
- *      manifest names (preview image, screenshots, types, site config, Dockerfile) exist.
+ *      manifest names (types, site config, Dockerfile) exist; Pages demo links are correct.
  *   3. Client templates: schema/schema.json and schema/seed.ndjson are well-formed and
  *      consistent with each other; .env.example documents every manifest env var.
  *   4. registry.json and the README.md catalog are in sync with the manifests.
- *   5. No secrets, private keys, internal hostnames or stale brand lock-in anywhere.
+ *   5. No secrets, private keys, internal hostnames or brand lock-in anywhere.
  */
 import { execFileSync } from "node:child_process";
-import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
-import { buildRegistry, discoverTemplates, renderReadme, renderRegistry, ROOT } from "./generate-registry.mjs";
+import { buildRegistry, demoUrl, discoverTemplates, PAGES_URL, renderReadme, renderRegistry, ROOT } from "./generate-registry.mjs";
 
 const errors = [];
 const warnings = [];
@@ -223,49 +223,6 @@ function checkSchemaAndSeed(template) {
   }
 }
 
-function checkRasterImage(templatePath, relFile, where, label) {
-  const full = join(templatePath, relFile);
-  let fd;
-  try {
-    fd = openSync(full, "r");
-  } catch {
-    fail(where, `${label} ${relFile} does not exist`);
-    return;
-  }
-  try {
-    const { size } = fstatSync(fd);
-    if (size === 0) {
-      fail(where, `${label} ${relFile} is empty`);
-      return;
-    }
-    if (size > 2_000_000) {
-      fail(where, `${label} ${relFile} exceeds 2 MiB (${size} bytes)`);
-      return;
-    }
-    const header = Buffer.alloc(12);
-    const bytesRead = readSync(fd, header, 0, 12, 0);
-    const isPng =
-      bytesRead >= 8 &&
-      header[0] === 0x89 &&
-      header[1] === 0x50 &&
-      header[2] === 0x4e &&
-      header[3] === 0x47 &&
-      header[4] === 0x0d &&
-      header[5] === 0x0a &&
-      header[6] === 0x1a &&
-      header[7] === 0x0a;
-    const isWebp =
-      bytesRead >= 12 &&
-      header.subarray(0, 4).toString("ascii") === "RIFF" &&
-      header.subarray(8, 12).toString("ascii") === "WEBP";
-    if (!isPng && !isWebp) {
-      fail(where, `${label} ${relFile} must be a valid PNG or WebP screenshot`);
-    }
-  } finally {
-    closeSync(fd);
-  }
-}
-
 function checkTemplate(template) {
   const where = template.relPath;
   if (!template.manifest) {
@@ -283,12 +240,8 @@ function checkTemplate(template) {
   for (const key of ["types", "siteConfig"]) {
     if (typeof m[key] === "string" && !existsSync(join(template.path, m[key]))) fail(where, `${key} ${m[key]} does not exist`);
   }
-  if (m.previewImage) checkRasterImage(template.path, m.previewImage, where, "previewImage");
-  for (const shot of m.screenshots ?? []) {
-    if (shot && typeof shot.path === "string") {
-      checkRasterImage(template.path, shot.path, where, "screenshot");
-    }
-  }
+  if (m.kind === "client" && m.slug?.startsWith("admin-")) fail(where, 'client slugs must not start with "admin-": demos/admin-<slug>/ is reserved for admin templates');
+  if (m.links?.demo?.startsWith(PAGES_URL) && m.links.demo !== demoUrl(m)) fail(`${where}/overtcms.template.json`, `links.demo on GitHub Pages must be ${demoUrl(m)}`);
 
   const licensePath = join(template.path, "LICENSE");
   if (existsSync(licensePath) && LICENSE_MARKERS[m.license] && !LICENSE_MARKERS[m.license].test(readFileSync(licensePath, "utf8"))) {
@@ -341,7 +294,6 @@ const SECRET_PATTERNS = [
 ];
 const PRIVATE_PATTERNS = [
   { name: "internal hostname", re: /\bhttps?:\/\/(?!host\.docker\.internal\b)[a-z0-9.-]+\.(?:internal|corp|lan|intranet)\b/i },
-  { name: "legacy organisation name", re: /we{2}lkit/i },
   { name: "private network URL", re: /https?:\/\/(?:10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)\b/ },
 ];
 // The official OvertCMS docs domain must not be baked into client template source.

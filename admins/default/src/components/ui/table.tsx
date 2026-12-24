@@ -2,9 +2,8 @@ import type { ComponentPropsWithRef } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Data table. Wrap in <TableFrame> to get the standard bordered, rounded container
- * (Vercel/Linear list look). Rows are 44px tall with 13px text; header is a quiet
- * 36px band in sentence case.
+ * Data table. Wrap in <TableFrame> to get the standard bordered, rounded container.
+ * Rows are 44px tall with 13px text; the header is a quiet 36px band in sentence case.
  */
 export function TableFrame({ className, ...props }: ComponentPropsWithRef<"div">) {
   return (

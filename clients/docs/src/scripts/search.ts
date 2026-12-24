@@ -30,9 +30,12 @@ interface SearchIndex {
   operations: OpDoc[];
 }
 
+/** Path the site is served under: "" at a domain root, "/docs" when built with SITE_BASE=/docs/. */
+const BASE = import.meta.env.BASE_URL.replace(/\/+$/, "");
+
 let index: Promise<SearchIndex> | undefined;
 function loadIndex(): Promise<SearchIndex> {
-  index ??= fetch("/search.json")
+  index ??= fetch(`${BASE}/search.json`)
     .then((r): Promise<SearchIndex> | SearchIndex => (r.ok ? r.json() : { pages: [], operations: [] }))
     .catch(() => {
       index = undefined;
@@ -130,7 +133,7 @@ export function setupSearch() {
     list.innerHTML = items
       .map(
         (hit, i) => `<li role="option" id="sr-${i}" aria-selected="${i === 0}">
-          <a href="${escape(hit.url)}" class="search-hit" data-i="${i}">
+          <a href="${escape(BASE + hit.url)}" class="search-hit" data-i="${i}">
             <span class="search-hit-title">${hit.method ? `<span class="method" data-method="${escape(hit.method)}">${hit.method === "DELETE" ? "DEL" : escape(hit.method)}</span>` : ""}<span>${highlight(hit.title, terms)}</span></span>
             ${hit.crumb ? `<span class="search-hit-crumb">${escape(hit.crumb)}</span>` : ""}
             ${hit.snippet ? `<span class="search-hit-snippet">${highlight(hit.snippet, terms)}</span>` : ""}
@@ -196,7 +199,7 @@ export function setupSearch() {
       const hit = hits[active];
       if (hit) {
         dialog.close();
-        window.location.href = hit.url;
+        window.location.href = BASE + hit.url;
       }
     }
   });

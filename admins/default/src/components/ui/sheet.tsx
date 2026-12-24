@@ -43,7 +43,7 @@ export interface SheetContentProps
  *   <SheetHeader/>  48px+ header with title/description and a hairline bottom border
  *   <SheetBody/>    scrolls
  *   <SheetFooter/>  sticky action band
- * On ≥sm screens the right sheet floats 8px from the viewport edge (Linear-style).
+ * On ≥sm screens the right sheet floats 8px from the viewport edge.
  */
 export function SheetContent({ side = "right", className, children, hideClose = false, ...props }: SheetContentProps) {
   return (

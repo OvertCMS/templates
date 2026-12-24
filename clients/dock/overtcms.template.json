@@ -12,7 +12,6 @@
   "license": "Apache-2.0",
   "author": { "name": "OvertCMS", "url": "https://overtcms.com", "github": "OvertCMS" },
   "inspiredBy": [{ "name": "Dillion Verma", "url": "https://dillion.io" }],
-  "previewImage": "preview.png",
   "planes": ["delivery"],
   "schema": "schema/schema.json",
   "seed": "schema/seed.ndjson",
@@ -24,6 +23,12 @@
       "description": "Origin of the OvertCMS Core instance to read published content from, for example http://127.0.0.1:8080.",
       "required": true,
       "default": "http://127.0.0.1:8080",
+      "scope": "build"
+    },
+    {
+      "name": "OVERTCMS_SITE",
+      "description": "Slug of the site to read when Core holds several. Core uses its default site otherwise.",
+      "required": false,
       "scope": "build"
     },
     {
@@ -54,6 +59,13 @@
       "scope": "build"
     },
     {
+      "name": "SITE_BASE",
+      "description": "Path prefix for built assets when the site is not served from a domain root. The GitHub Pages demo build sets it.",
+      "required": false,
+      "default": "/",
+      "scope": "build"
+    },
+    {
       "name": "SITE_NAME",
       "description": "Fallback name when the CMS profile is empty. Other SITE_* overrides are listed in .env.example and src/site.config.ts.",
       "required": false,
@@ -71,6 +83,6 @@
   },
   "compatibleAdmins": ["*"],
   "links": {
-    "demo": "https://dock.templates.overtcms.com"
+    "demo": "https://overtcms.github.io/templates/demos/dock/"
   }
 }

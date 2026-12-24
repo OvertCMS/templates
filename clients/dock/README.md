@@ -2,9 +2,7 @@
 
 A résumé-style portfolio with a floating dock that magnifies under your cursor: a lowercase greeting beside an avatar, a photo grid, experience rows that open in place, project cards with video, a milestones timeline and a blog, in light and dark. Static Astro, built from the [OvertCMS](https://github.com/OvertCMS/overt-cms-core) Delivery API (`/delivery/v1`).
 
-**[Live demo →](https://dock.templates.overtcms.com)** · Inspired by [Dillion Verma](https://dillion.io)
-
-![Dock home page](./preview.png)
+**[Live demo →](https://overtcms.github.io/templates/demos/dock/)** · Inspired by [Dillion Verma](https://dillion.io)
 
 ## Quickstart
 
@@ -35,6 +33,7 @@ All read at build time; nothing reaches the browser except the built HTML.
 | Variable | Default | |
 | :--- | :--- | :--- |
 | `OVERTCMS_URL` | `http://127.0.0.1:8080` | Core origin. Content is read from `<OVERTCMS_URL>/delivery/v1`. |
+| `OVERTCMS_SITE` | | Slug of the site to read when Core holds several. |
 | `OVERTCMS_DELIVERY_URL` | | Full Delivery base when it runs on its own host. Overrides `OVERTCMS_URL`. |
 | `OVERTCMS_DELIVERY_API_KEY` | | Only when Core sets `OVERTCMS_DELIVERY_REQUIRE_API_KEY=true`. A read-only key; keep it out of git. |
 | `OVERTCMS_SEED_PREVIEW` | | `1` reads `schema/seed.ndjson` instead of Core. Previews only. |

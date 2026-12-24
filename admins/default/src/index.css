@@ -16,7 +16,7 @@
  * Text:   foreground → muted-foreground (secondary) → faint (tertiary / meta only)
  * Lines:  border (hairlines) → border-strong (control outlines, emphasis) → input
  * Accent: brand is reserved for focus, links, selection and "info" states. Primary
- *         actions are monochrome (`primary`), like Vercel / Linear.
+ *         actions are monochrome (`primary`).
  * Status: success / warning / destructive / info are *readable text colours* per
  *         theme. Tint with opacity: `bg-success/10 text-success border-success/25`.
  */

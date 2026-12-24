@@ -13,5 +13,4 @@ src/__tests__
 components.json
 .DS_Store
 *.md
-preview.svg
 overtcms.template.json

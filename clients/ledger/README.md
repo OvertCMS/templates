@@ -2,9 +2,7 @@
 
 A quiet one-column personal site set at 14/20: labelled rows for work, software and writing, posts with footnotes and a glass contents pill, light and dark themes, RSS and `llms.txt`. Static Astro, built from the [OvertCMS](https://github.com/OvertCMS/overt-cms-core) Delivery API (`/delivery/v1`).
 
-**[Live demo →](https://ledger.templates.overtcms.com)** · Inspired by [Benji Taylor](https://benji.org)
-
-![Ledger home page](./preview.png)
+**[Live demo →](https://overtcms.github.io/templates/demos/ledger/)** · Inspired by [Benji Taylor](https://benji.org)
 
 ## Quickstart
 
@@ -35,6 +33,7 @@ All read at build time; nothing reaches the browser except the built HTML.
 | Variable | Default | |
 | :--- | :--- | :--- |
 | `OVERTCMS_URL` | `http://127.0.0.1:8080` | Core origin. Content is read from `<OVERTCMS_URL>/delivery/v1`. |
+| `OVERTCMS_SITE` | | Slug of the site to read when Core holds several. |
 | `OVERTCMS_DELIVERY_URL` | | Full Delivery base when it runs on its own host. Overrides `OVERTCMS_URL`. |
 | `OVERTCMS_DELIVERY_API_KEY` | | Only when Core sets `OVERTCMS_DELIVERY_REQUIRE_API_KEY=true`. A read-only key; keep it out of git. |
 | `OVERTCMS_SEED_PREVIEW` | | `1` reads `schema/seed.ndjson` instead of Core. Previews only. |
