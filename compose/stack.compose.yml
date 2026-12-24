@@ -35,7 +35,7 @@ services:
     build:
       context: ./bootstrap
       args:
-        CORE_IMAGE: ${OVERTCMS_CORE_IMAGE:-ghcr.io/overtcms/overt-cms-core:0.3.4}
+        CORE_IMAGE: ${OVERTCMS_CORE_IMAGE:-ghcr.io/overtcms/overt-cms-core:0.4.2}
     env_file:
       - path: ./.env
         required: true
@@ -47,7 +47,7 @@ services:
     restart: "no"
 
   core:
-    image: ${OVERTCMS_CORE_IMAGE:-ghcr.io/overtcms/overt-cms-core:0.3.4}
+    image: ${OVERTCMS_CORE_IMAGE:-ghcr.io/overtcms/overt-cms-core:0.4.2}
     depends_on:
       bootstrap:
         condition: service_completed_successfully
