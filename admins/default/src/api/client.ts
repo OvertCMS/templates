@@ -71,6 +71,24 @@ const NO_REFRESH_PATHS = [
 ];
 
 let refreshInFlight: Promise<boolean> | null = null;
+const sessionExpiredListeners = new Set<() => void>();
+
+export function subscribeSessionExpired(listener: () => void): () => void {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
+function notifySessionExpired(): void {
+  for (const listener of sessionExpiredListeners) {
+    try {
+      listener();
+    } catch {
+      // Listener errors must never mask the API error.
+    }
+  }
+}
 
 async function performSingleFlightRefresh(): Promise<boolean> {
   if (refreshInFlight) {
@@ -221,6 +239,9 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     const refreshed = await performSingleFlightRefresh();
     if (refreshed) {
       resp = await send(path, init);
+    }
+    if (resp.status === 401) {
+      notifySessionExpired();
     }
   }
 

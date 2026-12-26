@@ -101,6 +101,7 @@ const FRIENDLY: Record<string, string | ((e: ApiError) => string)> = {
   session_revoked: sessionEnded,
   invalid_token: sessionEnded,
   invalid_refresh_token: sessionEnded,
+  managed_sso_non_refreshable: "Your Admin session ended. Reopen Admin from OvertCMS Cloud to continue.",
   unauthorized: sessionEnded,
   unauth: sessionEnded,
   session_compromised: "For your security we signed you out everywhere. Sign in again to continue.",

@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { authApi } from "@/api/endpoints";
-import { ApiError } from "@/api/client";
+import { ApiError, subscribeSessionExpired } from "@/api/client";
 import type { ManagedRuntimeInfo, User, UserSession } from "@/api/types";
 import { hasCap, type Capability } from "@/lib/rbac";
 
@@ -13,6 +13,7 @@ interface AuthContextValue {
   managed: ManagedRuntimeInfo | null;
   isManagedMode: boolean;
   isAuthenticated: boolean;
+  sessionExpired: boolean;
   isLoading: boolean;
   can: (cap: Capability) => boolean;
   refetchMe: () => Promise<void>;
@@ -24,12 +25,15 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const meQuery = useQuery({
     queryKey: ["auth", "me"],
     queryFn: async () => {
       try {
-        return await authApi.me();
+        const res = await authApi.me();
+        setSessionExpired(false);
+        return res;
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
           return { user: null };
@@ -48,6 +52,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const managed = meQuery.data?.managed ?? null;
   const isManagedMode = Boolean(managed?.enabled);
 
+  useEffect(() => {
+    return subscribeSessionExpired(() => {
+      const current = queryClient.getQueryData<{ user?: User | null }>(["auth", "me"]);
+      if (current?.user) {
+        setSessionExpired(true);
+        void queryClient.cancelQueries();
+        queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "auth" });
+        queryClient.setQueryData(["auth", "me"], { user: null });
+      }
+    });
+  }, [queryClient]);
+
   const can = useCallback((cap: Capability) => hasCap(user?.role, cap), [user?.role]);
 
   const refetchMe = useCallback(async () => {
@@ -61,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Clear local auth state even if the session was already expired or revoked.
     } finally {
+      setSessionExpired(false);
       await queryClient.cancelQueries();
       queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "auth" });
       queryClient.setQueryData(["auth", "me"], { user: null });
@@ -73,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Clear local auth state even if the session was already expired or revoked.
     } finally {
+      setSessionExpired(false);
       await queryClient.cancelQueries();
       queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "auth" });
       queryClient.setQueryData(["auth", "me"], { user: null });
@@ -89,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         managed,
         isManagedMode,
         isAuthenticated: Boolean(user),
+        sessionExpired,
         isLoading: meQuery.isLoading,
         can,
         refetchMe,

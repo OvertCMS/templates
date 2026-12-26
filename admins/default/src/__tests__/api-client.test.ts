@@ -6,6 +6,7 @@ import {
   isStepUpRequired,
   issuesByField,
   resetRefreshFlightForTests,
+  subscribeSessionExpired,
 } from "@/api/client";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -164,6 +165,31 @@ describe("apiFetch", () => {
     ).rejects.toMatchObject({ status: 401, code: "invalid_credentials" });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("notifies session-expired subscribers when refresh fails after a 401, and skips login 401s", async () => {
+    const onExpired = vi.fn();
+    const unsub = subscribeSessionExpired(onExpired);
+    try {
+      fetchMock.mockImplementation(async (input) => {
+        const url = typeof input === "string" ? input : input.toString();
+        if (url === "/admin-api/v1/auth/refresh") {
+          return jsonResponse({ error: { code: "session_expired", message: "expired" } }, 401);
+        }
+        return jsonResponse({ error: { code: "invalid_token", message: "expired" } }, 401);
+      });
+
+      await expect(apiFetch("/admin-api/v1/sites")).rejects.toMatchObject({ status: 401 });
+      expect(onExpired).toHaveBeenCalledTimes(1);
+
+      onExpired.mockClear();
+      await expect(
+        apiFetch("/admin-api/v1/auth/login", { method: "POST", body: { email: "a@b.com", password: "wrong" } }),
+      ).rejects.toMatchObject({ status: 401 });
+      expect(onExpired).not.toHaveBeenCalled();
+    } finally {
+      unsub();
+    }
   });
 
   it("sends Idempotency-Key, If-Schema-Fingerprint, If-Match, and same-origin credentials", async () => {

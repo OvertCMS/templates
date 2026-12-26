@@ -113,7 +113,7 @@ export function AuthScreen({ children }: { children: ReactNode }) {
 
 export function AuthPage() {
   const navigate = useNavigate();
-  const { refetchMe } = useAuth();
+  const { refetchMe, sessionExpired } = useAuth();
 
   const [tab, setTab] = useState<"signin" | "setup">("signin");
   const [setupAlreadyDoneNotice, setSetupAlreadyDoneNotice] = useState(false);
@@ -440,6 +440,29 @@ export function AuthPage() {
                   )}
 
                   <TabsContent value="signin" className="mt-0 space-y-5">
+                    {sessionExpired && (
+                      <Alert variant="info">
+                        <ShieldAlert />
+                        <AlertTitle>Your session ended</AlertTitle>
+                        <AlertDescription>
+                          {managedDashboardUrl ? (
+                            <>
+                              Reopen Admin from your{" "}
+                              <a
+                                href={managedDashboardUrl}
+                                className="font-medium text-foreground underline underline-offset-4 hover:text-brand"
+                              >
+                                OvertCMS Cloud dashboard
+                              </a>
+                              , or sign in below.
+                            </>
+                          ) : (
+                            "Sign in again to continue."
+                          )}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
                     {setupAlreadyDoneNotice && (
                       <Alert variant="info">
                         <ShieldAlert />
